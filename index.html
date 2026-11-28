@@ -1225,6 +1225,10 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+Графика:=Graphics:
+Авто=Auto
+⚡ Облегчённая=⚡ Lite
+✨ Полная=✨ Full
 Эффекты скинов кубиков на всё поле=Dice skin effects over the whole board
 Эффекты кубиков на поле выключены=Dice board effects turned off
 ✨ Эффекты кубиков на поле включены=✨ Dice board effects turned on
@@ -2661,6 +2665,19 @@ canvas.bfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 .sk-neon.dpv{filter:drop-shadow(0 0 14px #35e0ff)}.sk-galaxy.dpv{filter:drop-shadow(0 0 14px #7b4dff)}.sk-cyber.dpv{filter:drop-shadow(0 0 12px #39ff6a)}
 .sk-candy.dpv{filter:drop-shadow(0 0 10px #ff7eb6)}.sk-confetti.dpv,.sk-melon.dpv,.sk-marble.dpv{filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
 .sk-cyber .d3d .f i{box-shadow:0 0 8px #39ff6a}
+/* ОБЛЕГЧЁННАЯ ГРАФИКА (телефоны и слабые компьютеры): без размытия, тяжёлых теней и бесконечных анимаций */
+html.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite #landing{background-attachment:scroll!important}
+html.lite #landing:before,html.lite .cardw:before,html.lite .shead:after{display:none!important}
+html.lite .cardw,html.lite .tile,html.lite .itm,html.lite .mgrid .mrow2,html.lite .pl,html.lite .fc,html.lite .pinv>div,html.lite .mpl div{box-shadow:0 4px 12px rgba(0,0,0,.35)!important;transition:none!important}
+html.lite .box,html.lite .box.lt{box-shadow:0 10px 30px rgba(0,0,0,.55)!important}
+html.lite #board{box-shadow:0 0 0 1px rgba(53,224,255,.35)!important}
+html.lite button{box-shadow:0 0 0 1px rgba(255,255,255,.2) inset!important;transition:none!important;text-shadow:none!important}
+html.lite .chest .c-aura,html.lite .avc.fr-g,html.lite .avc.fr-d:before,html.lite .avc.fr-v:after,html.lite .city .w,html.lite .wspin,html.lite .widle,html.lite .lday.cur,html.lite .dlgift,html.lite .gpop .gpi,html.lite .bar i{animation:none!important}
+html.lite svg.chest,html.lite .dpv,html.lite .mgrid .mrow2 .art,html.lite .bx,html.lite .fc .e,html.lite .dthrow{filter:none!important}
+html.lite .bar i,html.lite .avc,html.lite .coins,html.lite .lnav a.pill,html.lite .wmini,html.lite .tokart{box-shadow:none!important;text-shadow:none!important}
+html.lite .avc{box-shadow:0 0 0 2px #0b1030,0 0 0 4px var(--ring,#35e0ff)!important}
+html.lite .ov{background:rgba(3,6,20,.85)!important}
 </style>
 </head>
 <body>
@@ -3403,6 +3420,26 @@ function buildBoard(){
   });
 }
 const avLetter=p=>esc((p.name.replace(/^Бот\s+/,'')[0]||'?').toUpperCase());
+// ====== БЫСТРАЯ ОТРИСОВКА И СИНХРОННОЕ ДВИЖЕНИЕ ======
+// менять HTML только если он правда изменился (на телефоне это главное ускорение)
+function setHTML(el,h){ if(el&&el.__h!==h){ el.__h=h; el.innerHTML=h; } }
+// гость: фишку ведём сами шаг за шагом по команде хозяина (G.mv), не дожидаясь каждого обновления партии
+const MV={id:0,active:false,t:0};
+const dispPos=p=>(MV.active&&NET.role==='guest'&&MV.pid===p.id)?MV.cur:p.pos;
+function guestMove(first){
+  // фишка доехала и ждёт: отпускаем, когда хозяин прислал её новое место (или через 6 с на всякий случай)
+  if(MV.active&&MV.done&&G&&G.players[MV.pid]&&(G.players[MV.pid].pos!==MV.from||Date.now()-MV.start>6000)){ MV.active=false; MV.done=false; }
+  const m=G&&G.mv; if(!m||m.id===MV.id) return; MV.id=m.id; if(first||NET.role!=='guest') return;
+  const p=G.players[m.pid]; if(!p) return;
+  // обновление пришло, когда хозяин уже довёл фишку, — догоняем вдвое быстрее
+  const late=p.pos===(m.from+m.n)%40&&m.n>2;
+  Object.assign(MV,{pid:m.pid,from:m.from,n:m.n,start:Date.now(),step:late?STEP_MS/2:STEP_MS,cur:m.from,active:true,done:false}); clearInterval(MV.t);
+  const tick=()=>{ if(!G||!MV.active){ clearInterval(MV.t); return; }
+    const el=Date.now()-MV.start, k=Math.min(MV.n,Math.floor(el/MV.step)+1), c=(MV.from+k)%40;
+    if(c!==MV.cur){ MV.cur=c; render(); }
+    if(k>=MV.n&&el>MV.n*MV.step+120){ clearInterval(MV.t); MV.done=true; const p=G.players[MV.pid]; if(p&&p.pos!==MV.from){ MV.active=false; MV.done=false; render(); } else setTimeout(()=>{ if(MV.done){ MV.active=false; MV.done=false; if(G) render(); } },5000); } };
+  MV.t=setInterval(tick,40); tick();
+}
 const TOKR={}, GLIDE={}; // фишки в полёте (см. glideTokens)
 // ПОВТОР ПАРТИИ: на каждый ход запоминаем расклад (позиции, деньги, владельцы, филиалы) — у хозяина и у гостей одинаково
 const FR={key:null,list:[]}, FR_MAX=400;
@@ -3416,7 +3453,7 @@ function render(){
   if(!G) return; try{ recFrame(); }catch(e){}
   const m=M();
   const rl=OPT().rounds||m.rounds; $('#minfo').textContent=`${m.ic} ${m.n}${rl?` · круг ${Math.min(G.round||1,rl)} из ${rl}`:''}`;
-  $('#players').innerHTML=G.players.map(p=>{
+  setHTML($('#players'),G.players.map(p=>{
     const props=G.cells.filter(s=>s.owner===p.id).length;
     const acc=p.acc&&DB.accounts[p.acc];
     const act=p.id===G.cur&&!G.over;
@@ -3428,7 +3465,7 @@ function render(){
       ${OPT().teams&&p.team!=null?`<div class="tag" style="color:${TEAM_C[p.team]};opacity:1;font-weight:700">${teamName(p.team)}</div>`:''}
       <div class="tag">🏢 ${props}${p.inJail?' · 🚔 в тюрьме':''}${p.jailCards?' · 🎫 '+p.jailCards:''}${p.credit?` · 🏦 ${creditLeft(p)} ход.`:''}</div>
       ${G.tradeWait&&p===actor()?`<div class="tmr">⏸ обмен</div>`:G.tmDeadline&&G.awaiting&&p===actor()?`<div class="tmr">⏱ <span id="tmv">${tmRemain()}</span></div>`:''}</div>${plMenu===p.id?playerMenu(p):''}`;
-  }).join('');
+  }).join(''));
   $('#newBtn').style.display=G.online?'none':'';
   if(NET.role==='guest'&&G.diceHtml) $('#dice').innerHTML=G.diceHtml;
   CELLS.forEach((c,i)=>{
@@ -3455,9 +3492,9 @@ function render(){
       else if(cnm.dataset.brand){ cnm.textContent=c.name; delete cnm.dataset.brand; cnm.style.cssText=''; } }
     cb.textContent=bon?'🃏'+bon+'%':''; cb.title=bon?`Карточка ${(G.players[s.owner].bonus[BASE_CELLS.indexOf(c)]||{}).brand||''}: аренда +${bon}%`:'';
     cbl.textContent=(s.sh&&s.sh.length)?'📊'+(s.sh.length>1?s.sh.length:''):''; cbl.title=(s.sh||[]).map(k=>G.players[k].name).join(', ');
-    el.querySelector('.tokens').innerHTML=G.players.filter(p=>!p.out&&p.pos===i).map(p=>p.skin?
+    setHTML(el.querySelector('.tokens'),G.players.filter(p=>!p.out&&dispPos(p)===i).map(p=>p.skin?
       `<div class="tok sk" data-pid="${p.id}" style="border-color:${p.color}${GLIDE[p.id]?';visibility:hidden':''}" title="${esc(p.name)}">${p.skin}</div>`:
-      `<div class="tok" data-pid="${p.id}" style="background:${p.color}${GLIDE[p.id]?';visibility:hidden':''}" title="${esc(p.name)}"></div>`).join('');
+      `<div class="tok" data-pid="${p.id}" style="background:${p.color}${GLIDE[p.id]?';visibility:hidden':''}" title="${esc(p.name)}"></div>`).join(''));
   });
   const ev=$('#evt'); ev.classList.toggle('on',!!G.event&&!G.over); ev.innerHTML=G.event?'⚡ '+evText(G.event):'';
   const jp=$('#jpot'); jp.classList.toggle('on',!!OPT().jackpot&&!G.over); jp.innerHTML=`💰 Джекпот: <b>${fmt(G.jackpot||0)}</b> — забирает тот, кто встанет на ${isJpCell(JP_CELL)?'клетку 💰 Джекпот':'🎰 Казино'}`;
@@ -3473,7 +3510,7 @@ function render(){
   fx();
   // подсветка клетки, где стоит тот, кто сейчас ходит
   const cp=!G.over&&G.players[G.cur];
-  CELLS.forEach((c,i)=>$('#c'+i).classList.toggle('here',!!cp&&!cp.out&&cp.pos===i));
+  CELLS.forEach((c,i)=>$('#c'+i).classList.toggle('here',!!cp&&!cp.out&&dispPos(cp)===i));
   renderActions();
   // игра по сети: напомнить, что настал ваш ход
   const can=canAct();
@@ -3539,14 +3576,14 @@ function bigEventFx(e){ const el=document.createElement('div'); el.className='ev
   ($('#board')||document.body).appendChild(el); if(SND.on) [196,147,110].forEach((f,k)=>beep(f,0.35,'sawtooth',0.05,k*0.18)); setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),500); },3200); }
 function fx(){
   const key=(G.rid||'local')+'|'+G.mode+'|'+G.players.map(p=>p.name).join(',');
-  const now={key,ach:achSnap(),money:G.players.map(p=>p.money),pos:G.players.map(p=>p.pos),own:G.cells.map(s=>s.owner),dice:G.diceHtml||'',ev:G.event?G.event.id+G.event.r:'',rollId:G.roll?G.roll.id:0};
+  const now={key,ach:achSnap(),money:G.players.map(p=>p.money),pos:G.players.map(p=>dispPos(p)),own:G.cells.map(s=>s.owner),dice:G.diceHtml||'',ev:G.event?G.event.id+G.event.r:'',rollId:G.roll?G.roll.id:0};
   const was=FX; FX=now;
   // гости и зрители: показать бросок, который сделал хозяин
   if(was&&was.key===key&&G.roll&&G.roll.id!==was.rollId&&NET.role==='guest') dice3d(G.roll);
   if(!was||was.key!==key||$('#app').offsetParent===null||!$('#landing').classList.contains('hide')) return;
   let stepped=false;
   G.players.forEach((p,k)=>{ const d=p.money-was.money[k]; if(d) floatMoney(p.id,d);
-    if(p.pos!==was.pos[k]) stepped=true; });
+    if(dispPos(p)!==was.pos[k]) stepped=true; });
   if(stepped){ SFX.step(); glideTokens(was); } else saveTokRects();
   const mp=myPlayer(); if(mp){ const d=mp.money-was.money[mp.id]; if(d>0) SFX.coin(); else if(d<0) SFX.pay(); }
   if(now.own.some((o,i)=>o!==was.own[i]&&o>=0)) SFX.buy();
@@ -3558,19 +3595,19 @@ function fx(){
 
 function glideTokens(was){
   G.players.forEach((p,k)=>{
-    const el=document.querySelector(`#c${p.pos} .tok[data-pid="${p.id}"]`);
+    const el=document.querySelector(`#c${dispPos(p)} .tok[data-pid="${p.id}"]`);
     if(!el||p.out) return;
     const to=el.getBoundingClientRect(), fly=GLIDE[p.id];
     const from=fly?fly.getBoundingClientRect():TOKR[p.id];
     if(fly){ fly.remove(); delete GLIDE[p.id]; }
-    if(p.pos===was.pos[k]||!from||!to.width) return;
+    if(dispPos(p)===was.pos[k]||!from||!to.width) return;
     const dx=from.left-to.left, dy=from.top-to.top, dist=Math.hypot(dx,dy); if(dist<2) return;
     const ms=Math.round(Math.min(800,STEP_MS*0.9+dist*0.5));
     const c=el.cloneNode(true); c.classList.add('tglide');
     c.style.cssText+=`;position:fixed;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;margin:0;z-index:60;pointer-events:none;transform:translate(${dx}px,${dy}px);transition:transform ${ms}ms cubic-bezier(.45,.05,.35,1)`;
     document.body.appendChild(c); el.style.visibility='hidden'; GLIDE[p.id]=c;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ c.style.transform='translate(0,0)'; }));
-    setTimeout(()=>{ if(GLIDE[p.id]===c){ c.remove(); delete GLIDE[p.id]; const r=document.querySelector(`#c${p.pos} .tok[data-pid="${p.id}"]`); if(r) r.style.visibility=''; } },ms+30);
+    setTimeout(()=>{ if(GLIDE[p.id]===c){ c.remove(); delete GLIDE[p.id]; const r=document.querySelector(`#c${dispPos(p)} .tok[data-pid="${p.id}"]`); if(r) r.style.visibility=''; } },ms+30);
   });
   saveTokRects();
 }
@@ -3609,9 +3646,9 @@ function diceParticle(box,x,y,sk,burst){
 function boardFx(kind){
   const board=$('#board'); if(!board||!kind||THEME.noBfx) return;
   const old=board.querySelector('canvas.bfx'); if(old) old.remove();
-  const r=board.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1), W=r.width, H=r.height;
+  const r=board.getBoundingClientRect(), dpr=isLite()?1:Math.min(2,window.devicePixelRatio||1), W=r.width, H=r.height;
   const cv=document.createElement('canvas'); cv.className='bfx'; cv.width=W*dpr; cv.height=H*dpr; board.appendChild(cv);
-  const x=cv.getContext('2d'); x.scale(dpr,dpr);
+  const x=cv.getContext('2d'); x.scale(dpr,dpr); if(isLite()) Object.defineProperty(x,'shadowBlur',{set(){},get(){ return 0; }}); // размытие свечения на телефоне очень дорогое
   const cx=W/2, cy=H/2, R=Math.min(W,H)/2, T0=performance.now(), DUR=1900, rnd=(a,b)=>a+Math.random()*(b-a), P=[];
   const env=t=>t<.18?t/.18:t>.72?Math.max(0,(1-t)/.28):1; // нарастание → держится → гаснет
   if(kind==='ice') for(let k=0;k<70;k++) P.push({a:rnd(0,7),d:rnd(R*.1,R*1.1),s:rnd(14,30),sp:rnd(.05,.09),ch:Math.random()<.7?'❄':'✦'});
@@ -3715,7 +3752,7 @@ function dice3d(r){
   // след скина во время полёта и вспышка при остановке
   if(sk.fx){ const t0=performance.now(), br=box.getBoundingClientRect();
     const trail=()=>{ if(!box.isConnected) return; const t=performance.now()-t0; if(t>DUR*0.85) return;
-      wraps.forEach(w=>{ const q=w.getBoundingClientRect(); diceParticle(box,q.left-br.left+q.width/2,q.top-br.top+q.height/2,sk,false); }); setTimeout(trail,45); };
+      wraps.forEach(w=>{ const q=w.getBoundingClientRect(); diceParticle(box,q.left-br.left+q.width/2,q.top-br.top+q.height/2,sk,false); }); setTimeout(trail,isLite()?110:45); };
     trail();
     setTimeout(()=>{ if(!box.isConnected) return; wraps.forEach(w=>{ const q=w.getBoundingClientRect(), x=q.left-br.left+q.width/2, y=q.top-br.top+q.height/2;
       const ring=document.createElement('i'); ring.className='dring'; ring.style.left=x+'px'; ring.style.top=y+'px'; ring.style.borderColor=sk.pc[0]; box.appendChild(ring); setTimeout(()=>ring.remove(),700);
@@ -3736,7 +3773,10 @@ let THEME={th:'dark',bd:'classic'}; try{ Object.assign(THEME,JSON.parse(localSto
 function applyTheme(){ const b=document.body.classList;
   [...b].filter(c=>c.startsWith('th-')||c.startsWith('bd-')).forEach(c=>b.remove(c));
   b.add('th-'+THEME.th); b.add('bd-'+THEME.bd); try{ localStorage.setItem('bizemp_theme',JSON.stringify(THEME)); }catch(e){} }
-applyTheme();
+const liteAuto=()=>matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+const isLite=()=>THEME.lite==null?liteAuto():!!THEME.lite;
+function applyLite(){ document.documentElement.classList.toggle('lite',isLite()); }
+applyTheme(); applyLite();
 function showTheme(){
   const draw=()=>{ $('#modal').innerHTML=`<div class="ov" id="thov"><div class="box lt" style="width:440px">
     <h2>🎨 Оформление и звук</h2>
@@ -3744,7 +3784,7 @@ function showTheme(){
     <h3>Цвет клеток поля</h3><div>${BOARDS.map(([k,n,c])=>`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`).join('')}</div>
     <h3>Темы поля из Маркета</h3><div>${PAID_BOARDS.map(([k,n,c,id])=>ownsTheme(id)?`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`:`<span class="swc" data-lockth="${id}" title="${n} — купите в Маркете" style="background:${c};opacity:.45;position:relative;text-align:center;line-height:30px;font-size:13px">🔒</span>`).join('')}<div class="muted" style="font-size:12px">Океан, Лес, Космос, Неон, Золото — Маркет → «Фишки и темы»</div></div>
     <h3>Звук</h3><button class="${SND.on?'':'sec'}" data-snd="1">🔊 Включён</button><button class="${SND.on?'sec':''}" data-snd="0">🔇 Выключен</button>
-    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label>
+    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
     <h3>Язык / Language</h3><button class="${LANG==='ru'?'':'sec'}" data-lang="ru" data-notr>🇷🇺 Русский</button><button class="${LANG==='en'?'':'sec'}" data-lang="en" data-notr>🇬🇧 English</button>
     <h3>Подсказки для новичков</h3><button class="sec" data-tutr="1">↺ Показать подсказки заново</button><button class="sec" data-tutgo="1">🎓 Пройти обучение</button>
     <p class="muted">Настройки сохраняются в этом браузере.</p><div style="text-align:center"><button id="thx">Готово</button></div></div></div>`;
@@ -3756,6 +3796,7 @@ function showTheme(){
       if(t.dataset.tutgo){ closeModal(); return startTutorial(); }
       if(t.dataset.lockth){ toast(`🔒 ${item(t.dataset.lockth).n} — купите в Маркете за ${fmtC(item(t.dataset.lockth).val)}`); }
       if(t.dataset.snd){ setSound(t.dataset.snd==='1'); draw(); }
+      if(t.dataset.lite){ THEME.lite=t.dataset.lite==='auto'?null:t.dataset.lite==='1'; applyTheme(); applyLite(); draw(); }
       if(t.dataset.bfx){ THEME.noBfx=!t.checked; applyTheme(); toast(THEME.noBfx?'Эффекты кубиков на поле выключены':'✨ Эффекты кубиков на поле включены'); }
       if(t.dataset.ae){ THEME.autoEnd=t.checked; applyTheme(); toast(THEME.autoEnd?'✔ Ход будет завершаться сам через 3 с':'Автозавершение выключено'); }
       if(t.dataset.tutr){ localStorage.removeItem(TUT_KEY); toast('✔ Подсказки снова будут показываться'); } };
@@ -4546,7 +4587,7 @@ function showPlayerProfile(p){
     <div style="text-align:center"><button class="sec" id="ppx">Закрыть</button></div></div></div>`;
   $('#ppov').onclick=e=>{ if(e.target.id==='ppov'||e.target.id==='ppx') closeModal(); };
 }
-function renderLog(){ const l=$('#log'); l.innerHTML=G.log.slice().reverse().map(x=>`<div>${x}</div>`).join(''); }
+function renderLog(){ const l=$('#log'), k=G.log.length+'|'+(G.log[G.log.length-1]||''); if(l.__k===k) return; l.__k=k; l.innerHTML=G.log.slice().reverse().map(x=>`<div>${x}</div>`).join(''); }
 function renderActions(){
   const el=$('#actions'); let h='';
   if(G.over){ el.innerHTML=''; return; }
@@ -4781,6 +4822,11 @@ function cellScore(p,i){
 function botPickSteps(p,opts){ return opts.slice().sort((x,y)=>cellScore(p,(p.pos+y)%40)-cellScore(p,(p.pos+x)%40))[0]; }
 function botPickCell(p){ let best=0,bs=-1e9; for(let i=0;i<40;i++){ const sc=cellScore(p,i); if(sc>bs){ bs=sc; best=i; } } return best; }
 async function move(p,n){
+  // по сети: один раз сообщаем «фишка идёт с клетки X на N шагов» — у всех фишка едет синхронно, без отставания
+  if(G.online&&NET.role==='host'&&n>0){ G.mv={id:((G.mv&&G.mv.id)||0)+1,pid:p.id,from:p.pos,n}; netPublishNow(); NET.moving=true; }
+  try{ await moveSteps(p,n); } finally{ if(NET.moving){ NET.moving=false; netPublish(); } }
+}
+async function moveSteps(p,n){
   for(let k=0;k<n;k++){
     p.pos=(p.pos+1)%40;
     if(p.pos===0){ G.justPassed=p.id; p.laps=(p.laps||0)+1; checkRentStage(); const sal=salary(); p.money+=sal; log(sal?`${pn(p)} проходит Старт и получает ${fmt(sal)}`:`${pn(p)} проходит Старт — после ${SALARY_OFF_R}-го круга за круг не платят`); track(p,'start');
@@ -5594,11 +5640,11 @@ const ACT_EXTRA={}; // действия лобби — подключаются 
 const NET={rid:null,room:null,role:null,started:false,unsub:null,unsubAct:null,seen:new Set(),pubT:null,rev:0,resolvers:{},handledAsk:null,startedAt:0,endShown:false,spec:false};
 const isRemote=p=>!!(NET.role==='host'&&G&&G.online&&p&&!p.bot&&p.uid&&p.uid!==DB.session);
 const roomRef=id=>FB.db.collection('rooms').doc(id||NET.rid);
-function netPublish(){ if(NET.role!=='host'||!G||!G.online||NET.pubT) return; NET.pubT=setTimeout(netPublishNow,700); }
+function netPublish(){ if(NET.role!=='host'||!G||!G.online||NET.pubT||NET.moving) return; NET.pubT=setTimeout(netPublishNow,700); }
 function netPublishNow(){
   clearTimeout(NET.pubT); NET.pubT=null;
   if(NET.role!=='host'||!G||!G.online||!FB) return;
-  const snap={...G,log:G.log.slice(-80),awaiting:!!pending,askData:askData||null};
+  const snap={...G,log:G.log.slice(-50),hist:G.over?G.hist:undefined,awaiting:!!pending,askData:askData||null}; // меньше данных — быстрее доходит до телефонов
   NET.rev++;
   roomRef(G.rid).update({state:JSON.stringify(snap),rev:NET.rev,status:G.over?'over':'playing',hostSeen:Date.now()}).catch(e=>console.error('publish',e));
 }
@@ -5700,7 +5746,7 @@ function applyGuestState(r){
   const first=!NET.started;
   NET.role='guest'; NET.started=true;
   if(first||!G||JSON.stringify(ng.layout||null)!==JSON.stringify(G.layout||null)) applyLayout(ng.layout);
-  G=ng; pending=null;
+  G=ng; pending=null; guestMove(first);
   if(first){ closeModal(); hideLanding(); listenReacts(); if(NET.spec) toast('👁 Вы смотрите игру как зритель'); }
   renderLog(); render();
   const ra=G.remoteAsk;

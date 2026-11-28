@@ -2335,6 +2335,9 @@ body.ny #top #title:after{content:' 🎄'}
   radial-gradient(1.5px 1.5px at 91% 64%,#fff,transparent),radial-gradient(1px 1px at 15% 92%,#ffd7a8,transparent),radial-gradient(1px 1px at 60% 8%,#fff,transparent);animation:nTw 6s ease-in-out infinite alternate}
 @keyframes nTw{to{opacity:.25}}
 #landing>*{position:relative;z-index:1}
+#landing>.shead{z-index:30} /* шапка (и меню профиля) — поверх страницы */
+@media (max-width:700px) and (hover:hover){ #landing>.shead{position:sticky;top:0} }
+.lnav,.avwrap{user-select:none;-webkit-user-select:none}
 #landing h1,#landing h2,#landing h3,.box h2,.box h3,.cardw h3,.crumbs{font-family:var(--n-hd);letter-spacing:.2px}
 #landing .muted,.box .muted{color:var(--n-mut);opacity:1}
 #landing a{color:var(--n-cy)}

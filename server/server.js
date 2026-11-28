@@ -124,6 +124,7 @@ async function tx(env,fn){
 const ecoOf=u=>({coins:r2(u.coins||0),items:u.items||[],vipUntil:u.vipUntil||0,prem:u.prem||{},srv:u.srv||{},rating:u.rating==null?1000:u.rating,matches:u.matches||0,wins:u.wins||0,lb:u.lb||{}});
 const saveEco=(t,uid,u)=>t.update('users/'+uid,ecoOf(u),ECO);
 async function getUser(t,uid){ const u=await t.get('users/'+uid); if(!u) fail('Профиль не найден'); u.srv=u.srv||{}; u.prem=u.prem||{}; u.lb=u.lb||{}; u.items=u.items||[]; u.coins=r2(u.coins||0); return u; }
+const blocked=u=>!!u.banned||((u.srv&&u.srv.banUntil)||0)>Date.now(); // бан навсегда или временный
 const pub=u=>({coins:r2(u.coins||0),items:u.items||[],vipUntil:u.vipUntil||0,prem:u.prem||{},rating:u.rating==null?1000:u.rating,matches:u.matches||0,wins:u.wins||0,lb:u.lb||{}});
 
 // ---------- проверка входа: токен Firebase ----------
@@ -208,13 +209,13 @@ const ACTIONS={
       t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
   // подарить предмет другу — сразу переходит в его инвентарь
   async gift(env,uid,b){ const to=String(b.to||''), text=String(b.text||'').slice(0,120);
-    return tx(env,async t=>{ const u=await getUser(t,uid); if(u.banned) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
       const x=item(b.id); if(!x||!x.val||!takeItem(u,x.id)) fail('У вас нет этого предмета'); const f=await getUser(t,to); addItem(f,x.id);
       saveEco(t,uid,u); saveEco(t,to,f); t.create('gifts/'+newUid(),{from:uid,fromName:u.name||'',to,item:x.id,text,at:Date.now(),done:true}); return {user:pub(u)}; }); },
   // ---- лоты Маркета ----
   async lotList(env,uid,b){ const price=r2(+b.price); if(!(price>=0.01&&price<=LOT_PRICE_MAX)) fail(`Цена — от 0.01 до ${LOT_PRICE_MAX}`);
     const mine=await query(env,'lots',[eq('seller',uid),eq('status','open')],LOT_MAX+1); if(mine.length>=LOT_MAX) fail(`Не больше ${LOT_MAX} лотов одновременно`);
-    return tx(env,async t=>{ const u=await getUser(t,uid), x=item(b.id); if(u.banned) fail('Вы заблокированы'); if(!isLotItem(x)||x.id!==b.id) fail('Это нельзя выставить');
+    return tx(env,async t=>{ const u=await getUser(t,uid), x=item(b.id); if(blocked(u)) fail('Вы заблокированы'); if(!isLotItem(x)||x.id!==b.id) fail('Это нельзя выставить');
       if(!takeItem(u,x.id)) fail('У вас нет этого предмета'); t.create('lots/'+newUid(),{seller:uid,sellerName:u.name||'',item:x.id,price,status:'open',created:Date.now()}); saveEco(t,uid,u); return {user:pub(u)}; }); },
   async lotBuy(env,uid,b){ const lid=String(b.lid||'');
     return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='open') fail('Этот лот уже купили'); if(l.seller===uid) fail('Это ваш лот');
@@ -229,7 +230,7 @@ const ACTIONS={
   // ---- заявки на покупку ----
   async orderPlace(env,uid,b){ const price=r2(+b.price); if(!(price>=0.01&&price<=LOT_PRICE_MAX)) fail(`Цена — от 0.01 до ${LOT_PRICE_MAX}`);
     const mine=await query(env,'orders',[eq('buyer',uid),eq('status','open')],11); if(mine.length>=10) fail('Не больше 10 заявок одновременно');
-    return tx(env,async t=>{ const u=await getUser(t,uid), x=item(b.id); if(u.banned) fail('Вы заблокированы'); if(!isLotItem(x)||x.id!==b.id) fail('На это нельзя оставить заявку');
+    return tx(env,async t=>{ const u=await getUser(t,uid), x=item(b.id); if(blocked(u)) fail('Вы заблокированы'); if(!isLotItem(x)||x.id!==b.id) fail('На это нельзя оставить заявку');
       if(u.coins<price) fail('Не хватает монет'); u.coins=r2(u.coins-price); t.create('orders/'+newUid(),{buyer:uid,buyerName:u.name||'',item:x.id,price,status:'open',at:Date.now()}); saveEco(t,uid,u); return {user:pub(u)}; }); },
   async orderFill(env,uid,b){ const oid=String(b.oid||'');
     return tx(env,async t=>{ const o=await t.get('orders/'+oid); if(!o||o.status!=='open') fail('Заявка уже неактуальна'); if(o.buyer===uid) fail('Это ваша заявка');
@@ -242,7 +243,7 @@ const ACTIONS={
   // ---- обмен предметами ----
   async offerSend(env,uid,b){ const give=(b.give||[]).map(String).slice(0,6), get=(b.get||[]).map(String).slice(0,6), coins=r2(Math.max(0,+b.coins||0)), to=String(b.to||'');
     if(!get.length) fail('Выберите, что хотите получить'); if(!give.length&&!coins) fail('Добавьте свои предметы или монеты'); if(to===uid) fail('Нельзя меняться с собой');
-    return tx(env,async t=>{ const u=await getUser(t,uid); if(u.banned) fail('Вы заблокированы'); const a=await t.get('users/'+to); if(!a) fail('Игрок не найден');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); const a=await t.get('users/'+to); if(!a) fail('Игрок не найден');
       const miss=needItems(u,give); if(miss) fail(`У вас нет «${miss}»`); if(u.coins<coins) fail('Не хватает монет');
       give.forEach(i=>takeItem(u,i)); u.coins=r2(u.coins-coins); saveEco(t,uid,u);
       t.create('offers/'+newUid(),{from:uid,fromName:u.name||'',to,toName:a.name||'',give,get,coins,status:'open',at:Date.now()}); return {user:pub(u)}; }); },
@@ -328,15 +329,13 @@ const ACTIONS={
     return tx(env,async t=>{ const c=(await t.get('config/site'))||{}; if(c.tour&&['reg','play'].includes(c.tour.status)) fail('Турнир уже идёт — сначала завершите или отмените его');
       const tour={id:newUid(),name,status:'reg',players:[],groups:{},rooms:{},win:{},created:Date.now()}; t.update('config/site',{tour},['tour']); return {tour}; }); },
   async tourJoin(env,uid,b){ return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, tr=c.tour; if(!tr||tr.status!=='reg') fail('Регистрация закрыта');
-      const u=await getUser(t,uid); if(u.banned) fail('Вы заблокированы');
+      const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
       if(b.leave){ tr.players=tr.players.filter(p=>p.uid!==uid); }
       else { if(tr.players.some(p=>p.uid===uid)) fail('Вы уже участвуете'); if(tr.players.length>=TOUR_MAX) fail('Мест нет — уже 8 участников'); tr.players.push({uid,name:String(u.name||'Игрок').slice(0,30)}); }
       t.update('config/site',{tour:tr},['tour']); return {n:tr.players.length}; }); },
   async tourStart(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
     return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, tr=c.tour; if(!tr||tr.status!=='reg') fail('Нет турнира с открытой регистрацией');
-      const P=tr.players.map(p=>p.uid).sort(()=>Math.random()-0.5); if(P.length<2) fail('Нужно хотя бы 2 участника');
-      if(P.length>=5){ const h=Math.ceil(P.length/2); tr.groups={s0:P.slice(0,h),s1:P.slice(h)}; } else tr.groups={f:P};
-      tr.status='play'; tr.rooms={}; tr.win={}; tr.started=Date.now(); t.update('config/site',{tour:tr},['tour']); return {tour:tr}; }); },
+      if(tr.players.length<2) fail('Нужно хотя бы 2 участника'); tourDoStart(tr); t.update('config/site',{tour:tr},['tour']); return {tour:tr}; }); },
   async tourCancel(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
     return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, tr=c.tour; if(!tr) fail('Турнира нет'); tr.status=tr.status==='done'?'closed':'cancel'; t.update('config/site',{tour:tr},['tour']); return {ok:true}; }); },
   // хозяин группы сообщает, в какой комнате играет его группа
@@ -355,8 +354,45 @@ const ACTIONS={
   async tourWin(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const stage=String(b.stage||''), w=String(b.uid||'');
     return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, tr=c.tour; if(!tr||tr.status!=='play') fail('Турнир не идёт');
       const g=tr.groups[stage]; if(!g||!g.includes(w)) fail('Этого игрока нет в группе'); if(tr.win[stage]) fail('Победитель уже есть');
-      return tourAdvance(t,tr,stage,w); }); }
+      return tourAdvance(t,tr,stage,w); }); },
+  // ---- наказания: мут чата и временный бан (в часах; 0 — снять) ----
+  async punish(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const who=String(b.uid||''); if(ADMINS.includes(who)) fail('Создателя наказать нельзя');
+    const h=x=>Math.max(0,Math.min(24*365,+x||0));
+    return tx(env,async t=>{ const u=await getUser(t,who);
+      if(b.mute!=null) u.srv.muteUntil=h(b.mute)?Date.now()+h(b.mute)*3600000:0;
+      if(b.ban!=null) u.srv.banUntil=h(b.ban)?Date.now()+h(b.ban)*3600000:0;
+      saveEco(t,who,u); return {muteUntil:u.srv.muteUntil||0,banUntil:u.srv.banUntil||0}; }); },
+  // ---- повтор партии: сохранить, чтобы поделиться ссылкой (открывается без входа: GET /replay/<id>) ----
+  async replaySave(env,uid,b){ const data=String(b.data||''); if(data.length<50||data.length>450000) fail('Повтор слишком большой');
+    let o=null; try{ o=JSON.parse(data); }catch(e){} if(!o||!Array.isArray(o.frames)||!o.frames.length) fail('Повтор повреждён');
+    const id=(newUid()+Math.random().toString(36).slice(2,6)).replace(/[^a-z0-9]/g,'');
+    await tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
+      const r=u.srv.rep=u.srv.rep&&u.srv.rep.d===today()?u.srv.rep:{d:today(),n:0}; if(r.n>=20) fail('Сегодня уже 20 повторов — завтра можно ещё'); r.n++;
+      saveEco(t,uid,u); t.create('replays/'+id,{by:uid,data,at:Date.now()}); return 1; });
+    return {id}; },
+  // ---- война кланов: клан с наибольшими очками прошлой недели — каждому участнику кейс «Сияние» и ключ (один раз) ----
+  async clanWarPrize(env,uid){ const wk='cw_'+weekKey(new Date(Date.now()-7*86400000)).replace('-','_');
+    const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'clans'}],orderBy:[{field:{fieldPath:'pts.'+wk},direction:'DESCENDING'}],limit:1}})});
+    const top=(r||[]).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),data:objOf(x.document)}))[0];
+    if(!top||!(top.data.pts&&top.data.pts[wk]>0)) return {won:false,week:wk};
+    const info={week:wk,clan:top.data.name||'',tag:top.data.tag||'',pts:top.data.pts[wk]};
+    if(!(top.data.members||[]).includes(uid)) return {won:false,...info};
+    return tx(env,async t=>{ if(await t.get(`claims/${wk}_${uid}`)) return {won:true,already:true,...info};
+      const u=await getUser(t,uid); addItem(u,'case_lux'); addItem(u,'key'); saveEco(t,uid,u); t.create(`claims/${wk}_${uid}`,{uid,at:Date.now()}); return {won:true,...info,user:pub(u)}; }); },
+  // ---- автотурнир выходных (если включён в панели): создаётся в пятницу, стартует в субботу в 18:00 МСК ----
+  async tourAuto(env,uid){ return tx(env,async t=>{ const c=(await t.get('config/site'))||{}; if(!c.tourAuto) return {off:true};
+      const m=mskDate(), day=m.getUTCDay(), hr=m.getUTCHours(), wk=weekKey(), tr=c.tour, active=tr&&['reg','play'].includes(tr.status);
+      if(!active&&(day===5||(day===6&&hr<18))&&(!tr||tr.auto!==wk)){
+        t.update('config/site',{tour:{id:newUid(),name:'Турнир выходных',auto:wk,status:'reg',players:[],groups:{},rooms:{},win:{},created:Date.now()}},['tour']); return {created:true}; }
+      if(tr&&tr.auto===wk&&tr.status==='reg'&&((day===6&&hr>=18)||day===0)){
+        if(tr.players.length<2) tr.status='cancel'; else tourDoStart(tr);
+        t.update('config/site',{tour:tr},['tour']); return {status:tr.status}; }
+      return {}; }); }
 };
+// разбить участников на группы: 5–8 — два полуфинала, 2–4 — сразу финал
+function tourDoStart(tr){ const P=tr.players.map(p=>p.uid).sort(()=>Math.random()-0.5);
+  if(P.length>=5){ const h=Math.ceil(P.length/2); tr.groups={s0:P.slice(0,h),s1:P.slice(h)}; } else tr.groups={f:P};
+  tr.status='play'; tr.rooms={}; tr.win={}; tr.started=Date.now(); }
 const TOUR_MAX=8;
 async function tourAdvance(t,tr,stage,w){
   tr.win[stage]=w;
@@ -392,6 +428,9 @@ async function onTelegram(env,upd){
     return; }
   const text=String(m.text||'');
   if(m.chat&&m.chat.type==='private') await upsert(env,'tgchats/'+m.chat.id,{chat:m.chat.id,at:Date.now()}); // для рассылки создателя
+  // приглашение в комнату: /start r<номер комнаты> — кнопка открывает игру сразу в этой комнате
+  const rm=text.match(/^\/start r([A-Za-z0-9]{10,40})$/);
+  if(rm){ await tg(env,'sendMessage',{chat_id:m.chat.id,text:'🎲 Тебя зовут в игру «Кубитал»! Нажми кнопку — игра откроется прямо в комнате друга.',reply_markup:{inline_keyboard:[[{text:'🎲 Войти в игру',web_app:{url:SITE+'?room='+rm[1]}}]]}}); return; }
   // привязка уведомлений «твой ход»: /start L<код из игры>
   const lm=text.match(/^\/start L([a-z0-9]{8,30})$/);
   if(lm){ const who=await tx(env,async t=>{ const l=await t.get('tglink/'+lm[1]); if(!l||l.exp<Date.now()) return null;
@@ -429,6 +468,8 @@ export default {
         await tg(env,'setMyCommands',{commands:[{command:'start',description:'Начать'},{command:'paysupport',description:'Помощь с оплатой'}]});
         await tg(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'🎲 Играть',web_app:{url:SITE}}});
         return json({webhook:r.ok,info:r.description}); }
+      const rp=url.pathname.match(/^\/replay\/([a-z0-9]{6,30})$/);
+      if(rp){ const d=await getDoc(env,'replays/'+rp[1]); return d?new Response(d.data.data,{headers:{'Content-Type':'application/json; charset=utf-8',...CORS}}):json({error:'Повтор не найден'},404); }
       if(url.pathname==='/info'){ if(!BOTINFO){ const r=await tg(env,'getMe',{}); BOTINFO=r.ok?r.result.username:null; } return json({ok:true,bot:BOTINFO,price:premPrice(env),season:seasonKey()}); }
       const m=url.pathname.match(/^\/api\/(\w+)$/);
       if(m&&req.method==='POST'){

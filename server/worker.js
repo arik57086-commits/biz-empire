@@ -66,7 +66,12 @@ const ITEMS=[
  {id:'dice_gold',type:'dice',n:'Кубики «Золото»',ic:'🎲',r:3,val:25},
  {id:'dice_neon',type:'dice',n:'Кубики «Неон»',ic:'🎲',r:3,val:30},
  {id:'dice_fire',type:'dice',n:'Кубики «Огонь»',ic:'🎲',r:4,val:40},
- {id:'dice_galaxy',type:'dice',n:'Кубики «Галактика»',ic:'🎲',r:5,val:50}
+ {id:'dice_galaxy',type:'dice',n:'Кубики «Галактика»',ic:'🎲',r:5,val:50},
+ {id:'dice_candy',type:'dice',n:'Кубики «Карамель»',ic:'🎲',r:2,val:15},
+ {id:'dice_confetti',type:'dice',n:'Кубики «Конфетти»',ic:'🎲',r:2,val:20},
+ {id:'dice_melon',type:'dice',n:'Кубики «Арбуз»',ic:'🎲',r:2,val:20},
+ {id:'dice_marble',type:'dice',n:'Кубики «Мрамор»',ic:'🎲',r:3,val:30},
+ {id:'dice_cyber',type:'dice',n:'Кубики «Кибер»',ic:'🎲',r:3,val:35}
 ];
 // ====== КОЛЛЕКЦИИ КАРТОЧЕК ======
 // Каждая коллекция связана с группой клеток поля. Карточка-бренд даёт бонус к аренде

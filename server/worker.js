@@ -62,11 +62,11 @@ const ITEMS=[
  {id:'th_neon',type:'theme',n:'Тема поля «Неон»',ic:'💜',r:2,val:8,bd:'neon'},
  {id:'th_gold',type:'theme',n:'Тема поля «Золото»',ic:'✨',r:3,val:12,bd:'gold'},
  // скины кубиков: видны всем в партии, у каждого свой след и вспышка
- {id:'dice_ice',type:'dice',n:'Кубики «Лёд»',ic:'🎲',r:2,val:5},
- {id:'dice_gold',type:'dice',n:'Кубики «Золото»',ic:'🎲',r:2,val:6},
- {id:'dice_neon',type:'dice',n:'Кубики «Неон»',ic:'🎲',r:3,val:8},
- {id:'dice_fire',type:'dice',n:'Кубики «Огонь»',ic:'🎲',r:3,val:9},
- {id:'dice_galaxy',type:'dice',n:'Кубики «Галактика»',ic:'🎲',r:4,val:15}
+ {id:'dice_ice',type:'dice',n:'Кубики «Лёд»',ic:'🎲',r:2,val:15},
+ {id:'dice_gold',type:'dice',n:'Кубики «Золото»',ic:'🎲',r:3,val:25},
+ {id:'dice_neon',type:'dice',n:'Кубики «Неон»',ic:'🎲',r:3,val:30},
+ {id:'dice_fire',type:'dice',n:'Кубики «Огонь»',ic:'🎲',r:4,val:40},
+ {id:'dice_galaxy',type:'dice',n:'Кубики «Галактика»',ic:'🎲',r:5,val:50}
 ];
 // ====== КОЛЛЕКЦИИ КАРТОЧЕК ======
 // Каждая коллекция связана с группой клеток поля. Карточка-бренд даёт бонус к аренде

@@ -6386,6 +6386,9 @@ const PAGES={
         <div class="admrow"><b style="width:auto">💬 Общий чат:</b><button class="sm red" data-act="chatClear">Очистить чат</button><span class="muted">удаляет все сообщения общего чата у всех игроков</span></div>
       <div class="cardw"><h3>🏪 Товары Маркета</h3><p class="muted">Маркет выставляет каждую карточку, кейс и набор по ${MKT_N} шт. по завышенной цене (ориентир ×${MKT_MULT}, не меньше 🪙 1). Игроки могут продавать дешевле — тогда сначала покупают у них. Сейчас выставлено Маркетом: <b>${(DB.lots||[]).filter(l=>l.bank).length}</b> шт.</p>
         <button class="sm" data-act="stockFill">🏪 Выставить всё по ${MKT_N} шт.</button> <button class="sm sec" data-act="stockClear">Снять товары Маркета</button></div>
+        ${srvOn()?`<div class="admrow"><b style="width:auto">🏪 Один предмет:</b><select class="inp" id="aStI" style="width:260px" onchange="stockPick()">${Object.entries(TYPE_N).map(([t,tn])=>{ const L=ITEMS.filter(x=>x.type===t&&x.val); return L.length?`<optgroup label="${tn}">${L.map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup>`:''; }).join('')}</select>
+          <input class="inp" id="aStN" type="number" min="1" max="50" value="3" style="width:70px" title="Сколько штук"> шт. по <input class="inp" id="aStP" inputmode="decimal" style="width:90px" title="Цена за штуку"> 🪙
+          <button class="sm" data-act="stockAdd">Выставить</button><button class="sm sec" data-act="stockDel">Снять этот предмет</button><span class="muted" id="aStH"></span></div>`:''}
       <div class="cardw"><h3>🖼 Свои картинки брендов</h3>
         <p class="muted">Рядом с файлом игры создайте папку <b>logos</b> и положите туда картинки PNG с такими именами. Если картинки нет — показывается табличка с названием.</p>
         <div style="font-size:12px;line-height:1.8;columns:4">${CARDS.map(x=>`${esc(x.n)} → <code>${logoFile(x.n).slice(6)}</code>`).join('<br>')}</div></div>
@@ -6566,7 +6569,7 @@ function admDone(msg,a){
   renderSite();
 }
 async function adminLoad(){
-  if(!isAdminUser()||!FB) return; loadReports(); loadErrors(); loadPromos(); loadAdminStats(); loadLive();
+  if(!isAdminUser()||!FB) return; loadReports(); loadErrors(); loadPromos(); loadAdminStats(); loadLive(); setTimeout(()=>{ try{ stockPick(); }catch(e){} },600);
   const s=await FB.db.collection('users').orderBy('created','desc').limit(100).get();
   DB.allUsers=s.docs.map(d=>{ const a=d.data(); a.login=d.id; migrate(a); return a; });
   if(PAGE==='admin') renderSite();
@@ -6692,6 +6695,11 @@ const ACT={
   clanKick:el=>clanLeave(el.dataset.u),
   clanLeave:()=>clanLeave(),
   stockFill:()=>stockFill(),
+  stockAdd:async()=>{ const id=$('#aStI').value, x=item(id), n=Math.floor(+$('#aStN').value||0), p=+String($('#aStP').value||'').replace(',','.')||mktPrice(x);
+    if(!await askConfirm(`Выставить на Маркет <b>${esc(x.n)}</b> — ${n} шт. по ${fmtC(p)}?`,'Выставить')) return;
+    const j=await apiTry('stockAdd',{id,n,price:p}); if(j) toast(`🏪 Выставлено: ${esc(x.n)} × ${j.n} по ${fmtC(j.price)}`); },
+  stockDel:async()=>{ const id=$('#aStI').value, x=item(id); if(!await askConfirm(`Снять с Маркета все товары Маркета «${esc(x.n)}»? Лоты игроков останутся.`,'Снять',true)) return;
+    const j=await apiTry('stockDel',{id}); if(j) toast(j.n?`Снято: ${j.n} шт.`:'Товаров Маркета с этим предметом нет'); },
   stockClear:()=>stockClear(),
   wheel:()=>spinWheel(),
   book:()=>showCollBook(),
@@ -6906,6 +6914,8 @@ async function collectLot(l){
 const MKT_N=3, MKT_MULT=2;
 const mktPrice=x=>Math.max(1,Math.ceil(x.val*MKT_MULT*2)/2);
 //@econ}
+// панель: подсказка цены для выбранного предмета (ориентир ×) и сколько его сейчас продаётся
+function stockPick(){ const s=$('#aStI'); if(!s) return; const x=item(s.value), L=lotsByItem()[x.id]||[], bank=L.filter(l=>l.bank).length; $('#aStP').placeholder=String(mktPrice(x)); $('#aStH').textContent=`ориентир ${x.val} · сейчас в продаже: ${L.length} (Маркет: ${bank})`; }
 async function stockFill(){
   if(srvOn()&&isAdminUser()){ if(!await askConfirm('Выставить на Маркет все карточки, кейсы, наборы, фишки, кубики и насмешки до 3 шт. по завышенной цене?','Выставить')) return; const j=await apiTry('stockFill'); if(j) toast(`✔ Выставлено лотов: ${j.n}`); return; }
   if(!isAdminUser()||!FB) return;

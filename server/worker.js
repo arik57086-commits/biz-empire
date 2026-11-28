@@ -550,6 +550,16 @@ const ACTIONS={
     const L=await query(env,'lots',[eq('bank',true),eq('status','open')],1000);
     for(let i=0;i<L.length;i+=400) await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:L.slice(i,i+400).map(l=>({delete:DOCNAME('lots/'+l.id)}))})});
     return {n:L.length}; },
+  // создатель: выставить конкретный предмет (сколько штук и по какой цене) или снять его товары Маркета
+  async stockAdd(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    const x=item(b.id); if(!x||x.id!==b.id||!x.val) fail('Нет такого предмета'); const n=Math.floor(+b.n||0); if(!(n>=1&&n<=50)) fail('Количество — от 1 до 50');
+    const price=r2(+b.price||mktPrice(x)); if(!(price>=0.01&&price<=LOT_PRICE_MAX)) fail(`Цена — от 0.01 до ${LOT_PRICE_MAX}`);
+    const w=[]; for(let k=0;k<n;k++) w.push({update:{name:DOCNAME('lots/'+newUid()+k),fields:fieldsOf({seller:'bank',sellerName:'🏪 Маркет',item:x.id,price,status:'open',created:Date.now(),bank:true})}});
+    await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:w})}); return {n,price}; },
+  async stockDel(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const id=String(b.id||'');
+    const L=await query(env,'lots',[eq('bank',true),eq('status','open'),eq('item',id)],500);
+    if(L.length) await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:L.map(l=>({delete:DOCNAME('lots/'+l.id)}))})});
+    return {n:L.length}; },
   async admin(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const who=String(b.uid||'');
     return tx(env,async t=>{ const u=await getUser(t,who);
       if(b.coins) u.coins=Math.max(0,r2(u.coins+(+b.coins)));

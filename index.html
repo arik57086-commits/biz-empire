@@ -1225,6 +1225,20 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+🔍 Поиск=🔍 Search
+Предмет:=Item:
+Коллекция:=Collection:
+Класс:=Rarity:
+Цена, 🪙:=Price, 🪙:
+Только в наличии=In stock only
+Сортировка:=Sort:
+Сначала дешёвые=Cheapest first
+Сначала дорогие=Most expensive first
+Сначала редкие=Rarest first
+По названию=By name
+НАЙТИ=SEARCH
+Сбросить фильтры=Reset filters
+всё выбрано=all selected
 Насмешка=Taunt
 Насмешки=Taunts
 😈 Насмешки=😈 Taunts
@@ -2760,6 +2774,20 @@ body.tn-sepia #app{filter:sepia(1) contrast(1.15) brightness(.9);transition:filt
 .ta-cash{width:3.4em;height:1.7em;border-radius:4px;background:linear-gradient(135deg,#9fe0a8,#4caf5e 50%,#2f7d3f);border:2px solid #e7ffe9;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg)}.ta-cash b{width:1.1em;height:1.1em;border-radius:50%;background:#e7ffe9;color:#2f7d3f;display:flex;align-items:center;justify-content:center;font-size:.8em}
 .ta-freeze{background:#3a2a1a;color:#f3e2c0;font:900 italic .55em Georgia,serif;padding:.3em .9em .3em .6em;clip-path:polygon(8% 0,100% 0,100% 100%,8% 100%,0 50%);filter:sepia(.3)}
 .ta-grave{width:2.2em;height:2.6em;border-radius:1.1em 1.1em .12em .12em;background:linear-gradient(160deg,#8d95a8,#525a6d);color:#1d2130;font:900 .5em Georgia,serif;display:flex;align-items:center;justify-content:center}
+/* поиск в Маркете */
+.mfpanel h3{margin-bottom:6px!important}
+.mfsec{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.mft{font-size:14px;color:#c8d1f0;margin-bottom:6px}
+.mfchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mfchip{background:rgba(53,224,255,.14);border:1px solid rgba(53,224,255,.45);color:#dff8ff;border-radius:20px;padding:3px 10px;font-size:13px;cursor:pointer}
+.mfchip:hover{background:rgba(255,90,110,.2);border-color:#ff5a6e}
+.mfadd-w{position:relative;display:inline-block}
+button.mfadd{width:32px;height:32px;padding:0!important;margin:0;font-size:20px!important;line-height:1}
+.mfdd{position:absolute;left:0;top:38px;z-index:20;min-width:200px;max-height:260px;overflow:auto;background:linear-gradient(170deg,#1f2a5e,#0d1232);border:1px solid rgba(53,224,255,.5);border-radius:12px;box-shadow:0 14px 30px #000a,0 0 20px rgba(53,224,255,.2);padding:4px}
+.mfdd:before{content:'';position:absolute;left:12px;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:rgba(53,224,255,.5)}
+.mfdd a{display:block;padding:8px 12px;border-radius:8px;color:#e9eeff!important;cursor:pointer;font-size:14px;text-decoration:none}
+.mfdd a:hover{background:rgba(53,224,255,.15)}
+button.mfgo{width:100%;margin:12px 0 0;padding:12px!important;font-size:16px!important;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -6037,7 +6065,38 @@ Object.assign(ACT_EXTRA,{
 });
 
 // ====== САЙТ: СТРАНИЦЫ ======
+// ====== ПОИСК В МАРКЕТЕ: фильтры «Предмет / Коллекция / Класс / Цена», только в наличии, сортировка ======
+let MF={t:[],c:[],r:[],min:'',max:'',stock:false,sort:'cheap',open:''};
+const MF_TYPES=[['card','🃏 Карточка'],['case','🧰 Кейс'],['set','🎁 Набор'],['key','🔑 Ключ'],['token','♟ Фишка'],['theme','🎨 Тема поля'],['dice','🎲 Кубики'],['taunt','😈 Насмешка']];
+const mfActive=()=>MF.t.length||MF.c.length||MF.r.length||MF.min!==''||MF.max!==''||MF.stock;
+const mfOpts=k=>k==='t'?MF_TYPES:k==='c'?Object.entries(COLLECTIONS).map(([id,c])=>[id,`${c.ic} ${c.n}`]):RAR.map((r,i)=>[String(i),r[0]]);
+const mfLabel=(k,v)=>(mfOpts(k).find(o=>o[0]===String(v))||[0,v])[1];
+function mfPanelHTML(){
+  const sec=(k,title)=>`<div class="mfsec"><div class="mft">${title}</div><div class="mfchips">${MF[k].map(v=>`<span class="mfchip" data-act="mfDel" data-k="${k}" data-v="${esc(String(v))}">${esc(mfLabel(k,v))} ✕</span>`).join('')}
+    <span class="mfadd-w"><button class="sm mfadd" data-act="mfOpen" data-k="${k}">+</button>${MF.open===k?`<div class="mfdd">${mfOpts(k).filter(o=>!MF[k].map(String).includes(o[0])).map(o=>`<a data-act="mfAdd" data-k="${k}" data-v="${esc(o[0])}">${esc(o[1])}</a>`).join('')||'<span class="muted">всё выбрано</span>'}</div>`:''}</span></div></div>`;
+  return `<div class="cardw mfpanel"><h3>🔍 Поиск</h3>
+    ${sec('t','Предмет:')}${sec('c','Коллекция:')}${sec('r','Класс:')}
+    <div class="mfsec"><div class="mft">Цена, 🪙:</div><div style="display:flex;gap:6px;align-items:center"><input class="inp" id="mfMin" inputmode="decimal" placeholder="от" value="${esc(MF.min)}" style="width:80px"> — <input class="inp" id="mfMax" inputmode="decimal" placeholder="до" value="${esc(MF.max)}" style="width:80px"></div></div>
+    <div class="mfsec"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-act="mfStock" ${MF.stock?'checked':''} style="width:18px;height:18px"> Только в наличии</label></div>
+    <div class="mfsec"><div class="mft">Сортировка:</div><select class="inp" id="mfSort">${[['cheap','Сначала дешёвые'],['exp','Сначала дорогие'],['rare','Сначала редкие'],['name','По названию']].map(([v,n])=>`<option value="${v}" ${MF.sort===v?'selected':''}>${n}</option>`).join('')}</select></div>
+    <button class="mfgo" data-act="mfGo">НАЙТИ</button>${mfActive()?'<button class="sec sm" data-act="mfReset" style="width:100%;margin-top:6px">Сбросить фильтры</button>':''}</div>`;
+}
+// результаты поиска по всем предметам сразу (карточки, кейсы и наборы — лоты игроков; остальное — Маркет)
+function mfResults(lots,lotRow,shopRow){
+  const min=MF.min===''?null:+String(MF.min).replace(',','.'), max=MF.max===''?null:+String(MF.max).replace(',','.');
+  const price=x=>isLotItem(x)?((lots[x.id]||[])[0]||{}).price:x.val;
+  let L=ITEMS.filter(x=>x.val&&(isLotItem(x)||!x.ny))
+    .filter(x=>!MF.t.length||MF.t.includes(x.type)).filter(x=>!MF.c.length||MF.c.includes(x.coll)).filter(x=>!MF.r.length||MF.r.map(Number).includes(x.r));
+  L=L.filter(x=>{ const p=price(x); if((MF.stock||min!=null||max!=null)&&p==null) return false; if(min!=null&&p<min) return false; if(max!=null&&p>max) return false; return true; });
+  const P=x=>price(x)==null?1e9:price(x);
+  L.sort(MF.sort==='exp'?(a,b)=>(price(b)||0)-(price(a)||0):MF.sort==='rare'?(a,b)=>b.r-a.r||P(a)-P(b):MF.sort==='name'?(a,b)=>a.n.localeCompare(b.n):(a,b)=>P(a)-P(b));
+  const chips=['t','c','r'].flatMap(k=>MF[k].map(v=>`<span class="mfchip" data-act="mfDel" data-k="${k}" data-v="${esc(String(v))}">${esc(mfLabel(k,v))} ✕</span>`)).join('')
+    +(min!=null||max!=null?`<span class="mfchip" data-act="mfDelPrice">🪙 ${min!=null?'от '+min:''} ${max!=null?'до '+max:''} ✕</span>`:'')+(MF.stock?'<span class="mfchip" data-act="mfStock">в наличии ✕</span>':'');
+  return `<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">🔍 Найдено: ${L.length}</h3><div class="mfchips" style="margin-bottom:10px">${chips} <a data-act="mfReset" style="cursor:pointer;font-size:13px">сбросить</a></div>`
+    +(L.length?'<div class="mgrid">'+L.map(x=>isLotItem(x)?lotRow(x):shopRow(x)).join('')+'</div>':'<div class="empty"><div class="e">🔍</div><p class="muted">Ничего не нашлось — уберите часть фильтров.</p></div>');
+}
 let PAGE='home', DD=false, marketTab='buy', marketCat='boxes', marketColl='', marketQ='';
+document.addEventListener('change',e=>{ const id=e.target&&e.target.id; if(id==='mfMin') MF.min=e.target.value.trim(); else if(id==='mfMax') MF.max=e.target.value.trim(); else if(id==='mfSort') MF.sort=e.target.value; else return; renderSite(); });
 function filterMarket(){ const q=(marketQ||'').trim().toLowerCase(); document.querySelectorAll('.mrow2').forEach(el=>el.style.display=!q||el.dataset.n.includes(q)?'':'none'); }
 const AUTH_PAGES=['games','friends','inventory','market','profile'];
 function go(page){ DD=false; if(page==='profile'&&!PROF_KEEP) PROF_UID=null; PAGE=(AUTH_PAGES.includes(page)&&!me())?'auth':page; renderSite(); $('#landing').scrollTop=0; }
@@ -6246,7 +6305,8 @@ const PAGES={
       const cats=`${cat('boxes','🧰 Кейсы и наборы')}${cat('cards','🃏 Карточки')}${cat('tokens','♟ Фишки и темы')}${cat('taunts','😈 Насмешки')}
         <input class="inp" id="mq" placeholder="🔍 Поиск по Маркету" value="${esc(marketQ)}" oninput="marketQ=this.value;filterMarket()" style="width:200px;margin-left:8px;display:inline-block">`;
       const wait=DB.lotsReady?'':' <b>Загружаем лоты…</b>';
-      if(marketCat==='cards'){
+      if(mfActive()){ body=mfResults(lots,lotRow,shopRow); } // поиск по фильтрам — по всем предметам сразу
+      else if(marketCat==='cards'){
         const list=shown.slice().sort((a,b)=>(lots[b.id]?1:0)-(lots[a.id]?1:0)||(a.coll||'').localeCompare(b.coll||'')||b.r-a.r);
         body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">Карточки от игроков</h3>
           <div style="margin-bottom:10px">${cats}
@@ -6291,7 +6351,7 @@ const PAGES={
     return `<div class="page"><div class="mhero"><div class="lwrap" style="padding:0"><h1>Маркет</h1><div style="font-size:18px">Покупайте и продавайте предметы из своего инвентаря.</div></div></div>
       <div style="margin-bottom:16px">${tab('buy','Купить')}${tab('sell','Продать')}${tab('lots',`📋 Мои лоты${(DB.myLots||[]).filter(l=>l.status==='open').length?' ('+DB.myLots.filter(l=>l.status==='open').length+')':''}`)}${tab('offers',`🤝 Обмены${(DB.offIn||[]).length?' ('+DB.offIn.length+')':''}`)}${tab('orders','📝 Заявки')}${tab('hist','🧾 История')}${tab('vip','👑 VIP')}</div>
       <div class="cols" style="grid-template-columns:1fr 300px"><div class="cardw">${body}</div>
-      <div><div class="cardw bal"><div class="muted">Ваш баланс</div><div class="v">${fmtC(u.coins)}</div><button data-go="inventory">Мой инвентарь</button></div>
+      <div><div class="cardw bal"><div class="muted">Ваш баланс</div><div class="v">${fmtC(u.coins)}</div><button data-go="inventory">Мой инвентарь</button></div>${marketTab==='buy'?mfPanelHTML():''}
         <div class="cardw"><h3>Откуда монеты</h3><p style="line-height:1.6">В игре монеты не зарабатываются. После матча с некоторым шансом выпадает <b>карточка, набор или кейс</b>. Карточку можно продать другим игрокам по своей цене или сдать Банку, остальное — продать Маркету.</p>
         <p class="muted">Чем реже карточка, тем дороже она обычно стоит. Ориентир (по нему считается выкуп Банком): обычные — 🪙 0.1–1 (+1–5% к аренде), редкие — 🪙 1–25 (+5–15%), эпические — 🪙 25–50 (+15–25%), легендарные — 🪙 50–100 (+25–50%), уникальные — 🪙 100–200 (+50–65%), мифические — 🪙 200–400 (+65–80%). Настоящую цену назначают продавцы. Бонус работает, только если карточка надета на компанию (в инвентаре: «📌 Надеть на компанию»). Шансы каждого кейса и набора — по кнопке «👁 что внутри». Монеты игровые: за настоящие деньги ничего не продаётся.</p></div></div></div></div>`;
   },
@@ -6704,6 +6764,13 @@ const ACT={
   pollClose:()=>cfgSet({poll:{...DB.poll,open:false}},'Опрос закрыт'),
   pollRes:()=>loadPollRes(),
   pollVote:el=>{ const u=me(), p=DB.poll; if(!u||!p||!p.open) return; u.pollVote={id:p.id,o:+el.dataset.k}; saveDB(); toast('✔ Голос принят'); renderSite(); },
+  mfOpen:el=>{ MF.open=MF.open===el.dataset.k?'':el.dataset.k; renderSite(); },
+  mfAdd:el=>{ const k=el.dataset.k, v=k==='r'?+el.dataset.v:el.dataset.v; if(!MF[k].includes(v)) MF[k].push(v); MF.open=''; renderSite(); },
+  mfDel:el=>{ const k=el.dataset.k; MF[k]=MF[k].filter(x=>String(x)!==el.dataset.v); renderSite(); },
+  mfDelPrice:()=>{ MF.min=''; MF.max=''; renderSite(); },
+  mfStock:()=>{ MF.stock=!MF.stock; renderSite(); },
+  mfGo:()=>{ const a=$('#mfMin'), b=$('#mfMax'), s=$('#mfSort'); if(a) MF.min=a.value.trim(); if(b) MF.max=b.value.trim(); if(s) MF.sort=s.value; MF.open=''; renderSite(); const c=document.querySelector('.cols .cardw'); if(c) c.scrollIntoView({behavior:'smooth',block:'start'}); },
+  mfReset:()=>{ MF={t:[],c:[],r:[],min:'',max:'',stock:false,sort:'cheap',open:''}; renderSite(); },
   useTaunt:el=>{ const u=me(); if(!u) return; const id=el.dataset.i; if(id&&!(u.items||[]).some(i=>i.id===id)) return; u.taunt=id||''; saveDB(); toast(id?'😈 '+item(id).n+' надета — её увидят все, когда вы разорите соперника':'Насмешка снята'); renderSite(); },
   previewTaunt:el=>{ const u=me(), keep=G; G={players:[{name:u?u.name:'Вы'},{name:'Соперник'}]}; try{ playTaunt({by:0,vic:1,t:el.dataset.i}); }finally{ G=keep; } },
   useDice:el=>{ const u=me(); if(!u) return; const id=el.dataset.i; if(id&&!(u.items||[]).some(i=>i.id===id)) return; u.dice=id||''; saveDB(); toast(id?'🎲 '+item(id).n+' надеты — их увидят все в партии':'Кубики сняты — снова классические белые'); renderSite(); },

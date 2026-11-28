@@ -236,8 +236,8 @@ function autoEquip(a){
 const slotsOf=(a,id)=>Object.keys(cleanSlots(a)).filter(k=>{ const it=a.items.find(x=>x.uid===a.slots[k]); return it&&it.id===id; }).map(Number);
 const PASS=[[2,['xp',100],['key']],[5,['xp',150],['set_start']],[8,['key'],['key']],[12,['xp',200],['set_elite']],[16,['set_start'],['key']],[20,['xp',300],['case_lux']],[25,['key'],['set_elite']],[30,['set_start'],['key']],[40,['xp',500],['case_coll']],[50,['set_elite'],['set_elite']]];
 const LOT_FEE=0.1, BANK_CARD=0.5, LOT_MAX=20, LOT_PRICE_MAX=100000;
-const isLotItem=x=>!!x&&['card','case','set'].includes(x.type); // эти предметы продают только игроки
-const bankPrice=x=>r2(x.val*(isLotItem(x)?BANK_CARD:0.9));
+const isLotItem=x=>!!x&&!!x.val&&['card','case','set','token','dice','taunt'].includes(x.type); // эти предметы продают только игроки (и создатель — «Товары Маркета» в панели)
+const bankPrice=x=>r2(x.val*(['card','case','set'].includes(x.type)?BANK_CARD:0.9)); // фишки, кубики и насмешки Банк выкупает, как раньше, за 90%
 const lotNet=p=>r2(p*(1-LOT_FEE));
 const MKT_N=3, MKT_MULT=2;
 const mktPrice=x=>Math.max(1,Math.ceil(x.val*MKT_MULT*2)/2);

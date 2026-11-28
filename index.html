@@ -6319,13 +6319,13 @@ const PAGES={
           <p class="muted" style="margin-top:0">Кейсы и наборы тоже продают только игроки — их получают после матча. Ключи 🔑 продаёт Маркет.${wait}</p>`+
           '<div class="mgrid">'+shown.filter(x=>x.type==='key').map(shopRow).join('')+boxes.map(lotRow).join('')+'</div>';
       } else
-      body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">${marketCat==='taunts'?'Насмешки':'Фишки и темы'}</h3><div style="margin-bottom:10px">${cats}</div>${marketCat==='taunts'?'<p class="muted" style="margin-top:0">Наденьте насмешку в инвентаре — когда вы разорите соперника, её анимацию увидят все игроки в партии.</p>':''}`+
-        '<div class="mgrid">'+shown.sort((a,b)=>a.val-b.val).map(shopRow).join('')+'</div>';
+      body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">${marketCat==='taunts'?'Насмешки':'Фишки и темы'}</h3><div style="margin-bottom:10px">${cats}</div><p class="muted" style="margin-top:0">Фишки, кубики и насмешки продают только игроки — по цене, которую назначил продавец. Темы поля продаёт Маркет.${marketCat==='taunts'?' Наденьте насмешку в инвентаре — когда вы разорите соперника, её анимацию увидят все в партии.':''}${wait}</p>`+
+        '<div class="mgrid">'+shown.sort((a,b)=>(lots[b.id]?1:0)-(lots[a.id]?1:0)||a.val-b.val).map(x=>isLotItem(x)?lotRow(x):shopRow(x)).join('')+'</div>';
     } else if(marketTab==='sell'){
       const groups={}; (u.items||[]).forEach(x=>(groups[x.id]=(groups[x.id]||0)+1));
       const ids=Object.keys(groups);
       body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">Продать предметы</h3>
-        <p class="muted">🃏 <b>Карточки, кейсы и наборы</b> выставляйте другим игрокам по своей цене (комиссия ${LOT_FEE*100}% с продажи) — или сразу сдайте Банку за ${BANK_CARD*100}% от ориентира. Ключи и фишки Маркет выкупает за 90%.</p>`+(ids.length?ids.map(id=>{ const x=item(id), card=isLotItem(x), L=lotsByItem()[id]; return `<div class="mrow">${itemArt(x,110,80)}
+        <p class="muted">🃏 <b>Карточки, кейсы, наборы, фишки, кубики и насмешки</b> выставляйте другим игрокам по своей цене (комиссия ${LOT_FEE*100}% с продажи) — или сразу сдайте Банку: карточки, кейсы и наборы — за ${BANK_CARD*100}% от ориентира, остальное — за 90%.</p>`+(ids.length?ids.map(id=>{ const x=item(id), card=isLotItem(x), L=lotsByItem()[id]; return `<div class="mrow">${itemArt(x,110,80)}
         <div class="mn2">${x.n} ${groups[id]>1?`<span class="muted">×${groups[id]}</span>`:''}<br><span class="rtag" style="background:${RAR[x.r][1]}">${RAR[x.r][0]}</span>
           ${card?`<br><span class="muted" style="font-size:12px">Ориентир ${fmtC(x.val)}${L?` · дешевле всех сейчас: ${fmtC(L[0].price)}`:' · сейчас никто не продаёт'}</span>`:''}</div>
         ${card?`<div style="display:flex;flex-direction:column;gap:2px"><button class="btn-o" data-act="listLot" data-i="${id}" style="width:150px">💰 ВЫСТАВИТЬ</button><button class="sec sm" data-act="sell" data-i="${id}" style="width:150px">Банку за ${fmtC(bankPrice(x))}</button></div>`
@@ -6860,8 +6860,8 @@ function dealsHTML(u){
 }
 let dealFilter='all';
 //@econ{
-const isLotItem=x=>!!x&&['card','case','set'].includes(x.type); // эти предметы продают только игроки
-const bankPrice=x=>r2(x.val*(isLotItem(x)?BANK_CARD:0.9));
+const isLotItem=x=>!!x&&!!x.val&&['card','case','set','token','dice','taunt'].includes(x.type); // эти предметы продают только игроки (и создатель — «Товары Маркета» в панели)
+const bankPrice=x=>r2(x.val*(['card','case','set'].includes(x.type)?BANK_CARD:0.9)); // фишки, кубики и насмешки Банк выкупает, как раньше, за 90%
 const lotNet=p=>r2(p*(1-LOT_FEE));
 //@econ}
 let lotsUnsub=null, myLotsUnsub=null;
@@ -6907,7 +6907,7 @@ const MKT_N=3, MKT_MULT=2;
 const mktPrice=x=>Math.max(1,Math.ceil(x.val*MKT_MULT*2)/2);
 //@econ}
 async function stockFill(){
-  if(srvOn()&&isAdminUser()){ if(!await askConfirm('Выставить на Маркет все карточки, кейсы и наборы до 3 шт. по завышенной цене?','Выставить')) return; const j=await apiTry('stockFill'); if(j) toast(`✔ Выставлено лотов: ${j.n}`); return; }
+  if(srvOn()&&isAdminUser()){ if(!await askConfirm('Выставить на Маркет все карточки, кейсы, наборы, фишки, кубики и насмешки до 3 шт. по завышенной цене?','Выставить')) return; const j=await apiTry('stockFill'); if(j) toast(`✔ Выставлено лотов: ${j.n}`); return; }
   if(!isAdminUser()||!FB) return;
   const have={}; (DB.myLots||[]).filter(l=>l.bank&&l.status==='open').forEach(l=>have[l.item]=(have[l.item]||0)+1);
   const todo=[]; ITEMS.filter(isLotItem).forEach(x=>{ for(let k=have[x.id]||0;k<MKT_N;k++) todo.push(x); });

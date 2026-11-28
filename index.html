@@ -1225,6 +1225,7 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+Фишки и темы=Tokens & themes
 Блиц=Blitz
 30 секунд на ход, 12 кругов.=30 seconds per turn, 12 rounds.
 🎓 Обучение=🎓 Tutorial
@@ -1667,6 +1668,7 @@ if(LANG==='en'){
 <meta property="og:url" content="https://arik57086-commits.github.io/biz-empire/">
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#5a3fd6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -2313,6 +2315,207 @@ body.ny #top #title:after{content:' 🎄'}
 .tlbox{width:300px;text-align:center}.tlbox .tart{display:flex;justify-content:center}
 .tlbox .tinfo{display:block!important;font-size:13px}
 .tlbox .tinfo button{margin:4px 2px}
+/* ===================================================================
+   НЕОН: тёмный космос, светящиеся панели и глянцевые кнопки (весь сайт, окна и игра)
+   =================================================================== */
+:root{--n-bg:#070b1d;--n-txt:#e9eeff;--n-mut:#9aa6c8;--n-cy:#35e0ff;--n-tl:#19d3b5;--n-pu:#7b4dff;--n-or:#ff8a1f;--n-go:#ffc83d;
+  --n-panel:linear-gradient(160deg,rgba(32,42,92,.82),rgba(12,17,42,.9));--n-line:rgba(80,220,255,.28);--n-hd:"Exo 2","Segoe UI",system-ui,sans-serif}
+/* фон: глубокий синий, неоновые пятна, тонкая сетка-«схема» и звёзды */
+#landing,#landing.home,body{background:var(--n-bg)}
+#landing{color:var(--n-txt);background:
+  radial-gradient(900px 500px at 12% -5%,rgba(123,77,255,.32),transparent 60%),
+  radial-gradient(800px 520px at 100% 20%,rgba(53,224,255,.18),transparent 60%),
+  radial-gradient(700px 500px at 50% 110%,rgba(255,138,31,.10),transparent 60%),
+  linear-gradient(rgba(80,220,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+  linear-gradient(90deg,rgba(80,220,255,.045) 1px,transparent 1px) 0 0/44px 44px,
+  var(--n-bg)!important;background-attachment:fixed!important}
+#landing:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background:
+  radial-gradient(1.5px 1.5px at 8% 20%,#fff,transparent),radial-gradient(1px 1px at 22% 70%,#bfe9ff,transparent),radial-gradient(1.5px 1.5px at 37% 12%,#fff,transparent),
+  radial-gradient(1px 1px at 51% 46%,#d7c8ff,transparent),radial-gradient(1.5px 1.5px at 66% 82%,#fff,transparent),radial-gradient(1px 1px at 79% 30%,#bfe9ff,transparent),
+  radial-gradient(1.5px 1.5px at 91% 64%,#fff,transparent),radial-gradient(1px 1px at 15% 92%,#ffd7a8,transparent),radial-gradient(1px 1px at 60% 8%,#fff,transparent);animation:nTw 6s ease-in-out infinite alternate}
+@keyframes nTw{to{opacity:.25}}
+#landing>*{position:relative;z-index:1}
+#landing h1,#landing h2,#landing h3,.box h2,.box h3,.cardw h3,.crumbs{font-family:var(--n-hd);letter-spacing:.2px}
+#landing .muted,.box .muted{color:var(--n-mut);opacity:1}
+#landing a{color:var(--n-cy)}
+/* шапка */
+.shead,#landing.home .shead{background:linear-gradient(180deg,rgba(10,14,36,.92),rgba(10,14,36,.75))!important;backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--n-line),0 10px 30px rgba(0,0,0,.35)!important}
+.shead:after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--n-cy),var(--n-pu),transparent);opacity:.8}
+.lnav a{color:#c8d1f0!important;font-family:var(--n-hd);font-weight:600}
+.lnav a:hover,#landing.home .lnav a:hover{background:rgba(53,224,255,.08)!important;color:#fff!important}
+.lnav a.act{color:var(--n-cy)!important;position:relative;text-shadow:0 0 12px rgba(53,224,255,.6)}
+.lnav a.act:after{content:'';position:absolute;left:14px;right:14px;bottom:-12px;height:3px;border-radius:3px;background:var(--n-cy);box-shadow:0 0 12px var(--n-cy)}
+.lnav a.pill,#landing.home .lnav a.pill{background:linear-gradient(135deg,#9a6bff,#6236ff)!important;color:#fff!important;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 0 22px rgba(123,77,255,.65);font-weight:800}
+.lnav .login{background:linear-gradient(180deg,#ffd36b,#ff9f1f)!important;color:#3a2200!important;box-shadow:0 0 18px rgba(255,159,31,.55)}
+.logo{font-family:var(--n-hd);font-weight:800;color:#fff!important}
+.coins{color:#ffe08a;text-shadow:0 0 10px rgba(255,200,61,.5)}
+.avc{box-shadow:0 0 0 3px #0b1030,0 0 0 5px var(--ring,#35e0ff),0 0 16px var(--ring,#35e0ff)!important}
+.dd{background:linear-gradient(160deg,#1b2350,#0d1230)!important;color:var(--n-txt)!important;border:1px solid var(--n-line);box-shadow:0 14px 40px #000a,0 0 20px rgba(53,224,255,.15)!important}
+.dd a{color:var(--n-txt)!important}.dd a:hover{background:rgba(53,224,255,.1)!important}.dd hr,.dd .ddh{border-color:rgba(255,255,255,.08)!important}
+/* панели */
+.cardw{background:var(--n-panel)!important;color:var(--n-txt);border:1px solid var(--n-line);border-radius:18px;box-shadow:0 0 0 1px rgba(53,224,255,.05),0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)!important;position:relative;backdrop-filter:blur(6px)}
+.cardw:before{content:'';position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(53,224,255,.8),transparent);opacity:.7}
+.cardw h3{font-weight:800!important;color:#fff;text-shadow:0 0 14px rgba(53,224,255,.25)}
+.nycard{background:var(--n-panel)!important;border:1px solid rgba(255,120,150,.4)!important}
+.task,.top,.hist,.crow,.mrow,.lobby .room,.offr{border-color:rgba(255,255,255,.07)!important}
+.task{background:rgba(255,255,255,.03);border:1px solid rgba(53,224,255,.12)!important;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.bar{background:rgba(255,255,255,.08)!important;height:9px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.bar i{background:linear-gradient(90deg,#19d3b5,#35e0ff 55%,#ffc83d)!important;box-shadow:0 0 12px rgba(53,224,255,.7)}
+.crumbs a{color:var(--n-cy)!important;border-color:rgba(53,224,255,.4)!important}
+.banner{background:linear-gradient(120deg,#2a1670,#0f2a5a)!important;border:1px solid var(--n-line);border-radius:18px}
+.mode{border:1px solid rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(0,0,0,.2),0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+.mode:hover{box-shadow:0 0 26px rgba(53,224,255,.45),0 10px 26px rgba(0,0,0,.4)!important}
+.mode b{font-family:var(--n-hd);font-weight:800}
+.lobby .rtagl{background:rgba(53,224,255,.1)!important;color:#bfe9ff!important}
+.lobby .lpn,.fitem .fn{color:var(--n-cy)!important}
+.lobby .plus{color:rgba(53,224,255,.45)!important}
+.ach{background:rgba(123,77,255,.14)!important;border:1px solid rgba(123,77,255,.3)}
+.bstat div,.gst>div{background:rgba(255,255,255,.05)!important;border:1px solid rgba(53,224,255,.15);border-radius:12px;padding:8px 4px}
+.gst span{color:var(--n-mut)!important}
+.stats div span{opacity:1;color:var(--n-mut)}
+.lockbox,.lockbox.vip{background:rgba(255,184,39,.1)!important;border-color:rgba(255,184,39,.4)!important;color:#ffe2a8!important}
+.vipc{background:linear-gradient(160deg,rgba(255,200,61,.18),rgba(123,77,255,.2))!important;border:1px solid rgba(255,200,61,.4)}
+.premb{background:linear-gradient(120deg,rgba(255,200,61,.2),rgba(255,77,160,.2))!important;color:#ffe9b8!important}
+.premok{background:rgba(46,200,120,.15)!important;color:#8ef0b8!important}
+.adv{background:rgba(53,224,255,.1)!important;color:#cfe8ff!important}.adv.done{background:rgba(46,200,120,.2)!important;color:#8ef0b8!important}
+.nyadm{background:rgba(53,224,255,.08)!important}
+.mhero{background:linear-gradient(120deg,rgba(123,77,255,.55),rgba(53,224,255,.35))!important;border-bottom:1px solid var(--n-line)}
+.mhero h1{font-family:var(--n-hd);font-weight:800;text-shadow:0 0 24px rgba(53,224,255,.5)}
+.bal .v{font-family:var(--n-hd);font-weight:800;color:#ffe08a;text-shadow:0 0 18px rgba(255,200,61,.55)}
+.badge{box-shadow:0 0 10px rgba(25,211,181,.45)}
+.rtag{border-radius:20px;padding:2px 10px;font-weight:700;box-shadow:0 0 10px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+/* кнопки: глянец и свечение */
+button{background:linear-gradient(180deg,#3ff0d6,#11a99b);color:#04221f;font-weight:800;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 0 16px rgba(25,211,181,.45);text-shadow:0 1px 0 rgba(255,255,255,.35);transition:transform .12s,box-shadow .12s,filter .12s;font-family:var(--n-hd);letter-spacing:.2px}
+button:hover{filter:brightness(1.1);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 0 24px rgba(53,224,255,.6)}
+button:active{transform:translateY(1px)}
+button.sec{background:linear-gradient(180deg,rgba(60,74,130,.9),rgba(28,36,74,.95));color:#dfe7ff;text-shadow:none;box-shadow:0 0 0 1px rgba(53,224,255,.35) inset,0 0 10px rgba(53,224,255,.12)}
+button.red{background:linear-gradient(180deg,#ff6b7d,#d8264a);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 -3px 0 rgba(0,0,0,.2) inset,0 0 16px rgba(255,60,100,.45)}
+button.btn-o{background:linear-gradient(180deg,#ffb347,#ff7a00);color:#2b1400;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 0 20px rgba(255,138,31,.6)}
+button:disabled{filter:grayscale(.6);box-shadow:none}
+.hero .cta{background:linear-gradient(180deg,#ffb347,#ff7a00)!important;color:#2b1400!important;box-shadow:0 0 0 2px rgba(255,255,255,.3) inset,0 0 34px rgba(255,138,31,.7)!important;border-radius:16px!important;text-transform:uppercase}
+.hero .cta2{border-color:rgba(53,224,255,.6)!important;color:#bfefff!important;box-shadow:0 0 16px rgba(53,224,255,.3)}
+.hero h1{font-family:var(--n-hd);font-weight:800;text-shadow:0 0 30px rgba(123,77,255,.7),0 0 60px rgba(53,224,255,.35)!important}
+/* поля ввода */
+.inp,#landing input[type=text],#landing input[type=password],#landing input[type=email],#landing textarea,#landing select,.box input[type=text],.box textarea,.box select{background:rgba(6,10,30,.7)!important;color:var(--n-txt)!important;border:1px solid rgba(53,224,255,.3)!important;border-radius:10px}
+.inp:focus,#landing textarea:focus{outline:none;border-color:var(--n-cy)!important;box-shadow:0 0 12px rgba(53,224,255,.35)}
+.inp::placeholder,textarea::placeholder{color:#7f8bb0}
+select option{background:#10163a;color:#e9eeff}
+/* светлые вставки в разметке → полупрозрачные тёмные */
+#landing [style*="background:#fff;"]:not(.plate):not(.swc):not(.tokart),#landing [style*="background:#fff\""],.box [style*="background:#fff;"]:not(.plate):not(.swc):not(.tokart),
+#landing [style*="background:#f3f5fa"],#landing [style*="background:#eef1f7"],#landing [style*="background:#e9ecf3"],#landing [style*="background:#f3f5fb"],#landing [style*="background:#eef8ff"],
+.box [style*="background:#f3f5fa"],.box [style*="background:#eef1f7"],.box [style*="background:#e9ecf3"],.box [style*="background:#f3f5fb"]{background:rgba(255,255,255,.06)!important}
+#landing [style*="color:#262b38"],.box [style*="color:#262b38"]{color:var(--n-txt)!important}
+#landing [style*="color:#3b8fd6"],.box [style*="color:#3b8fd6"]{color:var(--n-cy)!important}
+/* окна */
+.ov{background:rgba(3,6,20,.72)!important;backdrop-filter:blur(3px)}
+.box,.box.lt{background:linear-gradient(165deg,#1a2252,#0b1030 70%)!important;color:var(--n-txt)!important;border:1px solid rgba(53,224,255,.45);border-radius:20px!important;
+  box-shadow:0 0 0 1px rgba(53,224,255,.08),0 0 40px rgba(53,224,255,.18),0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.box:before{content:'';position:absolute;left:12px;top:12px;width:22px;height:22px;border-left:2px solid var(--n-cy);border-top:2px solid var(--n-cy);border-radius:4px 0 0 0;opacity:.7;pointer-events:none}
+.box:after{content:'';position:absolute;right:12px;bottom:12px;width:22px;height:22px;border-right:2px solid var(--n-or);border-bottom:2px solid var(--n-or);border-radius:0 0 4px 0;opacity:.7;pointer-events:none}
+.box h2{font-weight:800!important;color:#fff;text-shadow:0 0 16px rgba(53,224,255,.45)}
+.box table td,.box table th{border-color:rgba(255,255,255,.08)!important}
+.box .x,button.x{background:transparent!important;color:#ff7a5c!important;box-shadow:none!important;border:1px solid rgba(255,122,92,.6)!important;border-radius:8px!important;text-shadow:none}
+.tsum{background:rgba(255,255,255,.05)!important;border:1px solid rgba(53,224,255,.2);border-radius:12px}
+.toast{background:linear-gradient(160deg,#1f2a5e,#0d1232)!important;border:1px solid var(--n-line);box-shadow:0 0 24px rgba(53,224,255,.3),0 10px 30px #0008!important;font-family:var(--n-hd)}
+.tut{background:linear-gradient(120deg,rgba(255,200,61,.16),rgba(255,138,31,.12))!important;border:1px solid rgba(255,200,61,.5)!important;color:#ffe9b8!important;border-radius:12px!important}
+/* плитки предметов (инвентарь) */
+.tile,.itm{background:linear-gradient(170deg,rgba(40,52,110,.85),rgba(12,16,40,.95))!important;border:1px solid rgba(53,224,255,.25)!important;border-radius:16px!important;box-shadow:0 10px 24px rgba(0,0,0,.4)!important;color:var(--n-txt)}
+.tile:hover,.itm:hover{border-color:rgba(53,224,255,.7)!important;box-shadow:0 0 22px rgba(53,224,255,.35),0 10px 24px rgba(0,0,0,.4)!important;transform:translateY(-2px)}
+.tile,.itm{transition:transform .15s,box-shadow .15s}
+.tile .tart{background:radial-gradient(circle at 50% 60%,rgba(53,224,255,.16),transparent 70%)!important}
+.tile.eq,.itm.eq{border-color:var(--n-tl)!important;box-shadow:0 0 0 2px var(--n-tl),0 0 22px rgba(25,211,181,.5)!important}
+.cntb{background:linear-gradient(180deg,#7b4dff,#4b22d6)!important;box-shadow:0 0 10px rgba(123,77,255,.6)}
+.ctile{background:linear-gradient(170deg,rgba(40,52,110,.9),rgba(12,16,40,.95))!important;color:var(--n-txt)!important;border:1px solid rgba(53,224,255,.2)}
+.art img{background:transparent!important}
+/* Маркет плитками */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:6px}
+.mgrid .mrow2{flex-direction:column;align-items:stretch;text-align:center;gap:6px;padding:14px 12px;border:1px solid rgba(53,224,255,.25)!important;border-radius:18px;
+  background:linear-gradient(170deg,rgba(40,52,110,.85),rgba(12,16,40,.95));box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .15s,box-shadow .15s;position:relative}
+.mgrid .mrow2:hover{transform:translateY(-3px);border-color:rgba(53,224,255,.7)!important;box-shadow:0 0 24px rgba(53,224,255,.35),0 10px 24px rgba(0,0,0,.4)}
+.mgrid .mrow2 .art{margin:0 auto;filter:drop-shadow(0 0 14px rgba(123,77,255,.45))}
+.mgrid .mrow2 .mn2{min-width:0}
+.mgrid .mrow2 .mnm{font-family:var(--n-hd);font-weight:700;font-size:16px;display:block;margin-bottom:4px;color:#fff}
+.mgrid .mrow2 .mq{width:auto;text-align:center;color:var(--n-mut)!important;font-size:12px;min-height:14px}
+.mgrid .mrow2 .mp{width:auto;text-align:center;font-family:var(--n-hd);font-size:19px;color:#ffe08a;text-shadow:0 0 10px rgba(255,200,61,.45)}
+.mgrid .mrow2 button{width:100%!important;font-size:14px!important;padding:9px 6px!important}
+.mgrid .mrow2 .ordb{position:absolute;top:8px;right:8px;width:34px!important;padding:4px!important;font-size:13px!important}
+.mrow2{border-color:rgba(255,255,255,.07)!important}.mrow2 .mq{color:var(--n-mut)!important}
+/* колесо удачи: неоновое кольцо и большая оранжевая кнопка */
+.wheel{width:300px;height:300px;padding:10px;border-radius:50%;background:radial-gradient(circle,#0b1030 62%,#11204a 63%,#0b1030 70%);box-shadow:0 0 0 3px rgba(53,224,255,.75),0 0 0 9px rgba(11,16,48,.95),0 0 0 11px rgba(53,224,255,.35),0 0 40px rgba(53,224,255,.55),inset 0 0 30px rgba(53,224,255,.35)!important}
+.wdisc{box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 22px rgba(53,224,255,.6),inset 0 0 40px rgba(0,0,0,.25)!important}
+.wdisc:after{content:'';position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9fd9ff 40%,#2b5cff);box-shadow:0 0 18px rgba(53,224,255,.9),0 0 0 4px #0b1030}
+.wpin{border-top-color:var(--n-cy)!important;filter:drop-shadow(0 0 8px var(--n-cy))!important;top:-4px!important}
+#wgo{position:relative;font-size:24px!important;padding:14px 44px!important;text-transform:uppercase;border-radius:14px!important}
+#wgo:before,#wgo:after{position:absolute;top:50%;transform:translateY(-50%);color:var(--n-or);font-size:28px;text-shadow:0 0 10px var(--n-or);animation:nArr 1s ease-in-out infinite}
+#wgo:before{content:'»»';right:calc(100% + 10px)}#wgo:after{content:'««';left:calc(100% + 10px)}
+@keyframes nArr{50%{opacity:.35}}
+.wlist{color:#cfd8f5}
+.wmini{box-shadow:0 0 0 3px rgba(53,224,255,.8),0 0 18px rgba(53,224,255,.6)!important}
+/* награда за вход: подарок со свечением и дни-«шестиугольники» */
+.dlgift{font-size:74px;line-height:1;margin:-6px 0 4px;filter:drop-shadow(0 0 20px rgba(255,120,60,.8)) drop-shadow(0 0 40px rgba(53,224,255,.4));animation:nGift 2.2s ease-in-out infinite}
+@keyframes nGift{50%{transform:translateY(-6px) scale(1.04)}}
+.ntitle{font-size:28px!important;text-transform:uppercase;color:var(--n-cy)!important;text-shadow:0 0 18px rgba(53,224,255,.75)!important;margin:6px 0!important}
+.nxp{color:#fff;font-size:20px}
+.ldays{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.lday{position:relative;width:40px;height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--n-hd);font-weight:800;font-size:17px;color:#7f8bb0;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:linear-gradient(180deg,#3a4466,#1c2240)}
+.lday.done{background:linear-gradient(180deg,#3ff0d6,#0e8f84);color:#022}
+.lday.cur{background:linear-gradient(180deg,#9ff6ff,#19c3d8);color:#022;filter:drop-shadow(0 0 10px var(--n-cy));animation:nCur 1.4s ease-in-out infinite}
+@keyframes nCur{50%{filter:drop-shadow(0 0 18px var(--n-cy))}}
+.lday i{position:absolute;right:7px;top:5px;font-size:10px;font-style:normal}
+#dlok{font-size:22px;padding:13px 46px;text-transform:uppercase;border-radius:14px}
+/* игра: панели игроков, центр поля, действия */
+#app{background:radial-gradient(800px 500px at 10% 0%,rgba(123,77,255,.22),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(53,224,255,.14),transparent 60%),var(--n-bg)}
+.pl{background:linear-gradient(170deg,rgba(40,52,110,.85),rgba(12,16,40,.95))!important;border:1px solid rgba(53,224,255,.22);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.pl.cur,.pl.active{box-shadow:0 0 0 2px var(--n-cy),0 0 22px rgba(53,224,255,.55)!important}
+#board{box-shadow:0 0 0 1px rgba(53,224,255,.35),0 0 40px rgba(53,224,255,.2),0 20px 60px rgba(0,0,0,.6);border-radius:14px}
+#center{background:linear-gradient(170deg,rgba(26,34,82,.96),rgba(9,13,34,.98))!important}
+#actions .acard{background:linear-gradient(170deg,rgba(40,52,110,.9),rgba(14,19,46,.95))!important;color:var(--n-txt)!important;border:1px solid rgba(53,224,255,.3);border-radius:14px;box-shadow:0 0 18px rgba(53,224,255,.18)}
+#actions .acard .t{font-family:var(--n-hd);font-weight:800;color:#fff}
+#log{background:rgba(6,10,30,.55)!important;border-radius:12px}
+.ingame-menu,#reactBar,#chatBar input{border:1px solid rgba(53,224,255,.3)}
+#tradeBox{background:linear-gradient(165deg,#1a2252,#0b1030 70%)!important;color:var(--n-txt)!important;border:1px solid rgba(53,224,255,.45);box-shadow:0 0 30px rgba(53,224,255,.25)!important}
+.mawards>div{background:rgba(255,255,255,.06)!important;color:var(--n-txt)!important;border:1px solid rgba(53,224,255,.2)}
+.mawards span{filter:none}
+.rpmid{background:#0e1432!important;color:var(--n-txt)}
+.gtab th{color:var(--n-mut)}
+/* сезонный пропуск, полосы прокрутки, колесо на странице */
+.pass .pr{background:rgba(255,255,255,.06)!important;border:1px solid rgba(53,224,255,.18);color:#dfe7ff;min-height:40px}
+.pass .pr+.pr{background:linear-gradient(135deg,rgba(255,200,61,.16),rgba(123,77,255,.2))!important;border-color:rgba(255,200,61,.35)}
+.pass .pr.can{background:linear-gradient(180deg,#3ff0d6,#11a99b)!important;color:#022!important;box-shadow:0 0 14px rgba(25,211,181,.6)!important}
+.pass .pr.got{color:#8ef0b8!important}
+.pass .pn{color:var(--n-cy);font-family:var(--n-hd)}
+#landing ::-webkit-scrollbar,.box ::-webkit-scrollbar,.box::-webkit-scrollbar,#landing::-webkit-scrollbar{height:8px;width:8px}
+#landing ::-webkit-scrollbar-thumb,.box ::-webkit-scrollbar-thumb,.box::-webkit-scrollbar-thumb,#landing::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#35e0ff,#7b4dff);border-radius:8px}
+#landing ::-webkit-scrollbar-track,.box ::-webkit-scrollbar-track,#landing::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+#landing,.box{scrollbar-color:#35e0ff rgba(255,255,255,.05)}
+.wmini{width:84px!important;height:84px!important}
+/* кейсы и наборы: «сундук» с неоновой кромкой и свечением */
+.bx{filter:drop-shadow(0 12px 14px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(123,77,255,.55))!important}
+.bx .side{background:linear-gradient(#5b4bbf,#2a1f73)!important;box-shadow:inset 0 0 0 1px rgba(53,224,255,.6),0 0 10px rgba(53,224,255,.4)}
+.bx .lid{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -6px 12px rgba(0,0,0,.18),0 0 14px rgba(53,224,255,.45)!important}
+.mgrid .mrow2:hover .bx{transform:perspective(320px) rotateX(24deg) rotateZ(-7deg) translateY(-4px)}
+.bx{transition:transform .2s}
+.tokart{box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 18px rgba(53,224,255,.45),inset 0 -6px 12px rgba(0,0,0,.12)!important}
+#landing h3[style*="font-weight:400"],#landing h1[style*="font-weight:300"],.prof h1,.stats div b{font-weight:800!important;font-family:var(--n-hd)}
+.nbr{text-transform:uppercase;font-size:26px!important;letter-spacing:.5px}.nbr:before,.nbr:after{color:var(--n-or);text-shadow:0 0 12px var(--n-or);font-weight:400}.nbr:before{content:'[ '}.nbr:after{content:' ]'}
+/* главная: блоки «Почему интересно», правила, подвал, витрина-макет */
+.feat,.rules{background:transparent!important;color:var(--n-txt)!important}
+.feat h2,.rules h2{font-family:var(--n-hd);font-weight:800;color:#fff;text-shadow:0 0 22px rgba(53,224,255,.45)}
+.fc{background:var(--n-panel)!important;border:1px solid var(--n-line);box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);transition:transform .15s,box-shadow .15s}
+.fc:hover{transform:translateY(-4px);box-shadow:0 0 26px rgba(53,224,255,.3),0 12px 30px rgba(0,0,0,.4)}
+.fc .e{filter:drop-shadow(0 0 12px rgba(53,224,255,.5))}.fc h3{font-family:var(--n-hd);font-weight:800;color:#fff}
+.rules ol li::marker{color:var(--n-cy);font-weight:800}
+.lfoot{background:rgba(5,8,22,.85)!important;color:var(--n-mut)!important;border-top:1px solid var(--n-line)}
+.lfoot a{color:var(--n-cy)!important}
+.mock{box-shadow:0 0 0 1px var(--n-line),0 0 60px rgba(53,224,255,.22),0 30px 80px #000a!important}
+.mpl div{background:linear-gradient(170deg,rgba(40,52,110,.85),rgba(12,16,40,.95))!important;border:1px solid rgba(53,224,255,.2)}
+.auth .or span{background:linear-gradient(135deg,#7b4dff,#35e0ff)!important;box-shadow:0 0 20px rgba(53,224,255,.55)}
+.auth .or:before{border-color:var(--n-line)!important}
+.vipb{box-shadow:0 0 10px rgba(255,182,39,.55)}
+.pinv>div{background:linear-gradient(170deg,rgba(40,52,110,.85),rgba(12,16,40,.95))!important;border:1px solid rgba(53,224,255,.25);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.ml{background:rgba(6,10,30,.55)!important;border-right:1px solid var(--n-line);border-radius:20px 0 0 20px}.mi{border:1px solid transparent;transition:.15s}.mi:hover{background:rgba(53,224,255,.08)!important;border-color:rgba(53,224,255,.25)}.mi b{font-family:var(--n-hd);font-weight:800}.mi.sel{background:linear-gradient(120deg,#ff7a00,#ffb347)!important;color:#2b1400!important;box-shadow:0 0 20px rgba(255,138,31,.5)}
+input[type=range]{accent-color:#35e0ff}input[type=checkbox],input[type=radio]{accent-color:#19d3b5}
 </style>
 </head>
 <body>
@@ -3578,9 +3781,9 @@ function dailyLogin(a){
   const L=a.login0||{}; if(L.day===d) return;
   const streak=L.day===yd?(L.streak||0)+1:1, xp=Math.min(100,20+streak*10), box=streak%7===0;
   a.login0={day:d,streak}; a.xp=(a.xp||0)+xp; if(box){ if(srvOn()) apiTry('login7'); else addItem(a,'set_start'); } saveDB();
-  setTimeout(()=>{ $('#modal').innerHTML=`<div class="ov" id="dlov"><div class="box lt" style="width:340px;text-align:center"><div style="font-size:48px">🎁</div>
-    <h2 style="margin:4px 0">Награда за вход</h2><p>День <b>${streak}</b> подряд: <b>+${xp} XP</b>${box?'<br>и 🎁 <b>Набор Prima</b> в инвентарь!':''}</p>
-    <div style="display:flex;justify-content:center;gap:4px;margin:8px 0">${[1,2,3,4,5,6,7].map(k=>{ const n=((streak-1)%7)+1; return `<span style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:${k<=n?'#22b8a5':'#e9ecf3'};color:${k<=n?'#fff':'#8a93a6'}">${k===7?'🎁':k}</span>`; }).join('')}</div>
+  setTimeout(()=>{ $('#modal').innerHTML=`<div class="ov" id="dlov"><div class="box lt" style="width:400px;text-align:center"><div class="dlgift">🎁</div>
+    <h2 class="ntitle">Награда за вход</h2><p>День <b>${streak}</b> подряд: <b class="nxp">+${xp} XP</b>${box?'<br>и 🎁 <b>Набор Prima</b> в инвентарь!':''}</p>
+    <div class="ldays">${[1,2,3,4,5,6,7].map(k=>{ const n=((streak-1)%7)+1; return `<span class="lday ${k<n?'done':k===n?'cur':''}">${k===7?'🎁':k}${k<n?'<i>✓</i>':''}</span>`; }).join('')}</div>
     <p class="muted" style="font-size:13px">Заходите каждый день — на 7-й день подряд будет набор.</p><button id="dlok">Забрать</button></div></div>`;
     $('#dlok').onclick=closeModal; },900);
 }
@@ -5407,13 +5610,13 @@ const PAGES={
       const lots=lotsByItem();
       // карточки, кейсы и наборы продают только игроки: самая дешёвая цена и сколько лотов; нет лотов — «нет в наличии»
       const lotRow=x=>{ const L=lots[x.id]||[], best=L[0], mine=best&&best.seller===DB.session;
-        return `<div class="mrow2" data-n="${esc(x.n.toLowerCase())}">${itemArt(x,64,46)}
+        return `<div class="mrow2" data-n="${esc(x.n.toLowerCase())}">${itemArt(x,150,104)}
         <div class="mn2"><span class="mnm">${esc(x.n)}</span>${x.pool?` <a data-act="peek" data-i="${x.id}" style="color:#3b8fd6;cursor:pointer;font-size:13px">👁 что внутри</a>`:''}<br><span class="rtag" style="background:${RAR[x.r][1]}">${RAR[x.r][0]}</span> ${x.type==='card'?`<span class="muted" style="font-size:12px">${COLLECTIONS[x.coll].ic} +${x.bonus}%</span>`
             :`<span class="rtag" style="background:#ffb627;color:#3a2a00">${TYPE_N[x.type]}${x.type==='case'?' · 🔑':''}</span>`}</div>
         <div class="mq">${L.length?L.length+' шт.':''}</div>
         <div class="mp">${best?`<small>от</small> ${fmtC(best.price)}`:'—'}</div>${best?`<button class="sm" data-act="buyLot" data-l="${best.id}" ${mine?'disabled title="Это ваш лот"':u.coins<best.price?'disabled title="Не хватает монет"':''}>${mine?'ВАШ ЛОТ':'КУПИТЬ'}</button>`
           :'<button class="sm sec" disabled>НЕТ В НАЛИЧИИ</button>'}<button class="sm sec ordb" data-act="order" data-i="${x.id}" title="Оставить заявку на покупку${bestOrder(x.id)?' · лучшая '+fmtC(bestOrder(x.id).price):''}">📝</button></div>`; };
-      const shopRow=x=>`<div class="mrow2" data-n="${esc(x.n.toLowerCase())}">${itemArt(x,64,46)}
+      const shopRow=x=>`<div class="mrow2" data-n="${esc(x.n.toLowerCase())}">${itemArt(x,150,104)}
         <div class="mn2"><span class="mnm">${esc(x.n)}</span><br><span class="rtag" style="background:${RAR[x.r][1]}">${RAR[x.r][0]}</span> <span class="rtag" style="background:#ffb627;color:#3a2a00">${TYPE_N[x.type]}</span></div>
         <div class="mq muted" style="font-size:12px">Маркет</div>
         <div class="mp">${fmtC(x.val)}</div><button class="sm" data-act="buyItem" data-i="${x.id}" ${u.coins<x.val?'disabled':''}>КУПИТЬ</button></div>`;
@@ -5425,16 +5628,16 @@ const PAGES={
         body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">Карточки от игроков</h3>
           <div style="margin-bottom:10px">${cats}
           <select class="inp" style="width:auto;margin-left:8px" onchange="marketColl=this.value;renderSite()"><option value="">Все коллекции</option>${Object.entries(COLLECTIONS).map(([k,c])=>`<option value="${k}" ${marketColl===k?'selected':''}>${c.ic} ${c.n}</option>`).join('')}</select></div>
-          <p class="muted" style="margin-top:0">Карточки не продаются Маркетом — только игроками, по цене, которую назначил продавец. Получить карточку можно после матча, из набора или кейса — или купить здесь у другого игрока.${wait}</p>`+list.map(lotRow).join('');
+          <p class="muted" style="margin-top:0">Карточки не продаются Маркетом — только игроками, по цене, которую назначил продавец. Получить карточку можно после матча, из набора или кейса — или купить здесь у другого игрока.${wait}</p><div class="mgrid">`+list.map(lotRow).join('')+'</div>';
       } else if(marketCat==='boxes'){
         const boxes=shown.filter(x=>isLotItem(x)).sort((a,b)=>(lots[b.id]?1:0)-(lots[a.id]?1:0)||typeOrder[a.type]-typeOrder[b.type]||a.val-b.val);
         body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">Кейсы и наборы</h3>
           <div style="margin-bottom:10px">${cats}</div>
           <p class="muted" style="margin-top:0">Кейсы и наборы тоже продают только игроки — их получают после матча. Ключи 🔑 продаёт Маркет.${wait}</p>`+
-          shown.filter(x=>x.type==='key').map(shopRow).join('')+boxes.map(lotRow).join('');
+          '<div class="mgrid">'+shown.filter(x=>x.type==='key').map(shopRow).join('')+boxes.map(lotRow).join('')+'</div>';
       } else
-      body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">Фишки</h3><div style="margin-bottom:10px">${cats}</div>`+
-        shown.sort((a,b)=>a.val-b.val).map(shopRow).join('');
+      body=`<h3 style="font-size:28px;font-weight:400;margin-bottom:8px">Фишки и темы</h3><div style="margin-bottom:10px">${cats}</div>`+
+        '<div class="mgrid">'+shown.sort((a,b)=>a.val-b.val).map(shopRow).join('')+'</div>';
     } else if(marketTab==='sell'){
       const groups={}; (u.items||[]).forEach(x=>(groups[x.id]=(groups[x.id]||0)+1));
       const ids=Object.keys(groups);
@@ -6191,7 +6394,7 @@ function wheelGrad(){ const n=WHEEL.length; return WHEEL.map((s,i)=>`${s.c} ${i*
 function spinWheel(){
   const u=me(); if(!u) return;
   const n=WHEEL.length, seg=360/n, ready=wheelReady(u);
-  $('#modal').innerHTML=`<div class="ov" id="whov" style="z-index:60"><div class="box lt" style="width:420px;text-align:center"><button class="x" id="whx">✕</button><h2 style="margin-top:0">🎡 Колесо удачи</h2>
+  $('#modal').innerHTML=`<div class="ov" id="whov" style="z-index:60"><div class="box lt" style="width:420px;text-align:center"><button class="x" id="whx">✕</button><h2 class="nbr" style="margin-top:0">Колесо удачи</h2>
     <div class="wheel"><div class="wpin"></div><div class="wdisc ${ready?'widle':''}" id="wdisc" style="background:conic-gradient(${wheelGrad()})">${WHEEL.map((x,i)=>`<span style="transform:rotate(${i*seg+seg/2}deg) translateY(-118px)">${x.ic}</span>`).join('')}</div></div>
     <div class="wlist">${WHEEL.map(x=>`<span><i style="background:${x.c}"></i>${x.ic} ${x.t}</span>`).join('')}</div>
     <div id="wres" style="min-height:60px;margin-top:10px">${ready?'<button id="wgo" class="btn-o big">🎡 Крутить!</button>':`<button class="sec" disabled>Уже крутили сегодня · снова через ${timeLeft()}</button>`}</div></div></div>`;

@@ -2516,6 +2516,42 @@ select option{background:#10163a;color:#e9eeff}
 .pinv>div{background:linear-gradient(170deg,rgba(40,52,110,.85),rgba(12,16,40,.95))!important;border:1px solid rgba(53,224,255,.25);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .ml{background:rgba(6,10,30,.55)!important;border-right:1px solid var(--n-line);border-radius:20px 0 0 20px}.mi{border:1px solid transparent;transition:.15s}.mi:hover{background:rgba(53,224,255,.08)!important;border-color:rgba(53,224,255,.25)}.mi b{font-family:var(--n-hd);font-weight:800}.mi.sel{background:linear-gradient(120deg,#ff7a00,#ffb347)!important;color:#2b1400!important;box-shadow:0 0 20px rgba(255,138,31,.5)}
 input[type=range]{accent-color:#35e0ff}input[type=checkbox],input[type=radio]{accent-color:#19d3b5}
+/* сундуки кейсов и наборов */
+.art svg.chest{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.chest .c-aura{animation:cAura 2.6s ease-in-out infinite}
+@keyframes cAura{50%{opacity:.55}}
+.mgrid .mrow2:hover svg.chest,.tile:hover svg.chest{transform:translateY(-4px) scale(1.04)}
+svg.chest{transition:transform .2s}
+/* окно открытия */
+.oanim{flex-direction:column;background:radial-gradient(circle at 50% 42%,rgba(40,70,150,.95),rgba(4,7,22,.97) 55%)!important}
+.ostage{position:relative;width:min(340px,86vw);height:300px;display:flex;align-items:center;justify-content:center}
+.ochest{width:280px;height:210px;animation:oFly .75s cubic-bezier(.2,1.35,.4,1) both;position:relative;z-index:2}
+.ochest svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 24px rgba(0,0,0,.6))}
+@keyframes oFly{0%{transform:translateY(80vh) scale(.25) rotate(-35deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.ostage.shake .ochest{animation:oShake .6s linear both}
+@keyframes oShake{0%,100%{transform:none}10%{transform:translate(-6px,2px) rotate(-4deg)}25%{transform:translate(6px,-2px) rotate(4deg)}40%{transform:translate(-7px,1px) rotate(-5deg)}55%{transform:translate(7px,-1px) rotate(5deg)}70%{transform:translate(-4px,0) rotate(-2deg)}85%{transform:translate(4px,0) rotate(2deg)}}
+.ochest svg .c-lid,.ochest svg .c-strap,.ochest svg .c-emb{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+/* кейс: крышка подлетает и улетает, из сундука бьёт свет */
+.o-case.open .c-lid{transform:translate(18px,-70px) rotate(24deg);opacity:0}
+.o-case.open .c-emb{transform:translateY(-50px) scale(1.6);opacity:0}
+/* набор: ремни лопаются в стороны, крышка-слайд уходит вверх, веером вылетают карточки */
+.o-set.open .c-sl{transform:translateX(-90px) rotate(-40deg);opacity:0}
+.o-set.open .c-sr{transform:translateX(90px) rotate(40deg);opacity:0}
+.o-set.open .c-lid{transform:translateY(-34px) scaleY(.15);opacity:0}
+.o-set.open .c-emb{transform:scale(2.2) rotate(360deg);opacity:0;transform-origin:50% 50%}
+.orays{position:absolute;left:50%;top:44%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,240,180,.55) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
+.ostage.open .orays{opacity:1;animation:oRays 3s linear infinite;transition:opacity .3s}
+@keyframes oRays{to{transform:rotate(360deg)}}
+.o-set .orays{background:repeating-conic-gradient(from 0deg,rgba(53,224,255,.5) 0 5deg,transparent 5deg 15deg,rgba(123,77,255,.45) 15deg 20deg,transparent 20deg 30deg)}
+.oflash{position:absolute;left:50%;top:44%;width:40px;height:40px;margin:-20px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,255,255,.85) 25%,rgba(200,240,255,.35) 50%,rgba(255,255,255,0) 72%);opacity:0;z-index:3;pointer-events:none}
+.ostage.open .oflash{animation:oFlash .9s ease-out .25s both}
+@keyframes oFlash{0%{opacity:0;transform:scale(.2)}35%{opacity:.9}100%{opacity:0;transform:scale(9)}}
+.ocard{position:absolute;left:50%;top:48%;width:34px;height:48px;margin:-24px -17px;border-radius:6px;border:2px solid #fff;opacity:0;z-index:1;box-shadow:0 0 14px rgba(255,255,255,.6)}
+.o-set.open .ocard{animation:oCard .9s cubic-bezier(.2,.9,.3,1) var(--d) both}
+@keyframes oCard{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-170px) scale(1.1)}}
+.oname{position:absolute;bottom:-6px;left:0;right:0;text-align:center;font-family:var(--n-hd);font-weight:800;font-size:22px;color:#fff;text-shadow:0 0 16px rgba(53,224,255,.7);animation:oFly .75s .1s cubic-bezier(.2,1.35,.4,1) both}
+.oskip{margin-top:26px}
 </style>
 </head>
 <body>
@@ -2933,6 +2969,69 @@ const slotsOf=(a,id)=>Object.keys(cleanSlots(a)).filter(k=>{ const it=a.items.fi
 // ====== КАРТИНКИ ПРЕДМЕТОВ ======
 const RAR_GRAD=['#62b9ea,#2f9fd8','#5cc68a,#2e9e5b','#a77be0,#7b4fd0','#ffb347,#ff7b29','#ff5a5a,#c62828','#ff4fd8,#7b2ff7,#22d3ee'];
 // w,h — размер в px. Бренд: своя картинка из logos/ (если есть), иначе табличка в фирменных цветах.
+// ====== СУНДУКИ: свой рисунок у каждого кейса и набора (SVG — цвета, узор, рамка эмблемы зависят от предмета) ======
+const hexMix=(a,b,t)=>{ const p=h=>{ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); };
+  const A=p(a),B=p(b); return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join(''); };
+const strHash=s=>{ let h=7; for(const c of String(s)) h=(h*31+c.charCodeAt(0))>>>0; return h; };
+let chestN=0;
+function chestPal(x){
+  if(x.type==='case'&&x.grad){ const g=x.grad.split(',').map(s=>s.trim()); return [g[1]||g[0],g[0],hexMix(g[2]||g[0],'#000000',.35)]; }
+  const e=x.emb||'#3b5bdb'; return [e,hexMix(e,'#ffffff',.38),hexMix(e,'#000000',.45)];
+}
+function chestSVG(x){
+  const id='ch'+(++chestN), [c1,c2,c3]=chestPal(x), h=strHash(x.id), v=h%4, fr=(h>>3)%3, isCase=x.type==='case';
+  const pat=[`<path d="M0 8 L8 0" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>`,`<circle cx="4" cy="4" r="1.3" fill="#fff" fill-opacity=".22"/>`,
+    `<path d="M0 6 L4 2 L8 6" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" fill="none"/>`,`<path d="M4 0 V8 M0 4 H8" stroke="#fff" stroke-opacity=".1" stroke-width="1"/>`][v];
+  const emb=(cx,cy,r)=>{ const shape=fr===0?`<polygon points="${[0,1,2,3,4,5].map(k=>{ const a=Math.PI/3*k+Math.PI/6; return (cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1); }).join(' ')}"`
+      :fr===1?`<circle cx="${cx}" cy="${cy}" r="${r}"`:`<rect x="${cx-r*.8}" y="${cy-r*.8}" width="${r*1.6}" height="${r*1.6}" rx="5" transform="rotate(45 ${cx} ${cy})"`;
+    return `<g class="c-emb">${shape} fill="#0b0f2a" stroke="${c2}" stroke-width="3" filter="url(#f${id})"/>${shape} fill="url(#e${id})" opacity=".55"/>
+      <text x="${cx}" y="${cy+1}" text-anchor="middle" dominant-baseline="central" font-size="${r*1.05}" font-weight="800" fill="#fff" style="font-family:'Exo 2','Segoe UI Emoji',sans-serif">${esc(x.ic||'★')}</text></g>`; };
+  const brk=(x0,y0,sx,sy)=>`<path d="M${x0} ${y0+sy*16} V${y0} H${x0+sx*16}" stroke="#d6def2" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>`;
+  const defs=`<defs><linearGradient id="m${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hexMix('#3a4470',c3,.25)}"/><stop offset=".55" stop-color="#1a1f42"/><stop offset="1" stop-color="#0c1028"/></linearGradient>
+    <linearGradient id="l${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c3}"/></linearGradient>
+    <radialGradient id="g${id}"><stop offset="0" stop-color="${c1}" stop-opacity=".55"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="e${id}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
+    <pattern id="p${id}" width="8" height="8" patternUnits="userSpaceOnUse">${pat}</pattern>
+    <filter id="f${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  let body;
+  if(isCase) body=`<ellipse class="c-aura" cx="100" cy="78" rx="98" ry="62" fill="url(#g${id})"/><ellipse cx="100" cy="138" rx="76" ry="8" fill="#000" opacity=".45"/>
+    <g class="c-body"><path d="M172 70 L186 62 V122 L172 130 Z" fill="${hexMix(c3,'#000000',.35)}" stroke="${c1}" stroke-width="1.5" opacity=".95"/><rect x="24" y="66" width="152" height="64" rx="10" fill="url(#m${id})" stroke="${c1}" stroke-width="2.5" filter="url(#f${id})"/>
+      <rect x="34" y="76" width="132" height="44" rx="6" fill="${c1}" opacity=".32"/><rect x="34" y="76" width="132" height="44" rx="6" fill="url(#p${id})"/>
+      <rect x="44" y="121" width="112" height="3" rx="1.5" fill="${c2}" filter="url(#f${id})"/>${brk(28,126,1,-1)}${brk(172,126,-1,-1)}</g>
+    <g class="c-lid"><path d="M172 40 Q178 30 186 34 V64 L176 70 Z" fill="${c3}" opacity=".9"/><path d="M24 70 V46 Q24 26 46 26 H154 Q176 26 176 46 V70 Z" fill="url(#l${id})" stroke="#ffffff55" stroke-width="1.5"/>
+      <path d="M24 70 V46 Q24 26 46 26 H154 Q176 26 176 46 V70 Z" fill="url(#p${id})"/>
+      <path d="M44 32 H156" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+      <rect x="20" y="60" width="160" height="12" rx="4" fill="#161b38" stroke="${c1}" stroke-width="1.8" filter="url(#f${id})"/>${brk(28,32,1,1)}${brk(172,32,-1,1)}</g>${emb(100,74,21)}`;
+  else body=`<ellipse class="c-aura" cx="100" cy="84" rx="100" ry="56" fill="url(#g${id})"/><ellipse cx="100" cy="134" rx="84" ry="8" fill="#000" opacity=".45"/>
+    <g class="c-body"><rect x="14" y="58" width="172" height="68" rx="14" fill="url(#m${id})" stroke="${c1}" stroke-width="2.5" filter="url(#f${id})"/>
+      <rect x="24" y="66" width="152" height="52" rx="9" fill="${c1}" opacity=".28"/><rect x="24" y="66" width="152" height="52" rx="9" fill="url(#p${id})"/>
+      <rect x="30" y="118" width="140" height="3" rx="1.5" fill="${c2}" filter="url(#f${id})"/></g>
+    <g class="c-lid"><path d="M14 60 L30 40 H170 L186 60 Z" fill="url(#l${id})" stroke="#ffffff55" stroke-width="1.5"/><path d="M14 60 L30 40 H170 L186 60 Z" fill="url(#p${id})"/>
+      <path d="M84 41 V33 Q84 27 90 27 H110 Q116 27 116 33 V41" stroke="#d6def2" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <g class="c-strap c-sl"><rect x="48" y="40" width="13" height="86" rx="3" fill="${c2}" opacity=".9"/><rect x="51" y="40" width="3" height="86" fill="#fff" opacity=".35"/></g>
+    <g class="c-strap c-sr"><rect x="139" y="40" width="13" height="86" rx="3" fill="${c2}" opacity=".9"/><rect x="142" y="40" width="3" height="86" fill="#fff" opacity=".35"/></g>${emb(100,90,20)}`;
+  return `<svg class="chest ${isCase?'is-case':'is-set'}" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">${defs}${body}</svg>`;
+}
+const chestArt=(x,w,h)=>`<div class="art" style="width:${w}px;height:${h}px">${chestSVG(x)}</div>`;
+
+// ====== ОТКРЫТИЕ: сундук вылетает, трясётся и открывается (у кейса — крышка, у набора — ремни и вспышка карт) ======
+function openAnim(box){
+  return new Promise(res=>{
+    const isCase=box.type==='case';
+    $('#modal').innerHTML=`<div class="ov oanim" id="oaov" style="z-index:60"><div class="ostage ${isCase?'o-case':'o-set'}" id="ost">
+      <div class="orays"></div><div class="oflash"></div>
+      <div class="ochest">${chestSVG(box)}</div>
+      ${isCase?'':Array.from({length:9},(_,k)=>`<i class="ocard" style="--a:${-60+k*15}deg;--d:${k*35}ms;background:linear-gradient(135deg,${RAR_GRAD[[0,0,1,1,2,2,3,4,5][k]]})"></i>`).join('')}
+      <div class="oname">${esc(box.n)}</div></div><button class="sec oskip" id="oskip">Пропустить ⏩</button></div>`;
+    const st=$('#ost'); let done=false; const T=[];
+    const fin=()=>{ if(done) return; done=true; T.forEach(clearTimeout); res(); };
+    $('#oskip').onclick=fin;
+    if(SND.on) beep(240,0.25,'sawtooth',0.03);
+    T.push(setTimeout(()=>{ st.classList.add('shake'); if(SND.on) [0,.12,.24,.36].forEach(d=>beep(140,0.08,'square',0.04,d)); },750));
+    T.push(setTimeout(()=>{ st.classList.add('open'); if(SND.on){ beep(880,0.15,'triangle',0.05); beep(1320,0.3,'sine',0.05,0.1); } },1450));
+    T.push(setTimeout(fin,2500));
+  });
+}
 function itemArt(x,w,h){
   const S=`width:${w}px;height:${h}px`;
   if(x.type==='card'){
@@ -2943,11 +3042,7 @@ function itemArt(x,w,h){
       <img src="${logoFile(x.n)}" alt="" onerror="this.remove()"></div>`;
   }
   if(x.type==='case'||x.type==='set'){
-    const lid=x.type==='case'?`linear-gradient(135deg,${x.grad})`:'linear-gradient(135deg,#ffffff,#e9ecf3 45%,#f7f8fb)';
-    const emb=x.type==='case'?`<span class="emb" style="color:#fff;text-shadow:0 2px 6px #0004">${x.ic}</span>`
-      :`<span class="shield" style="background:${x.emb}">${x.ic}</span>`;
-    return `<div class="art" style="${S}"><div class="bx" style="width:${w*0.72}px;height:${h*0.5}px;font-size:${h*0.22}px">
-      <div class="side"></div><div class="lid" style="background:${lid}">${emb}</div></div></div>`;
+    return chestArt(x,w,h); // свой неоновый сундук у каждого кейса и набора
   }
   if(x.type==='key') return `<div class="art" style="${S}"><span style="font-size:${h*0.55}px;filter:drop-shadow(0 4px 6px #0003)">🔑</span></div>`;
   // фишка
@@ -5811,12 +5906,13 @@ function showContents(id,showAll){
 // открыть кейс/набор: предмет выбирается сразу, а потом лента прокручивается и останавливается на нём
 function openBox(id){
   const u=me(), x=item(id); if(!u||!x.pool) return;
-  if(srvOn()){ apiTry('open',{id}).then(j=>{ if(!j) return; renderSite(); spinReveal(x,item(j.got)); feedDrop(j.got,'выбивает'); }); return; }
+  // сундук вылетает и открывается, пока сервер выбирает предмет; потом — лента с выпавшим
+  if(srvOn()){ const anim=openAnim(x); apiTry('open',{id}).then(async j=>{ if(!j){ closeModal(); return; } renderSite(); feedDrop(j.got,'выбивает'); await anim; spinReveal(x,item(j.got)); }); return; }
   const k=(u.items||[]).findIndex(it=>it.id===id); if(k<0) return;
   if(x.type==='case'){ const kk=u.items.findIndex(it=>it.id==='key'); if(kk<0) return toast('Нужен ключ 🔑'); u.items.splice(kk,1); }
   u.items.splice(u.items.findIndex(it=>it.id===id),1);
-  const got=pickFrom(x); addItem(u,got.id); saveDB(); renderSite(); feedDrop(got.id,'выбивает');
-  spinReveal(x,got);
+  const got=pickFrom(x); addItem(u,got.id); saveDB(); feedDrop(got.id,'выбивает');
+  openAnim(x).then(()=>{ renderSite(); spinReveal(x,got); });
 }
 function spinReveal(box,got){
   const N=56, WIN=48, W=118; // ширина плитки с отступом

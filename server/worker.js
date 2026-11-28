@@ -29,7 +29,7 @@ const VIP_FOREVER=Date.UTC(2100,0,1);
 // Монеты 🪙 — только игровые. Получить их можно, только продав предметы на Маркете.
 const RAR=[['Обычный','#29b6f6'],['Редкий','#43a047'],['Эпический','#8e24aa'],['Легендарный','#fb8c00'],['Уникальный','#e53935'],['Мифический','#ff2d95']];
 const RAR_ALL=[0,1,2,3,4,5];
-const TYPE_N={token:'Фишка',card:'Карточка',case:'Кейс',set:'Набор',key:'Ключ',theme:'Тема поля',dice:'Кубики'};
+const TYPE_N={token:'Фишка',card:'Карточка',case:'Кейс',set:'Набор',key:'Ключ',theme:'Тема поля',dice:'Кубики',taunt:'Насмешка'};
 const r2=n=>Math.round(n*100)/100;
 const fmtC=n=>'🪙 '+(+n||0).toFixed(2);
 const ITEMS=[
@@ -71,7 +71,16 @@ const ITEMS=[
  {id:'dice_confetti',type:'dice',n:'Кубики «Конфетти»',ic:'🎲',r:2,val:20},
  {id:'dice_melon',type:'dice',n:'Кубики «Арбуз»',ic:'🎲',r:2,val:20},
  {id:'dice_marble',type:'dice',n:'Кубики «Мрамор»',ic:'🎲',r:3,val:30},
- {id:'dice_cyber',type:'dice',n:'Кубики «Кибер»',ic:'🎲',r:3,val:35}
+ {id:'dice_cyber',type:'dice',n:'Кубики «Кибер»',ic:'🎲',r:3,val:35},
+ // насмешки: анимация у всех, когда вы разоряете соперника
+ {id:'tn_stamp',type:'taunt',n:'Насмешка «Печать»',ic:'😈',r:2,val:15},
+ {id:'tn_pixel',type:'taunt',n:'Насмешка «Пиксель»',ic:'😈',r:2,val:20},
+ {id:'tn_credits',type:'taunt',n:'Насмешка «Титры»',ic:'😈',r:3,val:25},
+ {id:'tn_news',type:'taunt',n:'Насмешка «Газета»',ic:'😈',r:3,val:25},
+ {id:'tn_error',type:'taunt',n:'Насмешка «Сбой»',ic:'😈',r:3,val:30},
+ {id:'tn_cash',type:'taunt',n:'Насмешка «Денежный дождь»',ic:'😈',r:4,val:35},
+ {id:'tn_freeze',type:'taunt',n:'Насмешка «Стоп-кадр»',ic:'😈',r:4,val:40},
+ {id:'tn_grave',type:'taunt',n:'Насмешка «Надгробие»',ic:'😈',r:5,val:50}
 ];
 // ====== КОЛЛЕКЦИИ КАРТОЧЕК ======
 // Каждая коллекция связана с группой клеток поля. Карточка-бренд даёт бонус к аренде

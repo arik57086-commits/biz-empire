@@ -29,7 +29,7 @@ const VIP_FOREVER=Date.UTC(2100,0,1);
 // Монеты 🪙 — только игровые. Получить их можно, только продав предметы на Маркете.
 const RAR=[['Обычный','#29b6f6'],['Редкий','#43a047'],['Эпический','#8e24aa'],['Легендарный','#fb8c00'],['Уникальный','#e53935'],['Мифический','#ff2d95']];
 const RAR_ALL=[0,1,2,3,4,5];
-const TYPE_N={token:'Фишка',card:'Карточка',case:'Кейс',set:'Набор',key:'Ключ',theme:'Тема поля'};
+const TYPE_N={token:'Фишка',card:'Карточка',case:'Кейс',set:'Набор',key:'Ключ',theme:'Тема поля',dice:'Кубики'};
 const r2=n=>Math.round(n*100)/100;
 const fmtC=n=>'🪙 '+(+n||0).toFixed(2);
 const ITEMS=[
@@ -60,7 +60,13 @@ const ITEMS=[
  {id:'th_forest',type:'theme',n:'Тема поля «Лес»',ic:'🌲',r:1,val:4,bd:'forest'},
  {id:'th_space',type:'theme',n:'Тема поля «Космос»',ic:'🌌',r:2,val:6,bd:'space'},
  {id:'th_neon',type:'theme',n:'Тема поля «Неон»',ic:'💜',r:2,val:8,bd:'neon'},
- {id:'th_gold',type:'theme',n:'Тема поля «Золото»',ic:'✨',r:3,val:12,bd:'gold'}
+ {id:'th_gold',type:'theme',n:'Тема поля «Золото»',ic:'✨',r:3,val:12,bd:'gold'},
+ // скины кубиков: видны всем в партии, у каждого свой след и вспышка
+ {id:'dice_ice',type:'dice',n:'Кубики «Лёд»',ic:'🎲',r:2,val:5},
+ {id:'dice_gold',type:'dice',n:'Кубики «Золото»',ic:'🎲',r:2,val:6},
+ {id:'dice_neon',type:'dice',n:'Кубики «Неон»',ic:'🎲',r:3,val:8},
+ {id:'dice_fire',type:'dice',n:'Кубики «Огонь»',ic:'🎲',r:3,val:9},
+ {id:'dice_galaxy',type:'dice',n:'Кубики «Галактика»',ic:'🎲',r:4,val:15}
 ];
 // ====== КОЛЛЕКЦИИ КАРТОЧЕК ======
 // Каждая коллекция связана с группой клеток поля. Карточка-бренд даёт бонус к аренде
@@ -435,6 +441,7 @@ const ACTIONS={
       if(!r.noReward){ const it=rollDrop(ranked&&(u.vipUntil||0)>Date.now()); if(it){ drop=it.id; addItem(u,drop); } }
       // итоги матча считает сервер: матчи, победы, рейтинг, очки сезона/турниров/режимов
       u.matches=(u.matches||0)+1; if(win) u.wins=(u.wins||0)+1;
+      { const wk=weekKey(), w=u.srv.wk; u.srv.wk=w&&w.id===wk?{...w,n:(w.n||0)+1}:{id:wk,n:1}; } // для награды недели
       if(ranked) u.rating=Math.max(0,(u.rating==null?1000:u.rating)+(win?25:-15));
       if(!r.noReward){ lbAddS(u,seasonKey(),win?3:1); if(win&&st.mode) lbAddS(u,'mw_'+st.mode,1);
         if(isWeekendMsk()) lbAddS(u,weekendKey(),win?3:1);
@@ -625,8 +632,23 @@ const ACTIONS={
       if(tr&&tr.auto===wk&&tr.status==='reg'&&((day===6&&hr>=18)||day===0)){
         if(tr.players.length<2) tr.status='cancel'; else tourDoStart(tr);
         t.update('config/site',{tour:tr},['tour']); return {status:tr.status}; }
-      return {}; }); }
+      return {}; }); },
+  // ---- неделя: 5 настоящих матчей → кейс «Отблеск» и ключ (раз в неделю) ----
+  async weeklyClaim(env,uid){ return tx(env,async t=>{ const u=await getUser(t,uid), wk=weekKey(), w=u.srv.wk;
+    if(!w||w.id!==wk||(w.n||0)<WEEK_N) fail(`Сыграйте ${WEEK_N} матчей по сети на этой неделе`); if(w.got) fail('Награда за эту неделю уже получена');
+    w.got=1; addItem(u,'case_emp'); addItem(u,'key'); saveEco(t,uid,u); return {user:pub(u)}; }); },
+  // ---- подарок новичку: игрок 25+ уровня раз в день дарит ключ новичку (меньше 10 матчей; новичок получает не больше 3 подарков) ----
+  async newbieGift(env,uid,b){ const to=String(b.to||''); if(!to||to===uid) fail('Нельзя подарить себе');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(levelOf(u.xp||0)<25) fail('Дарить подарки новичкам можно с 25 уровня');
+      if(u.srv.ngDay===today()) fail('Сегодня вы уже дарили подарок новичку — завтра можно снова');
+      const f=await getUser(t,to); if((f.matches||0)>=10) fail('Это уже не новичок — подарки только тем, у кого меньше 10 матчей');
+      if((f.srv.ngGot||0)>=3) fail('Этот новичок уже получил 3 подарка');
+      u.srv.ngDay=today(); f.srv.ngGot=(f.srv.ngGot||0)+1; addItem(f,'key');
+      saveEco(t,uid,u); saveEco(t,to,f); t.create('gifts/'+newUid(),{from:uid,fromName:u.name||'',to,item:'key',text:'Подарок новичку — удачи в игре!',kind:'newbie',at:Date.now(),done:true});
+      return {ok:true}; }); }
 };
+const WEEK_N=5;
+const levelOf=xp=>{ let lvl=1,need=100; while(xp>=need&&lvl<999){ xp-=need; lvl++; need=100+lvl*25; } return lvl; }; // как levelInfo в игре
 // разбить участников на группы: 5–8 — два полуфинала, 2–4 — сразу финал
 function tourDoStart(tr){ const P=tr.players.map(p=>p.uid).sort(()=>Math.random()-0.5);
   if(P.length>=5){ const h=Math.ceil(P.length/2); tr.groups={s0:P.slice(0,h),s1:P.slice(h)}; } else tr.groups={f:P};

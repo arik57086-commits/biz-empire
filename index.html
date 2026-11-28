@@ -2678,6 +2678,7 @@ html.lite svg.chest,html.lite .dpv,html.lite .mgrid .mrow2 .art,html.lite .bx,ht
 html.lite .bar i,html.lite .avc,html.lite .coins,html.lite .lnav a.pill,html.lite .wmini,html.lite .tokart{box-shadow:none!important;text-shadow:none!important}
 html.lite .avc{box-shadow:0 0 0 2px #0b1030,0 0 0 4px var(--ring,#35e0ff)!important}
 html.lite .ov{background:rgba(3,6,20,.85)!important}
+@keyframes dSpin{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(720deg)}}
 </style>
 </head>
 <body>
@@ -3721,6 +3722,13 @@ function boardFx(kind){
 // объёмный кубик-превью для Маркета и инвентаря (видно три грани с узором)
 function diceArt(x,w,h){ const sk=DICE_SKINS[x.id]||DICE_SKINS[''], s=Math.round(Math.min(w,h)*0.5);
   return `<div class="art dpv sk-${sk.fx||'std'}" style="width:${w}px;height:${h}px"><div class="d3d dprev3" style="--ds:${s}px;--dc:${sk.dc};--dp:${sk.dp}">${dieHTML('')}</div></div>`; }
+// гость нажал «Бросить» — кубики сразу начинают крутиться, пока не придёт настоящий результат от хозяина
+function diceWaiting(){
+  const box=$('#diceFx'); if(!box) return; const mp=myPlayer(), sk=diceSkin(mp); box.innerHTML='';
+  [0,1].forEach(k=>{ const w=document.createElement('div'); w.className='dthrow dwait'+(sk.fx?' sk-'+sk.fx:''); w.style.transform=`translate(-50%,-50%) translate(${(k-.5)*80}px,0)`;
+    const d=document.createElement('div'); d.className='d3d'; d.style.setProperty('--dc',sk.dc); d.style.setProperty('--dp',sk.dp); d.innerHTML=dieHTML(''); d.style.animation=`dSpin .6s linear infinite ${k?'reverse':''}`; w.appendChild(d); box.appendChild(w); });
+  SFX.dice(); clearTimeout(dice3d.t); dice3d.t=setTimeout(()=>{ if(box.querySelector('.dwait')) box.innerHTML=''; },5000);
+}
 function dice3d(r){
   const box=$('#diceFx'); if(!box||!r) return;
   box.innerHTML=''; SFX.dice();
@@ -4629,7 +4637,7 @@ function ask(phase,data){ if(G&&G.over) return new Promise(()=>{}); G.phase=phas
 function answer(v){
   document.querySelectorAll('.cell.mvopt,.cell.pickopt').forEach(el=>el.classList.remove('mvopt','pickopt'));
   if(NET.role==='guest'){ // гость не ведёт игру — он отправляет свой выбор хозяину комнаты
-    if(!canAct()) return; G.awaiting=false; netSend({kind:'answer',phase:G.phase,v:String(v)}); renderActions(); return;
+    if(!canAct()) return; G.awaiting=false; netSend({kind:'answer',phase:G.phase,v:String(v)}); if(String(v)==='roll') diceWaiting(); renderActions(); return;
   }
   stopTimer(); const r=pending; pending=null; G.phase='wait'; G.awaiting=false; G.askData=null; renderActions(); r&&r(v);
 }
@@ -4777,6 +4785,7 @@ async function rollDice(p,two){
   for(let k=0;k<7;k++){ $('#dice').innerHTML=DIE[Math.random()*6|0]+DIE[Math.random()*6|0]+(third?`<span class="d3">${face3(roll3())}</span>`:''); await sleep(60); }
   const a=1+(gRnd()*6|0), b=1+(gRnd()*6|0), c=third?roll3(gRnd):0;
   G.roll={id:((G.roll&&G.roll.id)||0)+1,v:[a,b,c],pid:p.id}; dice3d(G.roll); FX&&(FX.rollId=G.roll.id);
+  if(G.online&&NET.role==='host') netPublishNow(); // бросок — сразу всем, без ожидания
   await sleep(950); // кубики докатываются
   $('#dice').innerHTML=G.diceHtml=DIE[a-1]+DIE[b-1]+(third?`<span class="d3">${face3(c)}</span>`:'');
   G.lastDice=a+b+(c==='T'||c==='W'?0:c);
@@ -5640,7 +5649,7 @@ const ACT_EXTRA={}; // действия лобби — подключаются 
 const NET={rid:null,room:null,role:null,started:false,unsub:null,unsubAct:null,seen:new Set(),pubT:null,rev:0,resolvers:{},handledAsk:null,startedAt:0,endShown:false,spec:false};
 const isRemote=p=>!!(NET.role==='host'&&G&&G.online&&p&&!p.bot&&p.uid&&p.uid!==DB.session);
 const roomRef=id=>FB.db.collection('rooms').doc(id||NET.rid);
-function netPublish(){ if(NET.role!=='host'||!G||!G.online||NET.pubT||NET.moving) return; NET.pubT=setTimeout(netPublishNow,700); }
+function netPublish(){ if(NET.role!=='host'||!G||!G.online||NET.pubT||NET.moving) return; NET.pubT=setTimeout(netPublishNow,350); }
 function netPublishNow(){
   clearTimeout(NET.pubT); NET.pubT=null;
   if(NET.role!=='host'||!G||!G.online||!FB) return;

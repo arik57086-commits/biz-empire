@@ -207,7 +207,10 @@ const ACTIONS={
       if(u.srv.ref&&!u.srv.refDone&&u.matches>=3){ const f=await t.get('users/'+u.srv.ref);
         if(f){ f.srv=f.srv||{}; f.items=f.items||[]; addItem(f,'case_lux'); addItem(f,'key'); f.srv.refCount=(f.srv.refCount||0)+1; f.prem=f.prem||{}; f.lb=f.lb||{}; saveEco(t,u.srv.ref,f); }
         addItem(u,'case_lux'); addItem(u,'key'); u.srv.refDone=true; refGift=true; }
-      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
+      // серия побед: 3, 5 и 10 подряд — награда; рейтинговые матчи месяца — для награды лиги
+      if(!r.noReward){ u.srv.st=win?(u.srv.st||0)+1:0; } let streakItem=null; if(win&&STREAK_REW[u.srv.st]){ streakItem=STREAK_REW[u.srv.st]; addItem(u,streakItem); }
+      if(ranked){ const sk=seasonKey(); u.srv.rk=u.srv.rk||{}; u.srv.rk[sk]=(u.srv.rk[sk]||0)+1; }
+      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
   // подарить предмет другу — сразу переходит в его инвентарь
   async gift(env,uid,b){ const to=String(b.to||''), text=String(b.text||'').slice(0,120);
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
@@ -452,9 +455,21 @@ const ACTIONS={
     return tx(env,async t=>{ const giftAll={id:newUid(),item:x.id,text,at:Date.now(),until:Date.now()+14*86400000}; t.update('config/site',{giftAll},['giftAll']); return {giftAll}; }); },
   async giftAllClaim(env,uid){ return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, g=c.giftAll; if(!g||g.until<Date.now()) fail('Подарка сейчас нет');
       const u=await getUser(t,uid); const got=u.srv.ga=u.srv.ga||[]; if(got.includes(g.id)) return {already:true};
-      got.push(g.id); if(got.length>30) got.splice(0,got.length-30); addItem(u,g.item); saveEco(t,uid,u); return {item:g.item,text:g.text||'',user:pub(u)}; }); }
+      got.push(g.id); if(got.length>30) got.splice(0,got.length-30); addItem(u,g.item); saveEco(t,uid,u); return {item:g.item,text:g.text||'',user:pub(u)}; }); },
+  // ---- ЛИГА: награда за прошлый месяц ----
+  async leagueClaim(env,uid){ const pk=prevSeasonKeyS(); return tx(env,async t=>{ const u=await getUser(t,uid);
+    if(((u.srv.rk||{})[pk]||0)<5) fail('Нужно сыграть 5 рейтинговых матчей за прошлый месяц'); const got=u.srv.lgGot=u.srv.lgGot||[]; if(got.includes(pk)) fail('Награда лиги уже получена');
+    const r=u.rating==null?1000:u.rating, L=LEAGUES.find(l=>r>=l[0]); got.push(pk); if(got.length>24) got.shift(); L[2].forEach(id=>addItem(u,id)); saveEco(t,uid,u); return {league:L[1],items:L[2],user:pub(u)}; }); },
+  // ---- СУНДУК ДНЯ: один предмет со скидкой 30%, раз в день на игрока ----
+  async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
+    if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
+    u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }
 };
 const AUC_MAX=5, AUC_MS=24*3600000, CLAN_GIFTS=['key','case_emp','case_lux','set_start','set_elite'];
+const STREAK_REW={3:'key',5:'case_lux',10:'case_coll'};
+// награда лиги за прошлый месяц (нужно 5+ рейтинговых матчей), лига — по текущему рейтингу
+const LEAGUES=[[1450,'Алмаз',['case_coll','set_elite','key']],[1250,'Платина',['case_coll','key']],[1100,'Золото',['case_lux','key']],[1000,'Серебро',['case_emp','key']],[0,'Бронза',['key']]];
+const prevSeasonKeyS=()=>{ const m=mskDate(); const d=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()-1,15)); return `sp_${d.getUTCFullYear()}_${pad2(d.getUTCMonth()+1)}`; };
 const WEEK_N=5;
 const levelOf=xp=>{ let lvl=1,need=100; while(xp>=need&&lvl<999){ xp-=need; lvl++; need=100+lvl*25; } return lvl; }; // как levelInfo в игре
 // разбить участников на группы: 5–8 — два полуфинала, 2–4 — сразу финал

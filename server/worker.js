@@ -55,6 +55,10 @@ const ITEMS=[
  {id:'tok_ny_santa',type:'token',n:'Фишка «Дед Мороз»',ic:'🎅',r:3,val:16,ny:1},
  {id:'tok_ny_flake',type:'token',n:'Фишка «Снежинка»',ic:'❄️',r:4,val:40,ny:1},
  {id:'tok_ny_salute',type:'token',n:'Фишка «Салют»',ic:'🎆',r:5,val:90,ny:1},
+ // Хэллоуин (праздник включает создатель): фишки из кейса «Ужастик»
+ {id:'tok_hw_pumpkin',type:'token',n:'Фишка «Тыква»',ic:'🎃',r:1,val:3,hw:1},
+ {id:'tok_hw_ghost',type:'token',n:'Фишка «Привидение»',ic:'👻',r:2,val:7,hw:1},
+ {id:'tok_hw_bat',type:'token',n:'Фишка «Летучая мышь»',ic:'🦇',r:3,val:15,hw:1},
  // темы поля: покупаются в Маркете за монеты, включаются в «🎨 Оформление»
  {id:'th_ocean',type:'theme',n:'Тема поля «Океан»',ic:'🌊',r:1,val:4,bd:'ocean'},
  {id:'th_forest',type:'theme',n:'Тема поля «Лес»',ic:'🌲',r:1,val:4,bd:'forest'},
@@ -152,7 +156,8 @@ COLL_KEYS.forEach((k,ki)=>{
   });
 });
 const CARDS=ITEMS.filter(x=>x.type==='card');
-const TOKENS=ITEMS.filter(x=>x.type==='token'&&x.val&&!x.ny);
+const TOKENS=ITEMS.filter(x=>x.type==='token'&&x.val&&!x.ny&&!x.hw);
+const HW_TOKENS=ITEMS.filter(x=>x.type==='token'&&x.hw);
 const NY_TOKENS=ITEMS.filter(x=>x.type==='token'&&x.ny);
 let NY_ON=false; // новогоднее событие включено (config/site.ny) — меняет выпадение и задания
 // odds — шанс редкости внутри (обычный, редкий, эпический, легендарный), %.
@@ -163,6 +168,7 @@ const BOXES=[
  {id:'case_emp',type:'case',n:'Кейс «Отблеск»',ic:'✦',r:1,grad:'#ff9a8b,#ff6a88,#ff99ac',desc:'Открывается ключом 🔑. Внутри — фишка для игры.',odds:[60,28,10,1.6,0.32,0.08],pool:TOKENS},
  {id:'case_lux',type:'case',n:'Кейс «Сияние»',ic:'◆',r:2,grad:'#a18cd1,#fbc2eb,#8fd3f4',desc:'Открывается ключом 🔑. Только редкие фишки и лучше.',odds:[0,70,24,4.8,0.96,0.24],pool:TOKENS},
  {id:'case_coll',type:'case',n:'Кейс «Олимп»',ic:'♛',r:3,grad:'#f6d365,#fda085,#f093fb',desc:'Открывается ключом 🔑. Эпические и легендарные бренды из всех коллекций — и шанс на уникальный или мифический.',odds:[0,0,85,12,2.4,0.6],pool:CARDS},
+ {id:'case_hw',type:'case',n:'Кейс «Ужастик»',ic:'🎃',r:2,hw:1,grad:'#ff7a00,#7b2ff7,#2b0a3d',desc:'Открывается ключом 🔑. Хэллоуинские фишки: Тыква, Привидение и редкая Летучая мышь.',odds:[0,55,35,10,0,0],pool:HW_TOKENS},
  {id:'case_snow',type:'case',n:'Кейс «Снегопад»',ic:'❄',r:2,ny:1,grad:'#e3f6ff,#9fd8ff,#ffffff',desc:'Открывается ключом 🔑. Новогодние фишки: Ёлка, Снеговик, Олень, Дед Мороз — и редкие Снежинка и Салют.',odds:[50,30,14,4.5,1.2,0.3],pool:NY_TOKENS},
  {id:'set_start',type:'set',n:'Набор Prima',ic:'Ⅰ',r:0,emb:'#3b5bdb',desc:'Без ключа. Бренд из любой коллекции.',odds:[85,13,1.7,0.24,0.05,0.01],pool:CARDS},
  {id:'set_elite',type:'set',n:'Набор Aurum',ic:'Ⅱ',r:1,emb:'#c99700',desc:'Без ключа. Редкий бренд или лучше из любой коллекции.',odds:[0,85,12,2.4,0.48,0.12],pool:CARDS},
@@ -252,6 +258,9 @@ const bankPrice=x=>r2(x.val*(['card','case','set'].includes(x.type)?BANK_CARD:0.
 const lotNet=p=>r2(p*(1-LOT_FEE));
 const MKT_N=3, MKT_MULT=2;
 const mktPrice=x=>Math.max(1,Math.ceil(x.val*MKT_MULT*2)/2);
+// СУНДУК ДНЯ: один и тот же у всех (по дате МСК), цена Маркета −30%
+const dealToday=()=>{ const day=new Date(Date.now()+3*3600000).toISOString().slice(0,10); let h=7; for(const ch of day) h=(h*31+ch.charCodeAt(0))>>>0;
+  const P=ITEMS.filter(x=>x.val>=1&&!x.ny&&!x.hw&&!['key','theme'].includes(x.type)); const x=P[h%P.length]; return {day,id:x.id,price:Math.max(0.5,Math.round(mktPrice(x)*0.7*2)/2)}; };
 const WHEEL=[
   {t:'+100 XP',ic:'⭐',c:'#29b6f6',w:30,give:u=>{ u.xp+=100; }},
   {t:'Ключ от кейса',ic:'🔑',c:'#43a047',w:16,give:u=>addItem(u,'key')},
@@ -476,7 +485,10 @@ const ACTIONS={
       if(u.srv.ref&&!u.srv.refDone&&u.matches>=3){ const f=await t.get('users/'+u.srv.ref);
         if(f){ f.srv=f.srv||{}; f.items=f.items||[]; addItem(f,'case_lux'); addItem(f,'key'); f.srv.refCount=(f.srv.refCount||0)+1; f.prem=f.prem||{}; f.lb=f.lb||{}; saveEco(t,u.srv.ref,f); }
         addItem(u,'case_lux'); addItem(u,'key'); u.srv.refDone=true; refGift=true; }
-      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
+      // серия побед: 3, 5 и 10 подряд — награда; рейтинговые матчи месяца — для награды лиги
+      if(!r.noReward){ u.srv.st=win?(u.srv.st||0)+1:0; } let streakItem=null; if(win&&STREAK_REW[u.srv.st]){ streakItem=STREAK_REW[u.srv.st]; addItem(u,streakItem); }
+      if(ranked){ const sk=seasonKey(); u.srv.rk=u.srv.rk||{}; u.srv.rk[sk]=(u.srv.rk[sk]||0)+1; }
+      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
   // подарить предмет другу — сразу переходит в его инвентарь
   async gift(env,uid,b){ const to=String(b.to||''), text=String(b.text||'').slice(0,120);
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
@@ -721,9 +733,21 @@ const ACTIONS={
     return tx(env,async t=>{ const giftAll={id:newUid(),item:x.id,text,at:Date.now(),until:Date.now()+14*86400000}; t.update('config/site',{giftAll},['giftAll']); return {giftAll}; }); },
   async giftAllClaim(env,uid){ return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, g=c.giftAll; if(!g||g.until<Date.now()) fail('Подарка сейчас нет');
       const u=await getUser(t,uid); const got=u.srv.ga=u.srv.ga||[]; if(got.includes(g.id)) return {already:true};
-      got.push(g.id); if(got.length>30) got.splice(0,got.length-30); addItem(u,g.item); saveEco(t,uid,u); return {item:g.item,text:g.text||'',user:pub(u)}; }); }
+      got.push(g.id); if(got.length>30) got.splice(0,got.length-30); addItem(u,g.item); saveEco(t,uid,u); return {item:g.item,text:g.text||'',user:pub(u)}; }); },
+  // ---- ЛИГА: награда за прошлый месяц ----
+  async leagueClaim(env,uid){ const pk=prevSeasonKeyS(); return tx(env,async t=>{ const u=await getUser(t,uid);
+    if(((u.srv.rk||{})[pk]||0)<5) fail('Нужно сыграть 5 рейтинговых матчей за прошлый месяц'); const got=u.srv.lgGot=u.srv.lgGot||[]; if(got.includes(pk)) fail('Награда лиги уже получена');
+    const r=u.rating==null?1000:u.rating, L=LEAGUES.find(l=>r>=l[0]); got.push(pk); if(got.length>24) got.shift(); L[2].forEach(id=>addItem(u,id)); saveEco(t,uid,u); return {league:L[1],items:L[2],user:pub(u)}; }); },
+  // ---- СУНДУК ДНЯ: один предмет со скидкой 30%, раз в день на игрока ----
+  async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
+    if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
+    u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }
 };
 const AUC_MAX=5, AUC_MS=24*3600000, CLAN_GIFTS=['key','case_emp','case_lux','set_start','set_elite'];
+const STREAK_REW={3:'key',5:'case_lux',10:'case_coll'};
+// награда лиги за прошлый месяц (нужно 5+ рейтинговых матчей), лига — по текущему рейтингу
+const LEAGUES=[[1450,'Алмаз',['case_coll','set_elite','key']],[1250,'Платина',['case_coll','key']],[1100,'Золото',['case_lux','key']],[1000,'Серебро',['case_emp','key']],[0,'Бронза',['key']]];
+const prevSeasonKeyS=()=>{ const m=mskDate(); const d=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()-1,15)); return `sp_${d.getUTCFullYear()}_${pad2(d.getUTCMonth()+1)}`; };
 const WEEK_N=5;
 const levelOf=xp=>{ let lvl=1,need=100; while(xp>=need&&lvl<999){ xp-=need; lvl++; need=100+lvl*25; } return lvl; }; // как levelInfo в игре
 // разбить участников на группы: 5–8 — два полуфинала, 2–4 — сразу финал

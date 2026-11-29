@@ -29,7 +29,7 @@ const VIP_FOREVER=Date.UTC(2100,0,1);
 // Монеты 🪙 — только игровые. Получить их можно, только продав предметы на Маркете.
 const RAR=[['Обычный','#29b6f6'],['Редкий','#43a047'],['Эпический','#8e24aa'],['Легендарный','#fb8c00'],['Уникальный','#e53935'],['Мифический','#ff2d95']];
 const RAR_ALL=[0,1,2,3,4,5];
-const TYPE_N={token:'Фишка',card:'Карточка',case:'Кейс',set:'Набор',key:'Ключ',theme:'Тема поля',dice:'Кубики',taunt:'Насмешка'};
+const TYPE_N={token:'Фишка',card:'Карточка',case:'Кейс',set:'Набор',key:'Ключ',theme:'Тема поля',dice:'Кубики',taunt:'Насмешка',sticker:'Стикер'};
 const r2=n=>Math.round(n*100)/100;
 const fmtC=n=>'🪙 '+(+n||0).toFixed(2);
 const ITEMS=[
@@ -80,7 +80,18 @@ const ITEMS=[
  {id:'tn_error',type:'taunt',n:'Насмешка «Сбой»',ic:'😈',r:3,val:30},
  {id:'tn_cash',type:'taunt',n:'Насмешка «Денежный дождь»',ic:'😈',r:4,val:35},
  {id:'tn_freeze',type:'taunt',n:'Насмешка «Стоп-кадр»',ic:'😈',r:4,val:40},
- {id:'tn_grave',type:'taunt',n:'Насмешка «Надгробие»',ic:'😈',r:5,val:50}
+ {id:'tn_grave',type:'taunt',n:'Насмешка «Надгробие»',ic:'😈',r:5,val:50},
+ // стикеры для чата партии и личных сообщений
+ {id:'st_gg',type:'sticker',n:'Стикер «GG»',ic:'🤝',r:0,val:2},
+ {id:'st_lol',type:'sticker',n:'Стикер «Ха-ха»',ic:'😂',r:0,val:2},
+ {id:'st_cry',type:'sticker',n:'Стикер «Нееет»',ic:'😭',r:0,val:2},
+ {id:'st_think',type:'sticker',n:'Стикер «Хмм…»',ic:'🤔',r:0,val:2},
+ {id:'st_bye',type:'sticker',n:'Стикер «Пока!»',ic:'👋',r:0,val:2},
+ {id:'st_cool',type:'sticker',n:'Стикер «Красава»',ic:'😎',r:1,val:4},
+ {id:'st_rage',type:'sticker',n:'Стикер «Грр»',ic:'😡',r:1,val:4},
+ {id:'st_love',type:'sticker',n:'Стикер «Люблю»',ic:'😍',r:1,val:4},
+ {id:'st_money',type:'sticker',n:'Стикер «Деньги!»',ic:'💸',r:2,val:6},
+ {id:'st_rich',type:'sticker',n:'Стикер «Богач»',ic:'🤑',r:2,val:8}
 ];
 // ====== КОЛЛЕКЦИИ КАРТОЧЕК ======
 // Каждая коллекция связана с группой клеток поля. Карточка-бренд даёт бонус к аренде
@@ -236,7 +247,7 @@ function autoEquip(a){
 const slotsOf=(a,id)=>Object.keys(cleanSlots(a)).filter(k=>{ const it=a.items.find(x=>x.uid===a.slots[k]); return it&&it.id===id; }).map(Number);
 const PASS=[[2,['xp',100],['key']],[5,['xp',150],['set_start']],[8,['key'],['key']],[12,['xp',200],['set_elite']],[16,['set_start'],['key']],[20,['xp',300],['case_lux']],[25,['key'],['set_elite']],[30,['set_start'],['key']],[40,['xp',500],['case_coll']],[50,['set_elite'],['set_elite']]];
 const LOT_FEE=0.1, BANK_CARD=0.5, LOT_MAX=20, LOT_PRICE_MAX=100000;
-const isLotItem=x=>!!x&&!!x.val&&['card','case','set','token','dice','taunt'].includes(x.type); // эти предметы продают только игроки (и создатель — «Товары Маркета» в панели)
+const isLotItem=x=>!!x&&!!x.val&&['card','case','set','token','dice','taunt','sticker'].includes(x.type); // эти предметы продают только игроки (и создатель — «Товары Маркета» в панели)
 const bankPrice=x=>r2(x.val*(['card','case','set'].includes(x.type)?BANK_CARD:0.9)); // фишки, кубики и насмешки Банк выкупает, как раньше, за 90%
 const lotNet=p=>r2(p*(1-LOT_FEE));
 const MKT_N=3, MKT_MULT=2;
@@ -481,7 +492,7 @@ const ACTIONS={
       const u=await getUser(t,uid); if(u.coins<l.price) fail('Не хватает монет'); u.coins=r2(u.coins-l.price); addItem(u,l.item); saveEco(t,uid,u);
       if(!l.bank){ const s=await getUser(t,l.seller); s.coins=r2(s.coins+lotNet(l.price)); saveEco(t,l.seller,s);
         t.update('lots/'+lid,{status:'sold',buyer:uid,buyerName:u.name||'',soldAt:Date.now()}); }
-      else t.del('lots/'+lid);
+      else t.update('lots/'+lid,{status:'sold',buyer:uid,buyerName:u.name||'',soldAt:Date.now()}); // товар Маркета тоже остаётся в истории продаж
       return {item:l.item,price:l.price,seller:l.sellerName||'',user:pub(u)}; }).then(async res=>{ await bump(env,{sales:1,salesCoins:res.price}); return res; }); },
   async lotCancel(env,uid,b){ const lid=String(b.lid||'');
     return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='open') fail('Лот уже продан — монеты пришли'); if(l.seller!==uid) fail('Это не ваш лот');
@@ -669,8 +680,50 @@ const ACTIONS={
       if((f.srv.ngGot||0)>=3) fail('Этот новичок уже получил 3 подарка');
       u.srv.ngDay=today(); f.srv.ngGot=(f.srv.ngGot||0)+1; addItem(f,'key');
       saveEco(t,uid,u); saveEco(t,to,f); t.create('gifts/'+newUid(),{from:uid,fromName:u.name||'',to,item:'key',text:'Подарок новичку — удачи в игре!',kind:'newbie',at:Date.now(),done:true});
-      return {ok:true}; }); }
+      return {ok:true}; }); },
+  // ---- АУКЦИОН: предмет на 24 часа, ставки (монеты откладываются), в последние 2 минуты ставка продлевает торги ----
+  async aucList(env,uid,b){ const price=r2(+b.price); if(!(price>=0.01&&price<=LOT_PRICE_MAX)) fail(`Стартовая цена — от 0.01 до ${LOT_PRICE_MAX}`);
+    const mine=await query(env,'lots',[eq('seller',uid),eq('status','auc')],AUC_MAX+1); if(mine.length>=AUC_MAX) fail(`Не больше ${AUC_MAX} аукционов одновременно`);
+    return tx(env,async t=>{ const u=await getUser(t,uid), x=item(b.id); if(blocked(u)) fail('Вы заблокированы'); if(!isLotItem(x)||x.id!==b.id) fail('Это нельзя выставить на аукцион');
+      if(!takeItem(u,x.id)) fail('У вас нет этого предмета');
+      t.create('lots/'+newUid(),{seller:uid,sellerName:u.name||'',item:x.id,price,status:'auc',bids:0,ends:Date.now()+AUC_MS,created:Date.now()}); saveEco(t,uid,u); return {user:pub(u)}; }); },
+  async aucBid(env,uid,b){ const lid=String(b.lid||''), amount=r2(+b.amount);
+    return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='auc') fail('Аукцион уже закончился'); if(l.ends<=Date.now()) fail('Время аукциона вышло');
+      if(l.seller===uid) fail('Это ваш аукцион'); if(l.bidder===uid) fail('Ваша ставка и так самая высокая');
+      const min=l.bids?r2(Math.max(l.price+0.01,l.price*1.05)):l.price; if(!(amount>=min)) fail(`Ставка — не меньше ${min}`); if(amount>LOT_PRICE_MAX) fail('Слишком большая ставка');
+      const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(u.coins<amount) fail('Не хватает монет'); u.coins=r2(u.coins-amount); saveEco(t,uid,u);
+      if(l.bidder){ const p=await getUser(t,l.bidder); p.coins=r2(p.coins+l.price); saveEco(t,l.bidder,p); } // прошлому лидеру — монеты назад
+      t.update('lots/'+lid,{price:amount,bidder:uid,bidderName:u.name||'',bids:(l.bids||0)+1,ends:Math.max(l.ends,Date.now()+120000)},['price','bidder','bidderName','bids','ends']);
+      return {price:amount,user:pub(u)}; }); },
+  // завершить истёкший аукцион (может кто угодно — сервер проверяет время)
+  async aucSettle(env,uid,b){ const lid=String(b.lid||'');
+    return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='auc') return {done:true}; if(l.ends>Date.now()) fail('Аукцион ещё идёт');
+      const s=await getUser(t,l.seller);
+      if(l.bidder){ const w=await getUser(t,l.bidder); addItem(w,l.item); s.coins=r2(s.coins+lotNet(l.price)); saveEco(t,l.bidder,w); saveEco(t,l.seller,s);
+        t.update('lots/'+lid,{status:'sold',buyer:l.bidder,buyerName:l.bidderName||'',soldAt:Date.now(),auc:true},['status','buyer','buyerName','soldAt','auc']); return {sold:true}; }
+      addItem(s,l.item); saveEco(t,l.seller,s); t.del('lots/'+lid); return {back:true}; }); },
+  // ---- КЛАНОВАЯ КОПИЛКА: участники кладут монеты, глава покупает подарок всему клану ----
+  async clanDeposit(env,uid,b){ const cid=String(b.clan||''), amount=r2(+b.amount); if(!(amount>=0.01&&amount<=100000)) fail('Сумма — от 0.01');
+    return tx(env,async t=>{ const c=await t.get('clans/'+cid); if(!c||!(c.members||[]).includes(uid)) fail('Вы не в этом клане');
+      const u=await getUser(t,uid); if(u.coins<amount) fail('Не хватает монет'); u.coins=r2(u.coins-amount); saveEco(t,uid,u);
+      const cb=await t.get('clanbank/'+cid), bank=r2(((cb&&cb.bank)||0)+amount); t.update('clanbank/'+cid,{bank}); // настоящая сумма — только у сервера
+      const log=[{n:u.name||'',a:amount,at:Date.now()},...(c.bankLog||[])].slice(0,20);
+      t.update('clans/'+cid,{bank,bankLog:log},['bank','bankLog']); return {bank,user:pub(u)}; }); },
+  async clanGift(env,uid,b){ const cid=String(b.clan||''), x=item(b.id); if(!x||!CLAN_GIFTS.includes(x.id)) fail('Этот подарок нельзя купить клану');
+    return tx(env,async t=>{ const c=await t.get('clans/'+cid); if(!c) fail('Клан не найден'); if(c.owner!==uid) fail('Покупать из копилки может только глава клана');
+      const M=c.members||[], cost=r2(x.val*M.length), cb=await t.get('clanbank/'+cid), bank=(cb&&cb.bank)||0; if(bank<cost) fail(`В копилке не хватает монет: нужно ${cost}`);
+      const from=(await getUser(t,uid)).name||'';
+      for(const m of M){ const u=await getUser(t,m); addItem(u,x.id); saveEco(t,m,u); t.create('gifts/'+newUid()+m.slice(0,4),{from:uid,fromName:`клан «${c.name||''}»`,to:m,item:x.id,text:`Подарок из копилки клана от ${from}`,kind:'clan',at:Date.now(),done:true}); }
+      t.update('clanbank/'+cid,{bank:r2(bank-cost)}); t.update('clans/'+cid,{bank:r2(bank-cost)},['bank']); return {cost,n:M.length}; }); },
+  // ---- ПОДАРОК ВСЕМ: создатель выбирает предмет, каждый игрок забирает его сам при входе (14 дней) ----
+  async giftAllSet(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const x=item(b.id); if(!x||x.id!==b.id||x.id==='tok_default') fail('Нет такого предмета');
+    const text=String(b.text||'').slice(0,120);
+    return tx(env,async t=>{ const giftAll={id:newUid(),item:x.id,text,at:Date.now(),until:Date.now()+14*86400000}; t.update('config/site',{giftAll},['giftAll']); return {giftAll}; }); },
+  async giftAllClaim(env,uid){ return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, g=c.giftAll; if(!g||g.until<Date.now()) fail('Подарка сейчас нет');
+      const u=await getUser(t,uid); const got=u.srv.ga=u.srv.ga||[]; if(got.includes(g.id)) return {already:true};
+      got.push(g.id); if(got.length>30) got.splice(0,got.length-30); addItem(u,g.item); saveEco(t,uid,u); return {item:g.item,text:g.text||'',user:pub(u)}; }); }
 };
+const AUC_MAX=5, AUC_MS=24*3600000, CLAN_GIFTS=['key','case_emp','case_lux','set_start','set_elite'];
 const WEEK_N=5;
 const levelOf=xp=>{ let lvl=1,need=100; while(xp>=need&&lvl<999){ xp-=need; lvl++; need=100+lvl*25; } return lvl; }; // как levelInfo в игре
 // разбить участников на группы: 5–8 — два полуфинала, 2–4 — сразу финал

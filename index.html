@@ -1225,6 +1225,7 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+ 🎄 Новогоднее оформление (снег, гирлянды, салют)= 🎄 New Year decorations (snow, garlands, fireworks)
 🏅 Лига=🏅 League
 Бронза=Bronze
 Серебро=Silver
@@ -4023,7 +4024,7 @@ function showTheme(){
     <h3>Цвет клеток поля</h3><div>${BOARDS.map(([k,n,c])=>`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`).join('')}</div>
     <h3>Темы поля из Маркета</h3><div>${PAID_BOARDS.map(([k,n,c,id])=>ownsTheme(id)?`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`:`<span class="swc" data-lockth="${id}" title="${n} — купите в Маркете" style="background:${c};opacity:.45;position:relative;text-align:center;line-height:30px;font-size:13px">🔒</span>`).join('')}<div class="muted" style="font-size:12px">Океан, Лес, Космос, Неон, Золото — Маркет → «Фишки и темы»</div></div>
     <h3>Звук</h3><button class="${SND.on?'':'sec'}" data-snd="1">🔊 Включён</button><button class="${SND.on?'sec':''}" data-snd="0">🔇 Выключен</button>
-    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-adv="1" ${advisorOn()?'checked':''} style="width:18px;height:18px"> 🧭 Советник в партии (подсказки: что купить, где строить)</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
+    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label>${NY_ON?`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-nyfx="1" ${THEME.noNy?"":"checked"} style="width:18px;height:18px"> 🎄 Новогоднее оформление (снег, гирлянды, салют)</label>`:""}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-adv="1" ${advisorOn()?'checked':''} style="width:18px;height:18px"> 🧭 Советник в партии (подсказки: что купить, где строить)</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
     <h3>Язык / Language</h3><button class="${LANG==='ru'?'':'sec'}" data-lang="ru" data-notr>🇷🇺 Русский</button><button class="${LANG==='en'?'':'sec'}" data-lang="en" data-notr>🇬🇧 English</button>
     <h3>Подсказки для новичков</h3><button class="sec" data-tutr="1">↺ Показать подсказки заново</button><button class="sec" data-tutgo="1">🎓 Пройти обучение</button>
     <p class="muted">Настройки сохраняются в этом браузере.</p><div style="text-align:center"><button id="thx">Готово</button></div></div></div>`;
@@ -4035,6 +4036,7 @@ function showTheme(){
       if(t.dataset.tutgo){ closeModal(); return startTutorial(); }
       if(t.dataset.lockth){ toast(`🔒 ${item(t.dataset.lockth).n} — купите в Маркете за ${fmtC(item(t.dataset.lockth).val)}`); }
       if(t.dataset.snd){ setSound(t.dataset.snd==='1'); draw(); }
+      if(t.dataset.nyfx){ THEME.noNy=!t.checked; applyTheme(); applyNY(); renderSite(); toast(THEME.noNy?'Новогоднее оформление выключено':'🎄 Новогоднее оформление включено'); }
       if(t.dataset.adv){ THEME.advisor=t.checked; applyTheme(); toast(t.checked?'🧭 Советник включён':'Советник выключен'); }
       if(t.dataset.lite){ THEME.lite=t.dataset.lite==='auto'?null:t.dataset.lite==='1'; applyTheme(); applyLite(); draw(); }
       if(t.dataset.bfx){ THEME.noBfx=!t.checked; applyTheme(); toast(THEME.noBfx?'Эффекты кубиков на поле выключены':'✨ Эффекты кубиков на поле включены'); }
@@ -6022,7 +6024,7 @@ function showWinner(p,rewards){
   $('#wshare').onclick=showShare; $('#wlog').onclick=()=>showMatchLog(0); $('#wrep').onclick=()=>showReplay(0); $('#wgraph').onclick=()=>{ const r=savedLogs()[0]; if(r) showGraph(r.players,r.hist); };
   if($('#wnew')) $('#wnew').onclick=()=>showSetup(G.mode);
   updateRematch(); tourReport();
-  if(NY_ON){ fireworks(); SFX.bells(); }
+  if(nyFx()){ fireworks(); SFX.bells(); }
 }
 // РЕВАНШ: хозяин одной кнопкой создаёт новую комнату, остальные видят кнопку «Присоединиться»
 function updateRematch(){
@@ -6433,7 +6435,7 @@ function renderSite(){
 function navHTML(){
   const u=me();
   const link=(p,t)=>`<a data-go="${p}" class="${PAGE===p?'act':''}">${t}</a>`;
-  let h=`<div class="logo" data-go="${u?'games':'home'}"><div class="mk">${NY_ON?"🎄":"🎲"}</div>Кубитал</div>
+  let h=`<div class="logo" data-go="${u?'games':'home'}"><div class="mk">${nyFx()?"🎄":"🎲"}</div>Кубитал</div>
     <a class="pill" data-go="${u?'games':'auth'}">Играть</a>`;
   h+=u?link('friends','Друзья')+link('inventory','Инвентарь')+link('market','Маркет'):`<a data-act="scroll" data-to="rules">Правила</a>`;
   if(gameActive()) h+=`<a data-act="back">Вернуться в игру<span class="badge">●</span></a>`;
@@ -7681,13 +7683,14 @@ const nyTourOn=()=>{ const {mo,d}=nyDate(); return NY_ON&&((mo===11&&d===31)||(m
 const nyDoubleXP=()=>{ const {mo,d}=nyDate(); return NY_ON&&((mo===11&&d===31)||(mo===0&&d<=2)); };
 const nyTourKey=()=>'nyt_'+NY_YEAR();
 const chanceName=()=>NY_ON?'Подарок Деда Мороза':HOLIDAY==='halloween'?'Тыква-сюрприз':HOLIDAY==='bday'?'Подарок':'Шанс';
+const nyFx=()=>NY_ON&&!THEME.noNy; // игрок может выключить новогоднее оформление у себя
 function applyNY(){
-  document.body.classList.toggle('ny',NY_ON);
+  document.body.classList.toggle('ny',nyFx());
   let sn=document.getElementById('snow');
-  if(NY_ON&&!sn){ sn=document.createElement('div'); sn.id='snow'; sn.setAttribute('aria-hidden','true');
+  if(nyFx()&&!sn){ sn=document.createElement('div'); sn.id='snow'; sn.setAttribute('aria-hidden','true');
     sn.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s;font-size:${9+Math.random()*12}px;opacity:${.45+Math.random()*.5}">${i%3?'❄':'•'}</i>`).join('');
     document.body.appendChild(sn); }
-  if(!NY_ON&&sn) sn.remove();
+  if(!nyFx()&&sn) sn.remove();
   BASE_CELLS.forEach(c=>{ if(c.type==='chance'){ c.name=chanceName(); c.ic=NY_ON?'🎁':HOLIDAY==='halloween'?'🎃':HOLIDAY==='bday'?'🎁':'❓'; } });
   if(!G) try{ buildBoard(); }catch(e){}
   ensureTasksNY();
@@ -7800,7 +7803,7 @@ async function usePromo(){
   const u=me(); if(!u) return go('auth'); if(!srvOn()) return toast('Промокоды работают с подключённым сервером');
   const v=await askText('🎟 Промокод','',{ok:'Активировать',note:'Введите код — например, из нашего Telegram-канала или от друга.'}); if(!v) return;
   const j=await apiTry('promoUse',{code:String(v).trim()}); if(!j) return;
-  if(j.xp) u.xp+=j.xp; saveDB(); renderSite(); SFX.buy(); if(NY_ON) fireworks(2000);
+  if(j.xp) u.xp+=j.xp; saveDB(); renderSite(); SFX.buy(); if(nyFx()) fireworks(2000);
   const parts=[...(j.items||[]).map(id=>`${item(id).ic} ${esc(item(id).n)}`),j.coins?fmtC(j.coins):'',j.xp?`+${j.xp} XP`:''].filter(Boolean);
   $('#modal').innerHTML=`<div class="ov" id="prov"><div class="box lt" style="width:340px;text-align:center"><div style="font-size:48px">🎟</div><h2 style="margin:4px 0">Промокод активирован!</h2><p>${parts.join('<br>')}</p><button id="prok">Отлично!</button></div></div>`;
   $('#prok').onclick=closeModal;

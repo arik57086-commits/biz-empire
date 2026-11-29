@@ -321,7 +321,7 @@ const ACTIONS={
   async ping(env,uid,b){ const rid=String(b.rid||''), to=String(b.to||''); if(!/^[A-Za-z0-9]{10,40}$/.test(rid)||!to||to===uid) fail('Нет такой партии');
     const room=await getDoc(env,'rooms/'+rid); if(!room||room.data.status!=='playing') fail('Партия не идёт');
     if(room.data.host!==uid||!(room.data.uids||[]).includes(to)) fail('Звать может только ведущий партии');
-    const chat=await tx(env,async t=>{ const u=await getUser(t,to); const g=u.srv.tg; if(!g||!g.chat) return null; if(g.last&&Date.now()-g.last<180000) return null;
+    const chat=await tx(env,async t=>{ const u=await getUser(t,to); const g=u.srv.tg; if(!g||!g.chat||quietNow(u.quiet)) return null; if(g.last&&Date.now()-g.last<180000) return null;
       g.last=Date.now(); saveEco(t,to,u); return g.chat; });
     if(!chat) return {sent:false};
     const r=await tg(env,'sendMessage',{chat_id:chat,text:`🎲 Твой ход в Кубитале! ${room.data.hostName||'Соперники'} и остальные ждут — у тебя 90 секунд, потом ход сделается сам.`,reply_markup:{inline_keyboard:[[{text:'🎲 Вернуться в игру',web_app:{url:SITE}}]]}});

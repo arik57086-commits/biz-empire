@@ -1250,6 +1250,18 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+🏗 Построить везде=🏗 Build everywhere
+🔓 Выкупить залоги=🔓 Redeem mortgages
+↩ Отменить=↩ Undo
+📋 Мои компании=📋 My companies
+📋 Компании игрока=📋 Player's companies
+🔁 Изменить прошлый обмен=🔁 Edit last trade
+Прошлое предложение — поправьте и отправьте снова=Your last offer — adjust it and send again
+🌙 Тихие часы — без уведомлений о ходе и приглашений=🌙 Quiet hours — no turn or invite notifications
+⌨ Горячие клавиши: Пробел — бросить, Enter — завершить ход, B — купить, T — обмен, Z — отменить=⌨ Hotkeys: Space — roll, Enter — end turn, B — buy, T — trade, Z — undo
+Транспорт=Transport
+Службы=Utilities
+Построить=Build
 Хороший ход!=Nice move!
 Давай меняться?=Want to trade?
 Не повезло 😅=Bad luck 😅
@@ -2912,6 +2924,14 @@ html.lite #holfx{display:none}
 .ctb.on{border-color:#35e0ff;background:#35e0ff22}
 /* f26: наставник */
 .mrw{display:flex;gap:8px;flex-wrap:wrap}.mrb{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;background:#0002;display:flex;flex-direction:column;gap:3px}.mrb.ok{opacity:.65}.mrb small{opacity:.8}
+/* f27: удобства */
+#actions .bulk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#actions .bulk button{margin:0;flex:1 1 auto;font-size:13px;padding:7px 10px}
+.mcl .mch{display:flex;gap:8px;align-items:center;margin:12px 0 4px}.mcl .mch .muted{margin-left:auto;font-size:12px}
+.mcl .mcr{display:grid;grid-template-columns:1fr auto 90px;gap:8px;padding:5px 8px;border-radius:8px;cursor:pointer;font-size:14px}.mcl .mcr:hover{background:#ffffff12}.mcl .mcr b{text-align:right}
+@media (pointer:fine){html:not(.nokeys) #actions button[data-a="roll"]::after,html:not(.nokeys) #actions button[data-a="end"]::after,html:not(.nokeys) #actions button[data-a="buy"]::after,html:not(.nokeys) #actions button[data-a="undo"]::after{font-size:10px;opacity:.6;margin-left:6px;border:1px solid currentColor;border-radius:4px;padding:0 4px;vertical-align:middle}
+ html:not(.nokeys) #actions button[data-a="roll"]::after{content:"␣"}html:not(.nokeys) #actions button[data-a="end"]::after{content:"↵"}html:not(.nokeys) #actions button[data-a="buy"]::after{content:"B"}html:not(.nokeys) #actions button[data-a="undo"]::after{content:"Z"}}
+#board.zoomed{transition:none;z-index:5}
+*:has(> #board.zoomed){overflow:hidden}
 </style>
 </head>
 <body>
@@ -4080,7 +4100,7 @@ const ownsTheme=id=>{ const u=me(); return !!(u&&(u.items||[]).some(i=>i.id===id
 let THEME={th:'dark',bd:'classic'}; try{ Object.assign(THEME,JSON.parse(localStorage.getItem('bizemp_theme'))||{}); }catch(e){}
 function applyTheme(){ const b=document.body.classList;
   [...b].filter(c=>c.startsWith('th-')||c.startsWith('bd-')).forEach(c=>b.remove(c));
-  b.add('th-'+THEME.th); b.add('bd-'+THEME.bd); try{ localStorage.setItem('bizemp_theme',JSON.stringify(THEME)); }catch(e){} }
+  b.add('th-'+THEME.th); b.add('bd-'+THEME.bd); document.documentElement.classList.toggle('nokeys',!!THEME.noKeys); try{ localStorage.setItem('bizemp_theme',JSON.stringify(THEME)); }catch(e){} }
 const liteAuto=()=>matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
 const isLite=()=>THEME.lite==null?liteAuto():!!THEME.lite;
 function applyLite(){ document.documentElement.classList.toggle('lite',isLite()); }
@@ -4092,7 +4112,7 @@ function showTheme(){
     <h3>Цвет клеток поля</h3><div>${BOARDS.map(([k,n,c])=>`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`).join('')}</div>
     <h3>Темы поля из Маркета</h3><div>${PAID_BOARDS.map(([k,n,c,id])=>ownsTheme(id)?`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`:`<span class="swc" data-lockth="${id}" title="${n} — купите в Маркете" style="background:${c};opacity:.45;position:relative;text-align:center;line-height:30px;font-size:13px">🔒</span>`).join('')}<div class="muted" style="font-size:12px">Океан, Лес, Космос, Неон, Золото — Маркет → «Фишки и темы»</div></div>
     <h3>Звук</h3><button class="${SND.on?'':'sec'}" data-snd="1">🔊 Включён</button><button class="${SND.on?'sec':''}" data-snd="0">🔇 Выключен</button>
-    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label>${NY_ON?`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-nyfx="1" ${THEME.noNy?"":"checked"} style="width:18px;height:18px"> 🎄 Новогоднее оформление (снег, гирлянды, салют)</label>`:""}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-adv="1" ${advisorOn()?'checked':''} style="width:18px;height:18px"> 🧭 Советник в партии (подсказки: что купить, где строить)</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
+    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label>${NY_ON?`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-nyfx="1" ${THEME.noNy?"":"checked"} style="width:18px;height:18px"> 🎄 Новогоднее оформление (снег, гирлянды, салют)</label>`:""}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-adv="1" ${advisorOn()?'checked':''} style="width:18px;height:18px"> 🧭 Советник в партии (подсказки: что купить, где строить)</label>${quietHTML()}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-keys="1" ${THEME.noKeys?'':'checked'} style="width:18px;height:18px"> ⌨ Горячие клавиши: Пробел — бросить, Enter — завершить ход, B — купить, T — обмен, Z — отменить</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
     <h3>Язык / Language</h3><button class="${LANG==='ru'?'':'sec'}" data-lang="ru" data-notr>🇷🇺 Русский</button><button class="${LANG==='en'?'':'sec'}" data-lang="en" data-notr>🇬🇧 English</button>
     <h3>Подсказки для новичков</h3><button class="sec" data-tutr="1">↺ Показать подсказки заново</button><button class="sec" data-tutgo="1">🎓 Пройти обучение</button>
     <p class="muted">Настройки сохраняются в этом браузере.</p><div style="text-align:center"><button id="thx">Готово</button></div></div></div>`;
@@ -4105,6 +4125,8 @@ function showTheme(){
       if(t.dataset.lockth){ toast(`🔒 ${item(t.dataset.lockth).n} — купите в Маркете за ${fmtC(item(t.dataset.lockth).val)}`); }
       if(t.dataset.snd){ setSound(t.dataset.snd==='1'); draw(); }
       if(t.dataset.nyfx){ THEME.noNy=!t.checked; applyTheme(); applyNY(); renderSite(); toast(THEME.noNy?'Новогоднее оформление выключено':'🎄 Новогоднее оформление включено'); }
+      if(t.dataset.qon){ THEME.qOn=t.checked; applyTheme(); syncQuiet(); toast(t.checked?'🌙 Тихие часы включены':'Тихие часы выключены'); }
+      if(t.dataset.keys){ THEME.noKeys=!t.checked; applyTheme(); }
       if(t.dataset.adv){ THEME.advisor=t.checked; applyTheme(); toast(t.checked?'🧭 Советник включён':'Советник выключен'); }
       if(t.dataset.lite){ THEME.lite=t.dataset.lite==='auto'?null:t.dataset.lite==='1'; applyTheme(); applyLite(); draw(); }
       if(t.dataset.bfx){ THEME.noBfx=!t.checked; applyTheme(); toast(THEME.noBfx?'Эффекты кубиков на поле выключены':'✨ Эффекты кубиков на поле включены'); }
@@ -4357,7 +4379,7 @@ async function askNotify(){
 }
 // показать уведомление, только если вкладка/приложение свёрнуты
 function pushNote(title,body,tag){
-  if(!notifOK()||!document.hidden) return;
+  if(!notifOK()||!document.hidden||quietNow(myQuiet())) return;
   title=tr(title); body=tr(body); const opt={body,tag,renotify:true,icon:'icon-192.png',badge:'icon-192.png',vibrate:[120,60,120]};
   if(navigator.serviceWorker&&navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(title,opt)).catch(()=>{});
   else try{ new Notification(title,opt); }catch(e){}
@@ -4772,6 +4794,114 @@ function mentorHTML(u,isMe,viewer){ if(!srvOn()||!u) return ''; const lv=levelIn
       return `<div class="mrb ${ok?'ok':''}"><b>${L} ур.</b><small>${its.map(i=>item(i).n).join(', ')}</small>${ok?'<span>✔</span>':can?`<button class="sm" data-act="mentorClaim" data-l="${L}">Забрать</button>`:'<span class="muted">🔒</span>'}</div>`; }).join('')}</div><p class="muted" style="margin:6px 0 0">Такую же награду получит и наставник.</p>`:''}
     ${pupils.length&&!m?'<p class="muted" style="margin:0">Когда ваши ученики дойдут до 5, 10 и 20 уровня и заберут награду, вы получите такую же.</p>':''}</div>`; }
 
+// ====== ОТМЕНА ОШИБКИ: действия с компаниями (строить, продать, заложить, выкупить) можно отменить до конца своего хода ======
+// запоминаем клетки до и после; отменить можно, только если с тех пор их никто не трогал
+const cellsJSON=()=>G.cells.map(s=>JSON.stringify(s));
+function withUndo(a,label,fn){
+  const before=cellsJSON(), m0=a.money, nr=JSON.stringify(G.noRebuild||{});
+  fn();
+  const after=cellsJSON(), ch=after.map((x,j)=>x!==before[j]?j:-1).filter(j=>j>=0);
+  if(!ch.length&&a.money===m0) return;
+  if(!G.undo||G.undo.t!==G.turnNo||G.undo.pid!==a.id) G.undo={t:G.turnNo,pid:a.id,list:[]};
+  G.undo.list.push({label,cells:ch.map(j=>[j,before[j],after[j]]),dm:a.money-m0,nr}); if(G.undo.list.length>15) G.undo.list.shift();
+}
+const lastUndo=a=>G&&G.undo&&a&&G.undo.t===G.turnNo&&G.undo.pid===a.id&&G.undo.list.length?G.undo.list[G.undo.list.length-1]:null;
+const undoOk=a=>{ const u=lastUndo(a); return !!u&&u.cells.every(([j,,af])=>JSON.stringify(G.cells[j])===af)&&a.money-u.dm>=0; };
+function doUndo(a){
+  const u=lastUndo(a); if(!u) return; if(!undoOk(a)){ G.undo.list.pop(); render(); return; }
+  G.undo.list.pop(); let built=0, hq=0;
+  u.cells.forEach(([j,bf,af])=>{ const B=JSON.parse(bf), A=JSON.parse(af), s=G.cells[j]; built+=Math.max(0,(A.level||0)-(B.level||0)); if(A.hq&&!B.hq) hq++;
+    Object.keys(s).forEach(k=>delete s[k]); Object.assign(s,B); });
+  a.money-=u.dm; G.noRebuild=JSON.parse(u.nr);
+  if(built) track(a,'build',-built); if(hq){ track(a,'build',-hq); track(a,'hq',-hq); } // счётчики заданий — назад, чтобы отмена не накручивала прогресс
+  log(`↩ ${pn(a)} отменяет: ${u.label}`); render();
+}
+const CA_LABEL={build:'стройку филиала',sell:'продажу филиала',mort:'залог',unmort:'выкуп',sellbank:'продажу Банку',hq:'штаб-квартиру'};
+
+// ====== «ПОСТРОИТЬ ВЕЗДЕ» И «ВЫКУПИТЬ ВСЁ» ======
+// план стройки: по одному филиалу, всегда туда, где сейчас меньше всего (равномерно), пока хватает денег
+function buildPlan(a){ const snap=cellsJSON(), m0=a.money, plan=[];
+  try{ for(let k=0;k<60;k++){ const c=G.cells.map((s,i)=>i).filter(i=>G.cells[i].owner===a.id&&canBuild(i)).sort((x,y)=>G.cells[x].level-G.cells[y].level||houseCost(x)-houseCost(y));
+      if(!c.length) break; const i=c[0], cost=houseCost(i); plan.push(i); a.money-=cost; G.cells[i].level++; } }
+  finally{ snap.forEach((x,j)=>{ const s=G.cells[j]; Object.keys(s).forEach(k=>delete s[k]); Object.assign(s,JSON.parse(x)); }); a.money=m0; }
+  return {plan,cost:plan.reduce((t,i)=>t+houseCost(i),0)}; }
+function unmortPlan(a){ let m=a.money; const plan=[]; G.cells.map((s,i)=>i).filter(i=>G.cells[i].owner===a.id&&G.cells[i].mort).sort((x,y)=>unmortCost(x)-unmortCost(y)).forEach(i=>{ if(m>=unmortCost(i)){ m-=unmortCost(i); plan.push(i); } });
+  return {plan,cost:a.money-m}; }
+function buildAll(a){ if(!a) return; const {plan}=buildPlan(a); if(!plan.length) return;
+  withUndo(a,`стройку ${plan.length} филиал.`,()=>{ for(let k=0;k<60;k++){ const c=G.cells.map((s,i)=>i).filter(i=>G.cells[i].owner===a.id&&canBuild(i)).sort((x,y)=>G.cells[x].level-G.cells[y].level||houseCost(x)-houseCost(y)); if(!c.length) break; cellAction0(a,c[0],'build'); } }); render(); }
+function unmortAll(a){ if(!a) return; const {plan}=unmortPlan(a); if(!plan.length) return;
+  withUndo(a,`выкуп ${plan.length} компан.`,()=>plan.forEach(i=>cellAction0(a,i,'unmort'))); render(); }
+async function askBulk(kind){ const a=actor(); if(!canAct()||!a) return;
+  const {plan,cost}=kind==='buildAll'?buildPlan(a):unmortPlan(a); if(!plan.length) return toast(kind==='buildAll'?'Сейчас строить негде':'Не на что выкупить залоги');
+  const names=[...new Set(plan)].map(i=>CELLS[i].name).slice(0,6).join(', ')+([...new Set(plan)].length>6?'…':'');
+  if(!await askConfirm(kind==='buildAll'?`🏗 Построить ${plan.length} филиал. за ${fmt(cost)}?<br><small class="muted">${esc(names)}</small>`:`🔓 Выкупить ${plan.length} компан. за ${fmt(cost)}?<br><small class="muted">${esc(names)}</small>`,kind==='buildAll'?'Построить':'Выкупить')) return;
+  if(NET.role==='guest') netSend({kind:'cmd',name:kind}); else (kind==='buildAll'?buildAll:unmortAll)(a); }
+
+// ====== ПАНЕЛЬ «МОИ КОМПАНИИ» ======
+function myCompaniesModal(p){
+  const L=G.cells.map((s,i)=>i).filter(i=>G.cells[i].owner===p.id);
+  const byG={}; L.forEach(i=>{ const c=CELLS[i], k=c.g||c.type; (byG[k]=byG[k]||[]).push(i); });
+  const rows=Object.entries(byG).map(([k,ids])=>{ const g=GROUPS[k], all=g?groupCells(k).length:CELLS.filter(c=>c.type===k).length;
+    const head=`<div class="mch"><span class="msw" style="background:${g?g.c:k==='rail'?'#607d8b':'#00897b'}"></span><b>${g?esc(g.n):k==='rail'?'Транспорт':'Службы'}</b><span class="muted">${ids.length} из ${all}${g&&ids.length<all?` · до полной группы ещё ${all-ids.length}`:g?' · ✔ вся группа':''}</span></div>`;
+    return head+ids.map(i=>{ const c=CELLS[i], s=G.cells[i];
+      return `<div class="mcr" data-ci="${i}"><span>${c.ic} ${esc(c.name)}</span><span>${s.hq?'🏛':''}${s.level?(s.level===5?'🏨':'★'.repeat(s.level)):''}${s.mort?` 🔒 залог${mortLeft(s)!==''?' · '+mortLeft(s)+' кр.':''}`:''}</span><b>${s.mort?'—':fmt(rentDue(i,7))}</b></div>`; }).join(''); }).join('');
+  const total=L.filter(i=>!G.cells[i].mort).reduce((t,i)=>t+rentDue(i,7),0);
+  $('#dlg').innerHTML=`<div class="ov" style="z-index:60"><div class="box lt mapdlg"><h3 style="margin-top:0">📋 Компании: ${esc(p.name)}</h3>
+    ${L.length?`<div class="mcl">${rows}</div><p class="muted" style="margin:10px 0 0">Аренда сейчас (у служб — при броске 7). Всего за круг, если на каждую встанут: <b>${fmt(total)}</b></p>`:'<p class="muted">Компаний пока нет.</p>'}
+    <div style="text-align:center;margin-top:12px"><button class="sec" id="mcNo">Закрыть</button></div></div></div>`;
+  $('#mcNo').onclick=closeDlg;
+  $('#dlg').querySelector('.mcl')&&($('#dlg').querySelector('.mcl').onclick=e=>{ const r=e.target.closest('[data-ci]'); if(r){ closeDlg(); openCard(+r.dataset.ci); } });
+}
+
+// ====== ПОВТОРИТЬ ОБМЕН: последнее своё предложение можно открыть, поправить и отправить снова ======
+let LAST_TRADE=null;
+function reopenTrade(){ const a=actor(); if(!canAct()||!LAST_TRADE||LAST_TRADE.key!==gameKey()||LAST_TRADE.t.from!==a.id) return;
+  const t=LAST_TRADE.t, B=G.players[t.to]; if(!B||B.out) return toast('Этот игрок уже выбыл');
+  closeModal(); tradePartner=t.to;
+  TR={A:a.id,B:t.to,give:t.give.filter(i=>canTradeCell(i,a.id)),get:t.get.filter(i=>canTradeCell(i,t.to)),mFrom:Math.min(t.mFrom,a.money),mTo:Math.min(t.mTo,B.money),immFrom:t.immFrom||0,immTo:t.immTo||0}; drawTrade('Прошлое предложение — поправьте и отправьте снова'); }
+const gameKey=()=>G?(G.rid||'local')+'|'+(G.t0||0):'';
+
+// ====== ГОРЯЧИЕ КЛАВИШИ (компьютер): Пробел — бросить, Enter — завершить ход, B — купить, T — обмен, Z — отменить, Esc — закрыть ======
+const HOTKEYS={' ':'roll','Enter':'end','b':'buy','и':'buy','t':'trade','е':'trade','z':'undo','я':'undo'};
+document.addEventListener('keydown',e=>{
+  if(!G||G.over||e.ctrlKey||e.metaKey||e.altKey||THEME.noKeys) return; const tg=e.target;
+  if(tg&&(tg.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(tg.tagName))) return;
+  if(!$('#landing').classList.contains('hide')) return;
+  if(e.key==='Escape'){ if($('#dlg').innerHTML){ closeDlg(); return; } if(TR&&!TR.view){ closeTrade(); return; } if($('#modal').innerHTML){ closeModal(); return; } return; }
+  if($('#dlg').innerHTML||$('#modal').innerHTML) return; // открыто окно — клавиши не трогаем
+  const k=HOTKEYS[e.key.length===1?e.key.toLowerCase():e.key]; if(!k) return;
+  if(k==='trade'){ if(canAct()){ e.preventDefault(); openTrade(); } return; }
+  const b=document.querySelector(`#actions button[data-a="${k}"]:not([disabled])`); if(b){ e.preventDefault(); b.click(); }
+});
+
+// ====== УВЕЛИЧЕНИЕ ПОЛЯ НА ТЕЛЕФОНЕ: два пальца — растянуть и подвинуть, двойное касание — обычный вид ======
+const BZ={s:1,x:0,y:0};
+function bzApply(){ const b=$('#board'); if(!b) return; b.style.transform=BZ.s>1.01?`translate(${BZ.x}px,${BZ.y}px) scale(${BZ.s})`:''; b.style.transformOrigin='0 0'; b.classList.toggle('zoomed',BZ.s>1.01); }
+function bzReset(){ BZ.s=1; BZ.x=0; BZ.y=0; bzApply(); }
+(()=>{ let st=null, pan=null, lastTap=0;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY), mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
+  const origin=b=>{ const r=b.getBoundingClientRect(); return [r.left-BZ.x,r.top-BZ.y]; }; // где поле стоит без увеличения
+  const clamp=(b)=>{ const W=b.offsetWidth, H=b.offsetHeight; BZ.x=Math.min(0,Math.max(W-W*BZ.s,BZ.x)); BZ.y=Math.min(0,Math.max(H-H*BZ.s,BZ.y)); };
+  document.addEventListener('touchstart',e=>{ const b=$('#board'); if(!b||!b.contains(e.target)) return;
+    if(e.touches.length===2){ const [ox,oy]=origin(b), [mx,my]=mid(e.touches); st={d:dist(e.touches),s:BZ.s,ox,oy,bx:(mx-ox-BZ.x)/BZ.s,by:(my-oy-BZ.y)/BZ.s}; pan=null; e.preventDefault(); return; }
+    if(e.touches.length===1&&BZ.s>1.01){ const now=Date.now(); if(now-lastTap<300){ bzReset(); e.preventDefault(); lastTap=0; return; } lastTap=now;
+      pan={x0:e.touches[0].clientX,y0:e.touches[0].clientY,bx:BZ.x,by:BZ.y,moved:false}; } },{passive:false});
+  document.addEventListener('touchmove',e=>{ const b=$('#board'); if(!b) return;
+    if(st&&e.touches.length===2){ e.preventDefault(); const [mx,my]=mid(e.touches); BZ.s=Math.max(1,Math.min(3,st.s*dist(e.touches)/st.d));
+      // точка под пальцами остаётся под пальцами; поле не уезжает за край
+      BZ.x=mx-st.ox-st.bx*BZ.s; BZ.y=my-st.oy-st.by*BZ.s; clamp(b); bzApply(); return; }
+    if(pan&&e.touches.length===1){ const dx=e.touches[0].clientX-pan.x0, dy=e.touches[0].clientY-pan.y0; if(!pan.moved&&Math.hypot(dx,dy)<8) return;
+      pan.moved=true; e.preventDefault(); BZ.x=pan.bx+dx; BZ.y=pan.by+dy; clamp(b); bzApply(); } },{passive:false});
+  document.addEventListener('touchend',e=>{ if(e.touches.length<2) st=null; if(!e.touches.length) pan=null; if(BZ.s<1.05&&BZ.s!==1) bzReset(); });
+})();
+
+// ====== ТИХИЕ ЧАСЫ: ночью не приходят уведомления о ходе и приглашения (в браузере и в Telegram) ======
+const myQuiet=()=>({on:!!THEME.qOn,from:THEME.qFrom==null?23:+THEME.qFrom,to:THEME.qTo==null?8:+THEME.qTo,tz:-new Date().getTimezoneOffset()});
+function syncQuiet(){ const u=me(); if(!u) return; const q=myQuiet(); if(JSON.stringify(u.quiet||null)===JSON.stringify(q)) return; u.quiet=q; saveDB(); }
+function quietHTML(){ const q=myQuiet(), hrs=v=>Array.from({length:24},(_,h)=>`<option value="${h}" ${h===v?'selected':''}>${String(h).padStart(2,'0')}:00</option>`).join('');
+  return `<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-qon="1" ${q.on?'checked':''} style="width:18px;height:18px"> 🌙 Тихие часы — без уведомлений о ходе и приглашений</label>
+    <div style="display:flex;gap:6px;align-items:center;margin:4px 0 0 26px">с <select class="inp" data-qf="1" style="width:auto;padding:4px 8px" onchange="THEME.qFrom=+this.value;applyTheme();syncQuiet()">${hrs(q.from)}</select> до <select class="inp" data-qt="1" style="width:auto;padding:4px 8px" onchange="THEME.qTo=+this.value;applyTheme();syncQuiet()">${hrs(q.to)}</select></div>`; }
+
 // ====== ПРИГЛАШЕНИЕ В КОМНАТУ ПО ССЫЛКЕ (?room=ID) ======
 const roomLink=rid=>SITE_URL+'?room='+rid;
 (function(){ const r=new URLSearchParams(location.search).get('room'); const rp=new URLSearchParams(location.search).get('replay'); if(rp&&/^[a-z0-9]{6,30}$/.test(rp)){ sessionStorage.setItem('bizemp_replay',rp); history.replaceState(null,'',location.pathname); } if(r){ sessionStorage.setItem('bizemp_join',r); history.replaceState(null,'',location.pathname); } })();
@@ -5058,8 +5188,9 @@ function canAct(){
 let plMenu=null;
 function playerMenu(p){
   const a=actor(), myTurn=canAct();
-  let h=`<div class="pmenu">${p.uid&&!p.bot?'<div class="pmi" data-pm="profile">👤 Профиль</div>':''}<div class="pmi" data-pm="stats">📊 Статистика</div>`;
+  let h=`<div class="pmenu">${p.uid&&!p.bot?'<div class="pmi" data-pm="profile">👤 Профиль</div>':''}<div class="pmi" data-pm="stats">📊 Статистика</div><div class="pmi" data-pm="comps">📋 ${p===a&&!G.online||p.uid===DB.session?'Мои компании':'Компании игрока'}</div>`;
   if(myTurn&&p!==a&&!p.out&&!a.out) h+=`<div class="pmi" data-pm="trade">🤝 Обмен</div>`;
+  if(myTurn&&p!==a&&!p.out&&LAST_TRADE&&LAST_TRADE.key===gameKey()&&LAST_TRADE.t.from===a.id&&LAST_TRADE.t.to===p.id) h+=`<div class="pmi" data-pm="retrade">🔁 Изменить прошлый обмен</div>`;
   if(myTurn&&OPT().teams&&p!==a&&!p.out&&p.team===a.team) h+=`<div class="pmi" data-pm="give">💸 Отправить деньги напарнику</div>`;
   // кредит — в меню своего игрока, когда сейчас ваш ход
   if(myTurn&&p===a&&OPT().credit&&!p.out){
@@ -5085,6 +5216,8 @@ $('#players').onclick=e=>{
   if(m){ const p=G.players[plMenu]; plMenu=null; render();
     if(m.dataset.pm==='profile') showUserProfile(p.uid);
     if(m.dataset.pm==='stats') showGameStats(p);
+    if(m.dataset.pm==='comps') myCompaniesModal(p);
+    if(m.dataset.pm==='retrade') reopenTrade();
     if(m.dataset.pm==='trade') openTrade(p.id);
     if(m.dataset.pm==='give') askGive(p);
     if(m.dataset.pm==='surr') surrender(p);
@@ -5195,6 +5328,11 @@ function showPlayerProfile(p){
   $('#ppov').onclick=e=>{ if(e.target.id==='ppov'||e.target.id==='ppx') closeModal(); };
 }
 function renderLog(){ const l=$('#log'), k=G.log.length+'|'+(G.log[G.log.length-1]||''); if(l.__k===k) return; l.__k=k; l.innerHTML=G.log.slice().reverse().map(x=>`<div>${x}</div>`).join(''); }
+// кнопки под панелью хода: построить везде, выкупить залоги, отменить последнее
+function bulkHTML(a){ if(!a||!['roll','end','jail','debt'].includes(G.phase)) return '';
+  const bp=G.phase==='debt'?{plan:[]}:buildPlan(a), up=G.phase==='debt'?{plan:[]}:unmortPlan(a), u=undoOk(a)?lastUndo(a):null;
+  if(!bp.plan.length&&!up.plan.length&&!u) return '';
+  return `<div class="bulk">${bp.plan.length?`<button class="sec sm" data-a="buildAll">🏗 Построить везде · ${bp.plan.length}</button>`:''}${up.plan.length?`<button class="sec sm" data-a="unmortAll">🔓 Выкупить залоги · ${up.plan.length}</button>`:''}${u?`<button class="sec sm" data-a="undo" title="${esc(u.label)}">↩ Отменить ${esc(u.label)}</button>`:''}</div>`; }
 function renderActions(){
   const el=$('#actions'); let h='';
   if(G.over){ el.innerHTML=''; return; }
@@ -5224,12 +5362,14 @@ function renderActions(){
       ad.opts.map(i=>`<button data-a="${i}" ${a.money<stockPrice(i)?'disabled':''}>${CELLS[i].ic} ${CELLS[i].name} (${esc(G.players[G.cells[i].owner].name)}) — ${fmt(stockPrice(i))}</button>`).join('')+
       `<button data-a="skip" class="sec">Не покупать</button>`; break;
   }
-  el.innerHTML=tutHTML(G.phase)+adviceHTML(a,G.phase,ad)+h;
+  el.innerHTML=tutHTML(G.phase)+adviceHTML(a,G.phase,ad)+h+bulkHTML(a);
 }
 $('#actions').onclick=e=>{
   const tb=e.target.closest('button[data-tut]');
   if(tb){ const s=tutSeen(); s[tb.dataset.tut]=1; try{ localStorage.setItem(TUT_KEY,JSON.stringify(s)); }catch(_){} renderActions(); return; }
   const b=e.target.closest('button[data-a]'); if(!b||b.disabled) return; const x=b.dataset.a;
+  if(x==='buildAll'||x==='unmortAll') return askBulk(x);
+  if(x==='undo'){ if(NET.role==='guest') netSend({kind:'cmd',name:'undo'}); else doUndo(actor()); return; }
   if(NET.role==='guest'){ if(x==='credit'||x==='repay') netSend({kind:'cmd',name:x}); else answer(x); return; }
   if(x==='trade') openTrade(); else if(x==='credit') takeCredit(actor()); else if(x==='repay') repayCredit(actor()); else answer(x); };
 function ask(phase,data){ if(G&&G.over) return new Promise(()=>{}); G.phase=phase; askData=data||null; G.askData=askData; G.awaiting=true; return new Promise(r=>{ pending=r; startTimer(); render(); netPublishNow(); try{ schedulePing(actor()); }catch(e){} try{ botTurn(); }catch(e){} }); }
@@ -5293,7 +5433,8 @@ function canManage(i){
   const a=actor(); return G.cells[i].owner===a.id&&['roll','end','debt','jail','buy'].includes(G.phase);
 }
 // действие с клеткой: build | sell | mort | unmort (общая функция для местного игрока и для команд по сети)
-function cellAction(a,i,m){
+function cellAction(a,i,m){ if(!G.cells[i]||G.cells[i].owner!==a.id) return; withUndo(a,`${CA_LABEL[m]||'действие'} — ${CELLS[i].name}`,()=>cellAction0(a,i,m)); }
+function cellAction0(a,i,m){
   const c=CELLS[i], s=G.cells[i]; if(s.owner!==a.id) return;
   if(m==='build'&&canBuild(i)){ doBuild(a,i); const nr=(G.noRebuild||{})[i]; if(nr&&nr.t===G.turnNo) nr.b++; }
   if(m==='sell'&&canSell(i)){ sellBranch(a,i); markRebuild(i); log(`${pn(a)} продаёт филиал в ${cn(i)}`); }
@@ -5394,6 +5535,7 @@ function mulberry(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>
 const hashStr=s=>{ let h=2166136261; for(const ch of s){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; };
 const gRnd=()=>G&&G.seed!=null?mulberry(G.seed+(G.rc=(G.rc||0)+1)*7919)():Math.random();
 async function rollDice(p,two){
+  if(G.undo) G.undo.list=[]; // после броска отменить прошлые действия уже нельзя
   const third=!two&&!!M().third&&!!G.speedOn; // из тюрьмы — только 2 кубика
   for(let k=0;k<7;k++){ $('#dice').innerHTML=DIE[Math.random()*6|0]+DIE[Math.random()*6|0]+(third?`<span class="d3">${face3(roll3())}</span>`:''); await sleep(60); }
   const a=1+(gRnd()*6|0), b=1+(gRnd()*6|0), c=third?roll3(gRnd):0;
@@ -5864,6 +6006,7 @@ async function chance(p){
 }
 let insCut=0; // сколько сэкономила страховка на последнем платеже Банку — в джекпот идёт только реально уплаченное
 async function pay(p,amt,to,noIns){
+  if(G.undo&&G.undo.pid===p.id) G.undo.list=[];
   insCut=0;
   if(p.ins&&!noIns&&amt>0){ const save=Math.floor(amt/2); p.ins=0; amt-=save; if(to<0) insCut=save; log(`🛡 Страховка ${pn(p)}: платит ${fmt(amt)} вместо ${fmt(amt+save)}`); }
   if(p.money<amt){
@@ -5996,6 +6139,7 @@ $('#tradeBox').onclick=async e=>{
     const t={from:TR.A,to:TR.B,give:TR.give.slice(),get:TR.get.slice(),mFrom:TR.mFrom,mTo:TR.mTo,immFrom:TR.immFrom||0,immTo:TR.immTo||0};
     if(!t.give.length&&!t.get.length&&!t.mFrom&&!t.mTo) return drawTrade('Выберите, что меняете: нажмите на компании на поле или ✎ у денег.');
     if(!tradeValid(t)) return drawTrade('Сделка невозможна — проверьте деньги и компании.');
+    LAST_TRADE={key:gameKey(),t};
     const B=G.players[t.to];
     if(NET.role==='guest'){ netSend({kind:'cmd',name:'trade',t}); closeTrade(); toast('📨 Предложение отправлено — ответ появится в журнале'); return; }
     closeTrade(); if(isRemote(B)) toast(`📨 Ждём ответа ${B.name}…`);
@@ -6354,6 +6498,9 @@ function hostHandleAction(a){
   if(a.name==='repay') repayCredit(p);
   if(a.name==='deposit') makeDeposit(p,+a.amt);
   if(a.name==='insure') buyInsurance(p);
+  if(a.name==='buildAll') buildAll(p);
+  if(a.name==='unmortAll') unmortAll(p);
+  if(a.name==='undo') doUndo(p);
   if(a.name==='cell'&&['roll','end','debt','jail','buy'].includes(G.phase)&&G.cells[a.i]) { cellAction(p,+a.i,a.m); render(); }
   if(a.name==='trade'&&a.t&&a.t.from===p.id) proposeTrade(a.t);
   if(a.name==='give') giveMoney(p,G.players[a.to],+a.amt);
@@ -7477,6 +7624,8 @@ function mapClean(s){ if(!s||typeof s!=='object') return null;
   const gc=Array.isArray(s.gc)&&s.gc.length===8&&s.gc.every(v=>Number.isInteger(v)&&v>=0&&v<MAP_COLS.length)?s.gc:[0,1,2,3,4,5,6,7];
   return {n:mapStr(s.n,24)||'Моё поле',props,rails,utils,gc}; }
 // наставник: награды обоим, когда ученик дойдёт до уровня
+// тихие часы игрока: q={on,from,to,tz} (tz — сдвиг его часов от UTC в минутах)
+const quietNow=(q,now=Date.now())=>{ if(!q||!q.on) return false; const h=new Date(now+(+q.tz||0)*60000).getUTCHours(), f=+q.from, t=+q.to; return f===t?false:f<t?(h>=f&&h<t):(h>=f||h<t); };
 const MENTOR_LVL=20, MENTEE_MAX_LVL=5, MENTOR_MAX=10, MENTOR_REW={5:['key'],10:['case_lux'],20:['case_coll','key']};
 //@econ}
 // панель: подсказка цены для выбранного предмета (ориентир ×) и сколько его сейчас продаётся
@@ -7586,7 +7735,7 @@ if(FB){
 }
 // при переходе на страницы подгружаем свежие данные
 const _go=go;
-go=function(page){ _go(page); watchOpenLots(); watchOrders(); if(PAGE==='games'){ if(NY_ON) loadNyTour(); loadTop(); loadBoards(); loadWeekend(); refreshSeen(); loadModeLeaders(); } if(PAGE==='friends'){ loadFans(); loadClans(); loadClanTop(); loadClanWar(); loadFeed(); loadFriends().then(()=>{ if(PAGE==='friends') renderSite(); }).catch(()=>{}); } if(PAGE==='admin') adminLoad(); };
+go=function(page){ _go(page); try{ if(THEME.qOn||(me()&&me().quiet)) syncQuiet(); }catch(e){} watchOpenLots(); watchOrders(); if(PAGE==='games'){ if(NY_ON) loadNyTour(); loadTop(); loadBoards(); loadWeekend(); refreshSeen(); loadModeLeaders(); } if(PAGE==='friends'){ loadFans(); loadClans(); loadClanTop(); loadClanWar(); loadFeed(); loadFriends().then(()=>{ if(PAGE==='friends') renderSite(); }).catch(()=>{}); } if(PAGE==='admin') adminLoad(); };
 $('#landing').addEventListener('click',e=>{
   if(DD&&!e.target.closest('.dd')&&!e.target.closest('[data-act="dd"]')){ DD=false; renderSite(); }
   // телефон: плитка инвентаря открывается окном с подробностями и кнопками

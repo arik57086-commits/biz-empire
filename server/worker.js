@@ -274,6 +274,8 @@ function mapClean(s){ if(!s||typeof s!=='object') return null;
   const gc=Array.isArray(s.gc)&&s.gc.length===8&&s.gc.every(v=>Number.isInteger(v)&&v>=0&&v<MAP_COLS.length)?s.gc:[0,1,2,3,4,5,6,7];
   return {n:mapStr(s.n,24)||'Моё поле',props,rails,utils,gc}; }
 // наставник: награды обоим, когда ученик дойдёт до уровня
+// тихие часы игрока: q={on,from,to,tz} (tz — сдвиг его часов от UTC в минутах)
+const quietNow=(q,now=Date.now())=>{ if(!q||!q.on) return false; const h=new Date(now+(+q.tz||0)*60000).getUTCHours(), f=+q.from, t=+q.to; return f===t?false:f<t?(h>=f&&h<t):(h>=f||h<t); };
 const MENTOR_LVL=20, MENTEE_MAX_LVL=5, MENTOR_MAX=10, MENTOR_REW={5:['key'],10:['case_lux'],20:['case_coll','key']};
 const WHEEL=[
   {t:'+100 XP',ic:'⭐',c:'#29b6f6',w:30,give:u=>{ u.xp+=100; }},
@@ -613,7 +615,7 @@ const ACTIONS={
   async ping(env,uid,b){ const rid=String(b.rid||''), to=String(b.to||''); if(!/^[A-Za-z0-9]{10,40}$/.test(rid)||!to||to===uid) fail('Нет такой партии');
     const room=await getDoc(env,'rooms/'+rid); if(!room||room.data.status!=='playing') fail('Партия не идёт');
     if(room.data.host!==uid||!(room.data.uids||[]).includes(to)) fail('Звать может только ведущий партии');
-    const chat=await tx(env,async t=>{ const u=await getUser(t,to); const g=u.srv.tg; if(!g||!g.chat) return null; if(g.last&&Date.now()-g.last<180000) return null;
+    const chat=await tx(env,async t=>{ const u=await getUser(t,to); const g=u.srv.tg; if(!g||!g.chat||quietNow(u.quiet)) return null; if(g.last&&Date.now()-g.last<180000) return null;
       g.last=Date.now(); saveEco(t,to,u); return g.chat; });
     if(!chat) return {sent:false};
     const r=await tg(env,'sendMessage',{chat_id:chat,text:`🎲 Твой ход в Кубитале! ${room.data.hostName||'Соперники'} и остальные ждут — у тебя 90 секунд, потом ход сделается сам.`,reply_markup:{inline_keyboard:[[{text:'🎲 Вернуться в игру',web_app:{url:SITE}}]]}});

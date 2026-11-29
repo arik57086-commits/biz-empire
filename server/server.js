@@ -461,6 +461,32 @@ const ACTIONS={
     if(((u.srv.rk||{})[pk]||0)<5) fail('Нужно сыграть 5 рейтинговых матчей за прошлый месяц'); const got=u.srv.lgGot=u.srv.lgGot||[]; if(got.includes(pk)) fail('Награда лиги уже получена');
     const r=u.rating==null?1000:u.rating, L=LEAGUES.find(l=>r>=l[0]); got.push(pk); if(got.length>24) got.shift(); L[2].forEach(id=>addItem(u,id)); saveEco(t,uid,u); return {league:L[1],items:L[2],user:pub(u)}; }); },
   // ---- СУНДУК ДНЯ: один предмет со скидкой 30%, раз в день на игрока ----
+  // ---- конструктор фишки: CT.price монет, фишка хранится в srv.ctok ----
+  async tokBuild(env,uid,b){ const s=b.spec&&{sh:+b.spec.sh,col:+b.spec.col,pat:+b.spec.pat,ic:+b.spec.ic}; if(!ctokOk(s)) fail('Такую фишку собрать нельзя');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(u.coins<CT.price) fail('Не хватает монет');
+      u.coins=r2(u.coins-CT.price); u.srv.ctok=s; saveEco(t,uid,u); return {ctok:s,user:pub(u)}; }); },
+  // ---- мастерская поля: сохранить своё поле, получить код (поле открывается без входа: GET /map/<код>) ----
+  async mapSave(env,uid,b){ const spec=mapClean(b.spec); if(!spec) fail('Заполните названия всех клеток');
+    const old=String(b.code||'').toUpperCase(); let code=old;
+    await tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); const mine=u.srv.maps=u.srv.maps||[];
+      if(old){ if(!mine.includes(old)) fail('Это не ваше поле'); t.update('maps/'+old,{by:uid,spec:JSON.stringify(spec),at:Date.now()}); return 1; }
+      if(mine.length>=10) fail('Можно сохранить не больше 10 полей');
+      const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; code=''; for(let i=0;i<6;i++) code+=A[Math.random()*A.length|0];
+      mine.push(code); saveEco(t,uid,u); t.create('maps/'+code,{by:uid,spec:JSON.stringify(spec),at:Date.now()}); return 1; });
+    return {code,spec}; },
+  // ---- наставник: ученик (до MENTEE_MAX_LVL уровня) выбирает наставника (от MENTOR_LVL уровня) ----
+  async mentorSet(env,uid,b){ const to=String(b.to||''); if(!to||to===uid) fail('Нельзя стать своим наставником');
+    return tx(env,async t=>{ const u=await getUser(t,uid), m=await getUser(t,to); if(blocked(u)) fail('Вы заблокированы');
+      if(u.srv.mentor) fail('Наставник уже выбран'); if(levelOf(u.xp||0)>MENTEE_MAX_LVL) fail(`Выбрать наставника можно до ${MENTEE_MAX_LVL} уровня`);
+      if(levelOf(m.xp||0)<MENTOR_LVL) fail(`Наставником может быть игрок от ${MENTOR_LVL} уровня`); if(blocked(m)) fail('Этот игрок заблокирован');
+      m.srv.pupils=m.srv.pupils||[]; if(m.srv.pupils.length>=MENTOR_MAX) fail('У этого наставника уже много учеников');
+      u.srv.mentor=to; u.srv.mGot=[]; m.srv.pupils.push(uid); saveEco(t,uid,u); saveEco(t,to,m); return {mentor:to,user:pub(u)}; }); },
+  // ---- наставник: ученик забирает награду за уровень — такая же уходит наставнику ----
+  async mentorClaim(env,uid,b){ const L=+b.lvl; if(!MENTOR_REW[L]) fail('Нет такой награды');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!u.srv.mentor) fail('Наставник не выбран');
+      if(levelOf(u.xp||0)<L) fail(`Нужно дойти до ${L} уровня`); u.srv.mGot=u.srv.mGot||[]; if(u.srv.mGot.includes(L)) fail('Эта награда уже получена');
+      const m=await getUser(t,u.srv.mentor); u.srv.mGot.push(L); MENTOR_REW[L].forEach(id=>{ addItem(u,id); addItem(m,id); });
+      m.srv.mDone=(m.srv.mDone||0)+(L===20?1:0); saveEco(t,uid,u); saveEco(t,u.srv.mentor,m); return {items:MENTOR_REW[L],mGot:u.srv.mGot,user:pub(u)}; }); },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }
@@ -551,6 +577,8 @@ export default {
         await tg(env,'setMyCommands',{commands:[{command:'start',description:'Начать'},{command:'paysupport',description:'Помощь с оплатой'}]});
         await tg(env,'setChatMenuButton',{menu_button:{type:'web_app',text:'🎲 Играть',web_app:{url:SITE}}});
         return json({webhook:r.ok,info:r.description}); }
+      const mpc=url.pathname.match(/^\/map\/([A-Z0-9]{6})$/);
+      if(mpc){ const d=await getDoc(env,'maps/'+mpc[1]); return d?json({spec:JSON.parse(d.data.spec)}):json({error:'Поле не найдено'},404); }
       const rp=url.pathname.match(/^\/replay\/([a-z0-9]{6,30})$/);
       if(rp){ const d=await getDoc(env,'replays/'+rp[1]); return d?new Response(d.data.data,{headers:{'Content-Type':'application/json; charset=utf-8',...CORS}}):json({error:'Повтор не найден'},404); }
       if(url.pathname==='/info'){ if(!BOTINFO){ const r=await tg(env,'getMe',{}); BOTINFO=r.ok?r.result.username:null; } return json({ok:true,bot:BOTINFO,price:premPrice(env),season:seasonKey()}); }

@@ -1250,6 +1250,44 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+Хороший ход!=Nice move!
+Давай меняться?=Want to trade?
+Не повезло 😅=Bad luck 😅
+Ещё посмотрим!=We'll see!
+Удачи всем!=Good luck everyone!
+Ну ты и везунчик 🍀=You lucky one 🍀
+Это было больно 😵=That hurt 😵
+💰 Вклады=💰 Deposits
+🛡 Страховка=🛡 Insurance
+💰 Вклад в Банк=💰 Bank deposit
+Положить=Deposit
+🛡 Купить страховку за=🛡 Buy insurance for
+💰 Положить во вклад (+=💰 Make a deposit (+
+🛠 Своё поле=🛠 Custom board
+Своё поле…=Custom board…
+🛠 Мастерская поля=🛠 Board workshop
+➕ Создать новое поле=➕ Create a new board
+Код поля друга=Friend's board code
+Загрузить=Load
+💾 Сохранить и получить код=💾 Save and get a code
+Назад=Back
+У вас пока нет своих полей.=You have no boards yet.
+Выбрать=Select
+🎨 Конструктор фишки=🎨 Token builder
+Форма=Shape
+Цвет=Color
+Узор=Pattern
+Значок=Icon
+🎨 Собрать фишку=🎨 Build a token
+✏️ Пересобрать=✏️ Rebuild
+✓ Надета=✓ Equipped
+🎓 Наставник=🎓 Mentor
+🎓 Выбрать наставником=🎓 Choose as mentor
+Ваш наставник:=Your mentor:
+Такую же награду получит и наставник.=The mentor gets the same reward.
+📖 Правила подробно=📖 Full rules
+❓ Частые вопросы=❓ FAQ
+🇬🇧 English page=🇬🇧 English page
 🎄 Новогоднее оформление (снег, гирлянды, салют)=🎄 New Year decorations (snow, garlands, fireworks)
 🏅 Лига=🏅 League
 Бронза=Bronze
@@ -2853,6 +2891,27 @@ body.hol-hw #board{box-shadow:0 0 0 1px #ff7a00aa,0 0 40px #ff7a0055,0 20px 60px
 body.map-space{--cell:#1d2442;--corner:#151b34;--cellfg:#e6e9ff}body.map-space .cell{box-shadow:inset 0 0 0 1px #7c8cff40}
 body.map-night{--cell:#241a3a;--corner:#1a1230;--cellfg:#ffe6ff}body.map-night .cell{box-shadow:inset 0 0 0 1px #ff4fd855}
 html.lite #holfx{display:none}
+/* f26: быстрые фразы */
+#reactBar .ql{display:none;position:absolute;bottom:calc(100% + 6px);left:0;flex-direction:column;gap:3px;background:#1b2030f2;border:1px solid rgba(53,224,255,.3);border-radius:12px;padding:6px;min-width:190px}
+#reactBar.qopen .ql{display:flex}
+#reactBar .ql button{font-size:14px;text-align:left;padding:7px 10px;white-space:nowrap}
+.rbub.qph span{display:inline-block;font-size:15px;font-weight:700;color:#1b2030;background:#fff;border-radius:14px;padding:6px 12px;box-shadow:0 4px 14px #0007;white-space:nowrap}
+@media (max-width:760px){#reactBar .ql{left:auto;right:0}}
+/* f26: мастерская поля */
+.mapdlg{width:min(440px,94vw);max-height:88vh;overflow:auto}.mapdlg.wide{width:min(720px,96vw)}
+.mapdlg .mrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #8883}.mapdlg .mrow b{flex:1}
+.mcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:5px 10px}
+.mcell{display:flex;gap:5px;align-items:center}.mcell .inp{padding:6px 8px;min-width:0}.mcell .inp.mic{width:46px;text-align:center;flex:none}.mcell .inp:not(.mic){flex:1}
+.msw{display:inline-block;width:22px;height:22px;border-radius:6px;flex:none;cursor:pointer;box-shadow:inset 0 0 0 2px #fff6}
+.mpal{grid-column:1/-1;flex-wrap:wrap;gap:6px;margin-top:4px;padding:8px;border-radius:10px;background:#0002}.mpal .msw{width:30px;height:30px}
+/* f26: своя фишка */
+.ctk{display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:none;box-shadow:inset 0 -3px 0 #0003;vertical-align:middle}
+.tok.ct{border:0;box-shadow:none;filter:drop-shadow(0 0 1.5px var(--pc)) drop-shadow(0 1px 2px #000a);display:flex;align-items:center;justify-content:center;font-size:max(7px,calc(var(--s)/110))}
+.ctr{margin:8px 0}.ctopts{display:flex;flex-wrap:wrap;gap:5px}
+.ctb{margin:0;padding:4px;min-width:38px;height:38px;background:#0002;border:2px solid transparent;border-radius:10px;font-size:20px;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+.ctb.on{border-color:#35e0ff;background:#35e0ff22}
+/* f26: наставник */
+.mrw{display:flex;gap:8px;flex-wrap:wrap}.mrb{flex:1;min-width:120px;padding:8px 10px;border-radius:10px;background:#0002;display:flex;flex-direction:column;gap:3px}.mrb.ok{opacity:.65}.mrb small{opacity:.8}
 </style>
 </head>
 <body>
@@ -2869,14 +2928,14 @@ html.lite #holfx{display:none}
   <div id="mobileLog"></div>
 </div>
 <button class="sec ingame-menu" id="menuBtn">☰ Меню</button>
-<div id="reactBar"><button id="rOpen" title="Реакции">😊</button><div class="rl">&nbsp;<button data-r="👍">👍</button><button data-r="😂">😂</button><button data-r="😡">😡</button><button data-r="💸">💸</button><button data-r="🤝">🤝</button><button data-r="😎">😎</button></div></div>
+<div id="reactBar"><button id="rOpen" title="Реакции">😊</button><div class="rl">&nbsp;<button data-r="👍">👍</button><button data-r="😂">😂</button><button data-r="😡">😡</button><button data-r="💸">💸</button><button data-r="🤝">🤝</button><button data-r="😎">😎</button></div><button id="qOpen" title="Быстрые фразы">💬</button><div class="ql" id="qList"></div></div>
 
 <div id="landing">
   <header class="shead"><nav class="lnav" id="nav"></nav></header>
   <main id="page"></main>
   <footer class="lfoot"><div class="lwrap">
     <div><b style="font-size:18px">🎲 Кубитал</b><p>Кубитал — бесплатная экономическая онлайн-игра.<br>© 2026 · Создатель: <span id="creator"></span></p></div>
-    <div><b>Материалы</b><a data-act="rulespage">Как тут играть</a><a data-go="market">Маркет</a><a data-go="games">Режимы игры</a><a data-act="theme">🎨 Оформление и звук</a><a data-act="invite">📣 Поделиться игрой</a><a data-act="install">📲 Установить на телефон</a><a data-act="notifyOn">🔔 Уведомления о ходе</a></div>
+    <div><b>Материалы</b><a data-act="rulespage">Как тут играть</a><a href="kak-igrat/">📖 Правила подробно</a><a href="faq/">❓ Частые вопросы</a><a href="en/">🇬🇧 English page</a><a data-go="market">Маркет</a><a data-go="games">Режимы игры</a><a data-act="theme">🎨 Оформление и звук</a><a data-act="invite">📣 Поделиться игрой</a><a data-act="install">📲 Установить на телефон</a><a data-act="notifyOn">🔔 Уведомления о ходе</a></div>
     <div><b>Аккаунт</b><a data-go="profile">Профиль</a><a data-go="friends">Друзья</a><a data-go="inventory">Инвентарь</a><a data-go="admin">⚙ Панель создателя</a></div>
   </div></footer>
 </div>
@@ -3427,7 +3486,7 @@ function itemArt(x,w,h){
 }
 const newUid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const addItem=(a,id)=>{ (a.items=a.items||[]).push({uid:newUid(),id}); if(typeof checkAch==='function'&&String(id).startsWith('card_')) checkAch(a); };
-const hasItem=(a,id)=>id==='tok_default'||(a.items||[]).some(x=>x.id===id);
+const hasItem=(a,id)=>id==='tok_default'||(id==='ctok'&&!!(a.srv&&a.srv.ctok))||(a.items||[]).some(x=>x.id===id);
 // перенос старых аккаунтов на новую экономику
 function migrate(a){
   // v3: старые карточки «card_N» стали «card_N_0»
@@ -3623,7 +3682,7 @@ const cellBonus=(p,i)=>{ const b=p&&p.bonus&&isOwnable(CELLS[i])&&p.bonus[BASE_C
 // итоговая аренда: база × событие × штаб-квартира × карточка владельца
 function rentDue(i,dice){ const s=G.cells[i]; if(s.owner<0) return 0; const o=G.players[s.owner];
   return Math.round(calcRent(i,dice)*rentMult(i)*(1+cellBonus(o,i)/100)/10)*10; }
-function netWorth(p){ return p.money+cellsOf(p.id).reduce((s,i)=>s+CELLS[i].price*(G.cells[i].mort?0.5:1)+G.cells[i].level*(CELLS[i].house||0),0); }
+function netWorth(p){ return p.money+(p.dep?p.dep.amt:0)+cellsOf(p.id).reduce((s,i)=>s+CELLS[i].price*(G.cells[i].mort?0.5:1)+G.cells[i].level*(CELLS[i].house||0),0); }
 function gridPos(i){ if(i<=10) return [1,i+1]; if(i<20) return [i-9,11]; if(i<=30) return [11,11-(i-20)]; return [11-(i-30),1]; }
 function log(h){ G.log.push(h); if(G.log.length>300) G.log.shift(); renderLog(); netPublish(); }
 function save(){ }
@@ -3697,13 +3756,13 @@ function render(){
     const acc=p.acc&&DB.accounts[p.acc];
     const act=p.id===G.cur&&!G.over;
     return `<div class="pl ${act?'active':''} ${p.out?'out':''} ${plMenu===p.id?'open':''}" data-pid="${p.id}" style="${act?`background:linear-gradient(135deg,${p.color},${p.color}cc)`:''}">
-      <div class="av" style="background:${p.color}">${p.skin||avLetter(p)}</div>
+      <div class="av" style="background:${p.color}">${ctokOk(p.ctok)?ctokHTML(p.ctok,'78%'):p.skin||avLetter(p)}</div>
       <div class="nm">${G.online&&p.uid&&!p.out?dot(isOnlineUid(p.uid))+' ':''}${p.vip?'<span title="VIP" style="color:#ffd54f">★</span> ':''}${esc(p.name)}${p.bot?' 🤖':''}</div>
       ${acc?`<div class="tag">${rankOf(levelInfo(acc.xp).lvl)[2]} ур. ${levelInfo(acc.xp).lvl}</div>`:''}
       ${p.rating!=null||p.streak>=2?`<div class="tag" style="opacity:1">${p.rating!=null?leagueOf(p.rating)[2]:''}${p.streak>=2?` <span style="color:#ff8a3d">🔥${p.streak}</span>`:''}</div>`:''}
       <div class="mn">${p.out?'Банкрот':fmt(p.money)}</div>${p.botSince&&!p.out?`<div class="tag" style="color:#ffb627;opacity:1">🤖 бот · ${Math.max(0,10-Math.floor((Date.now()-p.botSince)/60000))} мин</div>`:''}
       ${OPT().teams&&p.team!=null?`<div class="tag" style="color:${TEAM_C[p.team]};opacity:1;font-weight:700">${teamName(p.team)}</div>`:''}
-      <div class="tag">🏢 ${props}${p.inJail?' · 🚔 в тюрьме':''}${p.jailCards?' · 🎫 '+p.jailCards:''}${p.credit?` · 🏦 ${creditLeft(p)} ход.`:''}</div>
+      <div class="tag">🏢 ${props}${p.inJail?' · 🚔 в тюрьме':''}${p.jailCards?' · 🎫 '+p.jailCards:''}${p.credit?` · 🏦 ${creditLeft(p)} ход.`:''}${p.dep?` · 💰 вклад ${depLeft(p)} ход.`:''}${p.ins?' · 🛡':''}</div>
       ${G.tradeWait&&p===actor()?`<div class="tmr">⏸ обмен</div>`:G.tmDeadline&&G.awaiting&&p===actor()?`<div class="tmr">⏱ <span id="tmv">${tmRemain()}</span></div>`:''}</div>${plMenu===p.id?playerMenu(p):''}`;
   }).join(''));
   $('#newBtn').style.display=G.online?'none':'';
@@ -3732,7 +3791,8 @@ function render(){
       else if(cnm.dataset.brand){ cnm.textContent=c.name; delete cnm.dataset.brand; cnm.style.cssText=''; } }
     cb.textContent=bon?'🃏'+bon+'%':''; cb.title=bon?`Карточка ${(G.players[s.owner].bonus[BASE_CELLS.indexOf(c)]||{}).brand||''}: аренда +${bon}%`:'';
     cbl.textContent=(s.sh&&s.sh.length)?'📊'+(s.sh.length>1?s.sh.length:''):''; cbl.title=(s.sh||[]).map(k=>G.players[k].name).join(', ');
-    setHTML(el.querySelector('.tokens'),G.players.filter(p=>!p.out&&dispPos(p)===i).map(p=>p.skin?
+    setHTML(el.querySelector('.tokens'),G.players.filter(p=>!p.out&&dispPos(p)===i).map(p=>ctokOk(p.ctok)?
+      `<div class="tok sk ct" data-pid="${p.id}" style="${ctokStyle(p.ctok)}--pc:${p.color}${GLIDE[p.id]?';visibility:hidden':''}" title="${esc(p.name)}">${CT.ic[p.ctok.ic]}</div>`:p.skin?
       `<div class="tok sk" data-pid="${p.id}" style="border-color:${p.color}${GLIDE[p.id]?';visibility:hidden':''}" title="${esc(p.name)}">${p.skin}</div>`:
       `<div class="tok" data-pid="${p.id}" style="background:${p.color}${GLIDE[p.id]?';visibility:hidden':''}" title="${esc(p.name)}"></div>`).join(''));
   });
@@ -4119,12 +4179,13 @@ function listenReacts(){
   }),e=>console.error('react',e));
 }
 function showReact(uid,e,name){
-  if(!G||!['👍','😂','😡','💸','🤝','😎'].includes(e)) return;
+  const qk=/^q:[0-9]$/.test(e)&&PHRASES[+e.slice(2)]; // быстрая фраза
+  if(!G||(!qk&&!['👍','😂','😡','💸','🤝','😎'].includes(e))) return;
   const p=G.players.find(x=>x.uid===uid), el=p&&document.querySelector(`.pl[data-pid="${p.id}"]`);
-  const b=document.createElement('div'); b.className='rbub'; b.innerHTML=e+(p?'':`<small>👁 ${esc(name||'зритель')}</small>`);
+  const b=document.createElement('div'); b.className='rbub'+(qk?' qph':''); b.innerHTML=(qk?`<span>${esc(qk)}</span>`:e)+(p?'':`<small>👁 ${esc(name||'зритель')}</small>`);
   if(el){ const r=el.getBoundingClientRect(); b.style.left=(r.right-8)+'px'; b.style.top=(r.top+r.height/2)+'px'; }
   else { const r=$('#board').getBoundingClientRect(); b.style.left=(r.left+r.width/2)+'px'; b.style.top=(r.top+r.height*0.3)+'px'; }
-  document.body.appendChild(b); SFX.pop(); setTimeout(()=>b.remove(),2200); if(p) tokenBubble(p,e);
+  document.body.appendChild(b); SFX.pop(); setTimeout(()=>b.remove(),qk?3200:2200); if(p&&!qk) tokenBubble(p,e); if(p&&qk&&NET.role==='host') log(`💬 ${pn(p)}: <i>${esc(qk)}</i>`);
 }
 // ====== В СЕТИ / НЕ В СЕТИ: раз в 45 с отмечаемся в своём профиле (поле seen) ======
 const AFK_OUT=3, ONLINE_MS=110000;
@@ -4563,10 +4624,13 @@ const MAPS={classic:{n:'Классика',ic:'🏙'},
   night:{n:'Ночной город',ic:'🌃',props:[['Хот-доги «Неон»','🌭'],['Бабл-ти «Луна»','🧋'],['Доставка «Полночь»','🛵'],['Такси «Фонарь»','🚕'],['Самокаты «Блик»','🛴'],['Салон «Глянец»','💅'],['Очки «Тень»','🕶️'],['Бутик «Шпилька»','👠'],
     ['Пицца 24/7','🍕'],['Рамен «Огни»','🍜'],['Тако «Неон»','🌮'],['Караоке «Эхо»','🎤'],['Боулинг «Страйк»','🎳'],['Клуб «Ритм»','🪩'],['Ремонт «Экран»','📱'],['Студия «Бит»','🎧'],['Аркада «Пиксель»','🕹️'],
     ['Небоскрёб «Шпиль»','🏙️'],['Мост «Огни»','🌉'],['Арена «Ночь»','🏟️'],['Отель «Люкс»','🏨'],['Пентхаус «Высота»','🌃']],rails:[['Метро «Север»','🚇'],['Метро «Восток»','🚇'],['Метро «Юг»','🚇'],['Метро «Запад»','🚇']],utils:[['Неон-сеть','💡'],['Набережная','🌊']]}};
-const ORIG_CELLS=BASE_CELLS.map(c=>[c.name,c.ic]); let CUR_MAP='classic';
-function applyMap(m){ m=MAPS[m]?m:'classic'; CUR_MAP=m; const M2=MAPS[m]; let pi=0,ri=0,ui=0;
+const ORIG_CELLS=BASE_CELLS.map(c=>[c.name,c.ic]), ORIG_GC=Object.values(GROUPS).map(g=>g.c); let CUR_MAP='classic', CUR_CK='';
+// m — 'classic' / 'space' / 'night' / 'custom' (своё поле из мастерской; spec — его названия и цвета)
+function applyMap(m,spec){ const cs=m==='custom'?mapClean(spec):null; if(!cs) m=MAPS[m]?m:'classic'; CUR_MAP=m; CUR_CK=cs?JSON.stringify(cs):'';
+  const M2=cs?{props:cs.props,rails:cs.rails,utils:cs.utils}:MAPS[m]; let pi=0,ri=0,ui=0;
   BASE_CELLS.forEach((c,i)=>{ c.name=ORIG_CELLS[i][0]; c.ic=ORIG_CELLS[i][1];
-    if(M2.props){ const v=c.type==='prop'?M2.props[pi++]:c.type==='rail'?M2.rails[ri++]:c.type==='util'?M2.utils[ui++]:null; if(v){ c.name=v[0]; c.ic=v[1]; } } });
+    if(M2.props){ const v=c.type==='prop'?M2.props[pi++]:c.type==='rail'?M2.rails[ri++]:c.type==='util'?M2.utils[ui++]:null; if(v){ c.name=cs?cleanCustom(v[0]):v[0]; c.ic=v[1]||c.ic; } } });
+  Object.values(GROUPS).forEach((g,k)=>{ g.c=cs?MAP_COLS[cs.gc[k]]:ORIG_GC[k]; });
   document.body.classList.toggle('map-space',m==='space'); document.body.classList.toggle('map-night',m==='night'); if(NY_ON) applyNY(); else if(HOLIDAY) applyHoliday(HOLIDAY); }
 
 // ====== СОВЕТНИК: подсказки в партии (включается игроком в «Оформлении») ======
@@ -4610,6 +4674,104 @@ let BAD_CUSTOM=null;
 function setBadWords(list){ const w=(list||[]).map(s=>String(s).trim().toLowerCase()).filter(s=>s.length>=2).map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   BAD_CUSTOM=w.length?new RegExp('('+w.join('|')+')','gi'):null; }
 const cleanCustom=t=>BAD_CUSTOM?t.replace(BAD_CUSTOM,m=>m[0]+'*'.repeat(Math.max(2,m.length-1))):t;
+// ====== МАСТЕРСКАЯ ПОЛЯ: своё поле — названия клеток и цвета групп, делится кодом ======
+const MAPC={}; // код → поле
+const myMaps=()=>{ try{ return JSON.parse(localStorage.getItem('kub_maps'))||[]; }catch(e){ return []; } };
+const saveMyMaps=L=>{ try{ localStorage.setItem('kub_maps',JSON.stringify(L.slice(0,10))); }catch(e){} };
+async function loadMap(code){ code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length!==6) throw new Error('Код поля — 6 букв и цифр');
+  if(MAPC[code]) return MAPC[code]; if(!SRV.url) throw new Error('Сервер недоступен');
+  let r,j; try{ r=await fetch(SRV.url.replace(/\/$/,'')+'/map/'+code); j=await r.json(); }catch(e){ throw new Error('Нет связи с сервером'); }
+  if(!r.ok||j.error) throw new Error(j.error||'Поле не найдено'); const s=mapClean(j.spec); if(!s) throw new Error('Поле повреждено'); return MAPC[code]=s; }
+// пустое поле для мастерской — названия классики
+function mapBlank(){ const P=[],R=[],U=[]; BASE_CELLS.forEach((c,i)=>{ const v=[ORIG_CELLS[i][0],ORIG_CELLS[i][1]]; if(c.type==='prop') P.push(v); else if(c.type==='rail') R.push(v); else if(c.type==='util') U.push(v); });
+  return {n:'Моё поле',props:P,rails:R,utils:U,gc:[0,1,2,3,4,5,6,7]}; }
+function closeDlg(){ const d=$('#dlg'); if(d) d.innerHTML=''; }
+// выбор своего поля при создании комнаты
+async function mapPickDialog(){
+  const L=myMaps(), d=$('#dlg');
+  d.innerHTML=`<div class="ov" style="z-index:60"><div class="box lt mapdlg"><h3 style="margin-top:0">🛠 Своё поле</h3>
+    <p class="muted" style="margin-top:-6px">Придумайте названия клеток и цвета групп — или загрузите поле друга по коду.</p>
+    ${L.length?L.map(m=>`<div class="mrow"><b>${esc(m.n)}</b><span class="muted">код ${esc(m.code)}</span><button class="sm" data-mp="use" data-c="${esc(m.code)}">Выбрать</button><button class="sec sm" data-mp="edit" data-c="${esc(m.code)}">✏️</button></div>`).join(''):'<p class="muted">У вас пока нет своих полей.</p>'}
+    <button data-mp="new" style="width:100%;margin:8px 0">➕ Создать новое поле</button>
+    <div style="display:flex;gap:6px"><input class="inp" id="mpCode" maxlength="6" placeholder="Код поля друга" style="text-transform:uppercase;flex:1"><button class="sec" data-mp="load">Загрузить</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="sec" data-mp="close">Закрыть</button></div></div></div>`;
+  d.querySelector('.box').onclick=async e=>{ const b=e.target.closest('[data-mp]'); if(!b) return; const k=b.dataset.mp;
+    if(k==='close') return closeDlg();
+    if(k==='new') return mapEditor(mapBlank(),'');
+    try{
+      if(k==='edit') return mapEditor(await loadMap(b.dataset.c),b.dataset.c);
+      const code=k==='load'?$('#mpCode').value:b.dataset.c, s=await loadMap(code);
+      setupOpts.map='custom'; setupOpts.cmapCode=String(code).toUpperCase(); try{ localStorage.setItem(OPTS_KEY,JSON.stringify(setupOpts)); }catch(_){}
+      closeDlg(); toast(`🛠 Поле «${s.n}» выбрано`); showCreateRoom.fr=$('#crFr')&&$('#crFr').checked; showCreateRoom();
+    }catch(err){ toast('⚠ '+err.message); } };
+}
+// редактор поля
+function mapEditor(spec,code){
+  const s=JSON.parse(JSON.stringify(spec)), d=$('#dlg'), gk=Object.keys(GROUPS); let pi=0,ri=0,ui=0;
+  const rows=BASE_CELLS.map((c,i)=>{ if(!['prop','rail','util'].includes(c.type)) return '';
+    const [arr,k]=c.type==='prop'?['props',pi++]:c.type==='rail'?['rails',ri++]:['utils',ui++], v=s[arr][k];
+    const sw=c.g?`<span class="msw" style="background:${MAP_COLS[s.gc[gk.indexOf(c.g)]]}" data-g="${gk.indexOf(c.g)}"></span>`:`<span class="msw" style="background:${c.type==='rail'?'#607d8b':'#00897b'}"></span>`;
+    return `<div class="mcell">${sw}<input class="inp mic" data-a="${arr}" data-k="${k}" data-f="1" maxlength="8" value="${esc(v[1])}"><input class="inp" data-a="${arr}" data-k="${k}" data-f="0" maxlength="24" value="${esc(v[0])}"></div>`; }).join('');
+  d.innerHTML=`<div class="ov" style="z-index:60"><div class="box lt mapdlg wide"><h3 style="margin-top:0">🛠 Мастерская поля</h3>
+    <input class="inp" id="meN" maxlength="24" value="${esc(s.n)}" placeholder="Название поля" style="width:100%;margin-bottom:8px">
+    <p class="muted" style="margin:0 0 6px">Нажмите на цветной квадрат, чтобы поменять цвет группы. Слева — значок клетки (эмодзи), справа — название.</p>
+    <div class="mcells">${rows}</div><div class="mpal" id="mePal" style="display:none">${MAP_COLS.map((c,k)=>`<span class="msw" data-pc="${k}" style="background:${c}"></span>`).join('')}</div>
+    <div style="text-align:center;margin-top:12px"><button id="meSave">💾 Сохранить и получить код</button><button class="sec" id="meNo">Назад</button></div></div></div>`;
+  let gSel=-1;
+  d.querySelector('.mcells').oninput=e=>{ const t=e.target; if(t.dataset.a) s[t.dataset.a][+t.dataset.k][+t.dataset.f]=t.value; };
+  d.querySelector('.box').onclick=async e=>{
+    const sw=e.target.closest('.mcells [data-g]'); if(sw){ gSel=+sw.dataset.g; const pal=$('#mePal'); sw.closest('.mcell').after(pal); pal.style.display='flex'; return; }
+    const pc=e.target.closest('[data-pc]'); if(pc&&gSel>=0){ s.gc[gSel]=+pc.dataset.pc; d.querySelectorAll(`.mcells [data-g="${gSel}"]`).forEach(x=>x.style.background=MAP_COLS[s.gc[gSel]]); $('#mePal').style.display='none'; return; }
+    if(e.target.id==='meNo') return mapPickDialog();
+    if(e.target.id==='meSave'){ s.n=$('#meN').value; const c=mapClean(s); if(!c) return toast('Заполните названия всех клеток');
+      const bad=[c.n,...c.props,...c.rails,...c.utils].map(x=>Array.isArray(x)?x[0]:x).find(t=>cleanCustom(t)!==t); if(bad) return toast(`⚠ В названии «${bad}» есть запрещённое слово`);
+      const j=await apiTry('mapSave',{spec:c,code}); if(!j) return; MAPC[j.code]=mapClean(j.spec);
+      const L=myMaps().filter(m=>m.code!==j.code); L.unshift({code:j.code,n:c.n}); saveMyMaps(L);
+      toast(`💾 Поле сохранено. Код для друзей: ${j.code}`); try{ navigator.clipboard.writeText(j.code); }catch(_){} mapPickDialog(); }
+  };
+}
+
+// ====== КОНСТРУКТОР ФИШКИ (CT.price монет) ======
+const CT_SHAPE=['50%','22%','','','',''], CT_CLIP=['','','polygon(50% 0,100% 50%,50% 100%,0 50%)','polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)','polygon(50% 0,62% 34%,98% 36%,69% 57%,80% 93%,50% 72%,20% 93%,31% 57%,2% 36%,38% 34%)','polygon(50% 0,100% 16%,92% 64%,50% 100%,8% 64%,0 16%)'];
+const CT_PAT=['none','repeating-linear-gradient(45deg,rgba(255,255,255,.38) 0 12%,transparent 12% 26%)','radial-gradient(rgba(255,255,255,.5) 22%,transparent 26%) 0 0/34% 34%','radial-gradient(circle at 32% 26%,rgba(255,255,255,.85),transparent 58%)','conic-gradient(rgba(255,255,255,.32) 25%,transparent 0 50%,rgba(255,255,255,.32) 0 75%,transparent 0) 0 0/50% 50%','repeating-radial-gradient(circle,rgba(255,255,255,.34) 0 7%,transparent 7% 16%)'];
+const ctokStyle=s=>`background:${CT_PAT[s.pat]==='none'?'':CT_PAT[s.pat]+','}${CT.col[s.col]};${CT_SHAPE[s.sh]?`border-radius:${CT_SHAPE[s.sh]};`:`clip-path:${CT_CLIP[s.sh]};border-radius:0;`}`;
+const ctokHTML=(s,size)=>ctokOk(s)?`<span class="ctk" style="${ctokStyle(s)}width:${size};height:${size};font-size:calc(${size} * .55)">${CT.ic[s.ic]}</span>`:'';
+const myCtok=u=>u&&u.srv&&ctokOk(u.srv.ctok)?u.srv.ctok:null;
+function ctokCardHTML(u){ if(!u||!srvOn()) return ''; const c=myCtok(u);
+  return `<div class="cardw ctcard"><div class="ch"><h3>🎨 Конструктор фишки</h3><span class="muted">своя фишка — ${CT.price} 🪙</span></div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${c?ctokHTML(c,'64px'):'<span class="muted">Соберите фишку из формы, цвета, узора и значка.</span>'}
+    <div style="flex:1"></div>${c?(u.eq==='ctok'?'<button class="sec sm" disabled>✓ Надета</button>':'<button class="sm" data-act="equip" data-i="ctok">Надеть</button>'):''}<button class="${c?'sec ':''}sm" data-act="ctokOpen">${c?'✏️ Пересобрать':'🎨 Собрать фишку'}</button></div></div>`; }
+function ctokDialog(){
+  const u=me(); if(!u) return; const s={...(myCtok(u)||{sh:0,col:5,pat:3,ic:0})}, d=$('#dlg');
+  const row=(k,title,L,fn)=>`<div class="ctr"><div class="mft">${title}</div><div class="ctopts">${L.map((v,i)=>`<button class="ctb ${s[k]===i?'on':''}" data-k="${k}" data-v="${i}" title="${esc(String(v))}">${fn(v,i)}</button>`).join('')}</div></div>`;
+  const draw=()=>{ d.innerHTML=`<div class="ov" style="z-index:60"><div class="box lt" style="width:min(460px,94vw)"><h3 style="margin-top:0">🎨 Конструктор фишки</h3>
+    <div style="text-align:center;margin:6px 0 12px">${ctokHTML(s,'96px')}</div>
+    ${row('sh','Форма',CT.sh,(v,i)=>ctokHTML({sh:i,col:s.col,pat:0,ic:s.ic},'26px'))}
+    ${row('col','Цвет',CT.col,(v)=>`<span class="msw" style="background:${v}"></span>`)}
+    ${row('pat','Узор',CT.pat,(v,i)=>ctokHTML({sh:0,col:s.col,pat:i,ic:s.ic},'26px'))}
+    ${row('ic','Значок',CT.ic,v=>v)}
+    <p class="muted" style="text-align:center">Стоимость: <b>${CT.price} 🪙</b> · у вас ${fmtC(u.coins||0)}</p>
+    <div style="text-align:center"><button id="ctBuy" ${(u.coins||0)<CT.price?'disabled':''}>Собрать за ${CT.price} 🪙</button><button class="sec" id="ctNo">Отмена</button></div></div></div>`; };
+  draw();
+  d.onclick=async e=>{ const b=e.target.closest('[data-k]'); if(b){ s[b.dataset.k]=+b.dataset.v; draw(); return; }
+    if(e.target.id==='ctNo'){ d.onclick=null; return closeDlg(); }
+    if(e.target.id==='ctBuy'){ if(!await askConfirm(`Собрать фишку за ${CT.price} 🪙?`,'Собрать')) return draw(); d.onclick=null;
+      const j=await apiTry('tokBuild',{spec:s}); if(!j) return; u.srv=u.srv||{}; u.srv.ctok=j.ctok; u.eq='ctok'; saveDB(); SFX.buy(); toast('🎨 Фишка собрана и надета!'); renderSite(); } };
+}
+
+// ====== НАСТАВНИК: опытный игрок (от 20 ур.) и новичок (до 5 ур.) — награды обоим ======
+function mentorHTML(u,isMe,viewer){ if(!srvOn()||!u) return ''; const lv=levelInfo(u.xp||0).lvl;
+  if(!isMe){ // чужой профиль: предложить стать учеником
+    const vl=viewer?levelInfo(viewer.xp||0).lvl:99; if(!viewer||(viewer.srv&&viewer.srv.mentor)||vl>MENTEE_MAX_LVL||lv<MENTOR_LVL) return '';
+    return `<div class="cardw mentc"><div class="ch"><h3>🎓 Наставник</h3></div><p class="muted" style="margin:0 0 8px">${esc(u.name)} — опытный игрок. Станьте учеником: когда вы дойдёте до 5, 10 и 20 уровня, вы оба получите награды.</p><button class="sm" data-act="mentorSet" data-u="${esc(u.login)}">🎓 Выбрать наставником</button></div>`; }
+  const m=u.srv&&u.srv.mentor, got=(u.srv&&u.srv.mGot)||[], pupils=(u.srv&&u.srv.pupils)||[];
+  if(!m&&!pupils.length) return lv<=MENTEE_MAX_LVL?`<div class="cardw mentc"><div class="ch"><h3>🎓 Наставник</h3></div><p class="muted" style="margin:0">Найдите опытного игрока (от ${MENTOR_LVL} уровня), откройте его профиль и нажмите «Выбрать наставником» — по мере роста вы оба получите награды.</p></div>`:'';
+  const ma=m&&DB.accounts[m];
+  return `<div class="cardw mentc"><div class="ch"><h3>🎓 Наставник</h3>${pupils.length?`<span class="muted">учеников: ${pupils.length}${u.srv.mDone?` · выпустил: ${u.srv.mDone}`:''}</span>`:''}</div>
+    ${m?`<p style="margin:0 0 8px">Ваш наставник: <b data-uprof="${esc(m)}" style="cursor:pointer">${esc(ma?ma.name:'игрок')}</b></p><div class="mrw">${Object.entries(MENTOR_REW).map(([L,its])=>{ const ok=got.includes(+L), can=!ok&&lv>=+L;
+      return `<div class="mrb ${ok?'ok':''}"><b>${L} ур.</b><small>${its.map(i=>item(i).n).join(', ')}</small>${ok?'<span>✔</span>':can?`<button class="sm" data-act="mentorClaim" data-l="${L}">Забрать</button>`:'<span class="muted">🔒</span>'}</div>`; }).join('')}</div><p class="muted" style="margin:6px 0 0">Такую же награду получит и наставник.</p>`:''}
+    ${pupils.length&&!m?'<p class="muted" style="margin:0">Когда ваши ученики дойдут до 5, 10 и 20 уровня и заберут награду, вы получите такую же.</p>':''}</div>`; }
+
 // ====== ПРИГЛАШЕНИЕ В КОМНАТУ ПО ССЫЛКЕ (?room=ID) ======
 const roomLink=rid=>SITE_URL+'?room='+rid;
 (function(){ const r=new URLSearchParams(location.search).get('room'); const rp=new URLSearchParams(location.search).get('replay'); if(rp&&/^[a-z0-9]{6,30}$/.test(rp)){ sessionStorage.setItem('bizemp_replay',rp); history.replaceState(null,'',location.pathname); } if(r){ sessionStorage.setItem('bizemp_join',r); history.replaceState(null,'',location.pathname); } })();
@@ -4878,9 +5040,10 @@ document.addEventListener('submit',e=>{ if(e.target.id==='gcf'){ e.preventDefaul
 document.addEventListener('click',e=>{ const d=e.target.closest('[data-gdel]'); if(!d||!FB) return; FB.db.collection('chat').doc(d.dataset.gdel).delete().catch(err=>toast(err.message)); });
 $('#reactBar').onclick=e=>{
   if(e.target.id==='rOpen'){ $('#reactBar').classList.toggle('open'); return; }
+  if(e.target.id==='qOpen'){ const q=$('#qList'); if(!q.innerHTML) q.innerHTML=PHRASES.map((t,k)=>`<button data-r="q:${k}">${esc(t)}</button>`).join(''); $('#reactBar').classList.toggle('qopen'); return; }
   const r=e.target.closest('[data-r]'); if(!r||!G||!G.online) return;
   if(Date.now()-lastReact<1500) return toast('Не так быстро 🙂'); lastReact=Date.now();
-  netSend({kind:'react',e:r.dataset.r,name:(me()||{}).name||''}); $('#reactBar').classList.remove('open');
+  netSend({kind:'react',e:r.dataset.r,name:(me()||{}).name||''}); $('#reactBar').classList.remove('open','qopen');
 };
 // Может ли ЭТОТ браузер сейчас нажимать кнопки хода.
 // Офлайн и у хозяина комнаты — когда игра ждёт ответа от местного игрока; у гостя — когда ход его.
@@ -4904,6 +5067,8 @@ function playerMenu(p){
     else if(creditWait(p)) h+=`<div class="pmi dis">🏦 Новый кредит — через ${creditWait(p)} ход.</div>`;
     else h+=`<div class="pmi" data-pm="credit">🏦 Взять кредит ${fmt(CREDIT)} на ${CREDIT_TURNS} ходов</div>`;
   }
+  if(myTurn&&p===a&&OPT().deposit&&!p.out) h+=p.dep?`<div class="pmi dis">💰 Вклад ${fmt(p.dep.amt)} · вернётся через ${depLeft(p)} ход.</div>`:`<div class="pmi" data-pm="deposit">💰 Положить во вклад (+${DEP_RATE*100}% за ${DEP_TURNS} ходов)</div>`;
+  if(myTurn&&p===a&&OPT().insure&&!p.out) h+=p.ins?'<div class="pmi dis">🛡 Страховка есть — следующий платёж вдвое меньше</div>':`<div class="pmi ${p.money<INS_COST?'dis':''}" data-pm="insure">🛡 Купить страховку за ${fmt(INS_COST)}</div>`;
   if(!p.bot&&!p.out&&!G.over&&(!G.online||p.uid===DB.session)) h+=`<div class="pmi red" data-pm="surr">✕ Сдаться</div>`;
   // игрок вышел из сети — остальные голосуют, большинство «за» — он автоматически сдаётся
   const mp=myPlayer();
@@ -4928,6 +5093,8 @@ $('#players').onclick=e=>{
       reportUser(p.uid,`Партия ${G.rid||''} · ход ${G.turnNo||0}\n`+(lines.join('\n')||'(в чате партии не писал)')); }
     if(m.dataset.pm==='kick'&&!m.classList.contains('dis')){ const mp=myPlayer(); if(!mp) return;
       if(NET.role==='guest'){ netSend({kind:'cmd',name:'kick',pid:p.id}); toast('🗳 Голос отправлен'); } else kickVote(mp,p.id); }
+    if(m.dataset.pm==='deposit'&&canAct()&&actor()===p) askDeposit();
+    if(m.dataset.pm==='insure'&&!m.classList.contains('dis')&&canAct()&&actor()===p){ if(NET.role==='guest') netSend({kind:'cmd',name:'insure'}); else buyInsurance(p); }
     if((m.dataset.pm==='credit'||m.dataset.pm==='repay')&&!m.classList.contains('dis')&&canAct()&&actor()===p){
       if(NET.role==='guest') netSend({kind:'cmd',name:m.dataset.pm});
       else if(m.dataset.pm==='credit') takeCredit(p); else repayCredit(p);
@@ -5486,8 +5653,33 @@ async function askGive(to){
   if(NET.role==='guest') netSend({kind:'cmd',name:'give',to:to.id,amt}); else giveMoney(a,to,amt);
 }
 
+// ====== БЫСТРЫЕ ФРАЗЫ (кнопка 💬 рядом с реакциями) ======
+const PHRASES=['Хороший ход!','Давай меняться?','Не повезло 😅','Ещё посмотрим!','Спасибо!','Удачи всем!','Ну ты и везунчик 🍀','Это было больно 😵'];
+// ====== ВКЛАД И СТРАХОВКА (галочки в правилах комнаты) ======
+// Вклад: кладёшь деньги на DEP_TURNS своих ходов, возвращается +15%. Пока лежат — тратить нельзя; при банкротстве вклад сгорает.
+// Страховка: платишь INS_COST — следующий платёж (аренда, налог, штраф) вдвое меньше. Одна за раз.
+const DEP_TURNS=5, DEP_RATE=0.15, DEP_MIN=500, INS_COST=500;
+const depLeft=p=>p.dep?Math.max(0,p.dep.dueT-(p.turns||0)):0;
+function makeDeposit(p,amt){
+  if(!OPT().deposit||!p||p.out||p.dep) return; amt=Math.floor(amt); if(!(amt>=DEP_MIN)||amt>p.money) return;
+  p.money-=amt; p.dep={amt,dueT:(p.turns||0)+DEP_TURNS};
+  log(`💰 ${pn(p)} кладёт во вклад ${fmt(amt)} — вернётся ${fmt(Math.round(amt*(1+DEP_RATE)))} через ${DEP_TURNS} ходов`); render();
+}
+function depositTick(p){ if(!p.dep||depLeft(p)>0) return; const back=Math.round(p.dep.amt*(1+DEP_RATE)); p.money+=back; p.dep=null; log(`💰 Вклад ${pn(p)} закрыт: +${fmt(back)}`); }
+function buyInsurance(p){
+  if(!OPT().insure||!p||p.out||p.ins||p.money<INS_COST) return;
+  p.money-=INS_COST; p.ins=1; insCut=0; toJackpot(INS_COST); log(`🛡 ${pn(p)} покупает страховку за ${fmt(INS_COST)} — следующий платёж будет вдвое меньше`); render();
+}
+async function askDeposit(){
+  const a=actor(); if(!canAct()||!a) return;
+  const v=await askText('💰 Вклад в Банк','1000',{num:1,ok:'Положить',note:`Через ${DEP_TURNS} своих ходов вернётся +${DEP_RATE*100}%. Пока деньги во вкладе, тратить их нельзя. У вас ${fmt(a.money)}, минимум ${fmt(DEP_MIN)}. Сумма в тысячах (k).`});
+  if(v===null) return; const amt=Math.floor(+String(v).replace(/\s/g,'')||0);
+  if(!(amt>=DEP_MIN)||amt>a.money) return toast('Неверная сумма');
+  if(NET.role==='guest') netSend({kind:'cmd',name:'deposit',amt}); else makeDeposit(a,amt);
+}
+
 // ====== ДЖЕКПОТ (галочка в правилах комнаты): налоги и штрафы копятся, забирает тот, кто встал на «Казино» ======
-function toJackpot(a){ if(!OPT().jackpot||!G||!(a>0)) return; G.jackpot=(G.jackpot||0)+a; render(); }
+function toJackpot(a){ a-=insCut; insCut=0; if(!OPT().jackpot||!G||!(a>0)) return; G.jackpot=(G.jackpot||0)+a; render(); }
 // ====== ПОРТАЛЫ (галочка): две клетки «Шанс» становятся порталами ======
 const PORTALS=[7,22];
 // верхний портал (клетка 7): при включённом джекпоте здесь клетка «Джекпот», портал остаётся внизу (22)
@@ -5670,7 +5862,10 @@ async function chance(p){
   if(k.perLevel){ const t=G.cells.reduce((sum,s)=>sum+(s.owner===p.id?s.level:0),0)*k.perLevel; if(t){ log(`${pn(p)} платит за ремонт ${fmt(t)}`); await pay(p,t,-1); if(!p.out){ track(p,'chancepay',t); toJackpot(t); } } }
   render();
 }
-async function pay(p,amt,to){
+let insCut=0; // сколько сэкономила страховка на последнем платеже Банку — в джекпот идёт только реально уплаченное
+async function pay(p,amt,to,noIns){
+  insCut=0;
+  if(p.ins&&!noIns&&amt>0){ const save=Math.floor(amt/2); p.ins=0; amt-=save; if(to<0) insCut=save; log(`🛡 Страховка ${pn(p)}: платит ${fmt(amt)} вместо ${fmt(amt+save)}`); }
   if(p.money<amt){
     if(p.bot) autoLiquidate(p,amt);
     else { G.debt={pid:p.id,amt,to}; const r=await ask('debt'); G.debt=null; if(r!=='pay'){ bankrupt(p,to,amt); return; } }
@@ -5689,7 +5884,7 @@ function bankrupt(p,to,debt){
     G.kill={id:((G.kill&&G.kill.id)||0)+1,by:cred.id,vic:p.id,t:cred.taunt||''}; } // насмешка разорившего — у всех
   // кредитору — только деньги; компании возвращаются Банку, акции банкрота пропадают
   G.cells.forEach(s=>{ if(s.owner===p.id){ s.owner=-1; s.mort=false; resetCell(s); } if(s.sh&&s.sh.includes(p.id)) s.sh=s.sh.filter(x=>x!==p.id); });
-  p.money=0; p.out=true; p.inJail=false; p.credit=null; checkRentStage();
+  p.money=0; p.out=true; p.inJail=false; p.credit=null; p.dep=null; p.ins=0; checkRentStage();
   log(`💥 ${pn(p)} объявляет банкротство${cred?` — ${pn(cred)} получает ${fmt(paid)}${debt!=null&&paid<debt?` из ${fmt(debt)}`:''}, компании возвращаются Банку`:' — компании возвращаются Банку'}`);
   render();
 }
@@ -5861,9 +6056,10 @@ async function turnInner(){
   const p=curP(); p.dbl=0; G.turnNo=(G.turnNo||0)+1; p.turns=(p.turns||0)+1; // p.turns — сколько своих ходов сделал игрок
   log(`— Ход ${pn(p)} —`);
   render();
+  depositTick(p); // вклад возвращается в начале хода — до списания кредита
   if(p.credit&&creditLeft(p)<=0){
     log(`🏦 Срок кредита ${pn(p)} истёк — Банк списывает ${fmt(CREDIT_BACK)}`);
-    p.credit=null; p.creditCd=p.turns+CREDIT_CD; await pay(p,CREDIT_BACK,-1); track(p,'repay');
+    p.credit=null; p.creditCd=p.turns+CREDIT_CD; await pay(p,CREDIT_BACK,-1,true); track(p,'repay');
   }
   let again=true;
   while(again&&!p.out){
@@ -6046,7 +6242,7 @@ async function rematchHost(){
   const old=NET.room||{}, u=me(); if(!u||!G) return;
   $('#rmGo').disabled=true;
   const humans=G.players.filter(p=>!p.bot).length, bots=0;
-  const room={host:DB.session,hostName:u.name,mode:G.mode,map:G.map||'classic',max:Math.max(2,old.max||humans+bots),friendsOnly:!!old.friendsOnly,hostFriends:u.friends||[],
+  const room={host:DB.session,hostName:u.name,mode:G.mode,map:G.map||'classic',cmap:G.cmap?JSON.stringify(G.cmap):'',max:Math.max(2,old.max||humans+bots),friendsOnly:!!old.friendsOnly,hostFriends:u.friends||[],
     opt:{...G.opt,timer:M().timer||90},status:'waiting',code:roomCode(),created:Date.now(),hostSeen:Date.now(),hostRating:(me().rating||1000),uids:[DB.session],players:[myEntry()],bots,state:null,rev:0};
   try{
     const ref=await FB.db.collection('rooms').add(room), oldId=G.rid;
@@ -6062,7 +6258,7 @@ let setupMode='classic', setupRows=null;
 const OPTS_KEY='bizemp_opts';
 let setupOpts; try{ setupOpts=JSON.parse(localStorage.getItem(OPTS_KEY)); }catch(e){}
 if(!setupOpts) setupOpts={timer:true,auction:true,credit:true,mortLimit:true};
-const OPT_LIST=[['timer','⏱ Таймер хода — 90 секунд','Если не успели, ход делается автоматически'],['auction','🔨 Аукцион','Если игрок отказался от покупки, компания уходит с молотка'],['credit','🏦 Кредит Банка','5,000k — вернуть 6,000k за 10 своих ходов. Новый можно взять через 3 хода после возврата'],['mortLimit','🔒 Срок залога — 15 кругов','Не выкупили вовремя — компания уходит Банку'],['jackpot','💰 Джекпот','Налоги, штрафы и плата за порталы копятся в джекпоте. Кто встанет на клетку «💰 Джекпот» (вверху поля) — забирает всё'],['portal','🌀 Порталы','Две клетки «Шанс» становятся порталами: встал — переносишься в случайную точку; за 1k–3k — 2–4 точки на выбор'],['teams','👥 Командная игра 2 на 2','Игроки 1 и 3 против 2 и 4. Напарнику аренду не платят, деньги можно передавать. Нужно ровно 4 игрока']];
+const OPT_LIST=[['timer','⏱ Таймер хода — 90 секунд','Если не успели, ход делается автоматически'],['auction','🔨 Аукцион','Если игрок отказался от покупки, компания уходит с молотка'],['credit','🏦 Кредит Банка','5,000k — вернуть 6,000k за 10 своих ходов. Новый можно взять через 3 хода после возврата'],['mortLimit','🔒 Срок залога — 15 кругов','Не выкупили вовремя — компания уходит Банку'],['jackpot','💰 Джекпот','Налоги, штрафы и плата за порталы копятся в джекпоте. Кто встанет на клетку «💰 Джекпот» (вверху поля) — забирает всё'],['portal','🌀 Порталы','Две клетки «Шанс» становятся порталами: встал — переносишься в случайную точку; за 1k–3k — 2–4 точки на выбор'],['deposit','💰 Вклады','Можно положить деньги в Банк на 5 своих ходов и получить +15%. Пока они во вкладе — тратить нельзя; при банкротстве вклад сгорает'],['insure','🛡 Страховка','За 500k следующий платёж (аренда, налог, штраф) будет вдвое меньше. Одна страховка за раз'],['teams','👥 Командная игра 2 на 2','Игроки 1 и 3 против 2 и 4. Напарнику аренду не платят, деньги можно передавать. Нужно ровно 4 игрока']];
 function defaultRows(){ const u=me(); return [{type:u?'me':'guest',name:u?u.name:'Вы'},{type:'bot',name:'Бот Алиса'},{type:'bot',name:'Бот Борис'},{type:'bot',name:'Бот Вика'}]; }
 // режимы с заданным составом: рейтинговая — вы и 3 бота, задача дня — вы и 2 бота
 const fixedRows=m=>m.ranked?defaultRows():m.daily?defaultRows().slice(0,3):null;
@@ -6090,7 +6286,7 @@ function citySVG(){ if(CITY) return CITY; let seed=7; const rnd=()=>(seed=(seed*
       win+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="6" height="7" fill="${c}" opacity=".85"${rnd()<.3?` class="w" style="animation-delay:${(rnd()*4).toFixed(1)}s"`:''}/>`; }
     x+=w+6; }
   return CITY=`<div class="city" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="cityfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b1d" stop-opacity="0"/><stop offset="1" stop-color="#070b1d"/></linearGradient></defs>${back}${front}${win}<rect width="${W}" height="${H}" fill="url(#cityfog)" opacity=".55"/></svg></div>`; }
-function avc(a,size=44){ const ic=item(a.eq).ic, lv=a.xp!=null?levelInfo(a.xp).lvl:(a.lvl||0), fr=(lv>=25?' fr-d':lv>=15?' fr-g':'')+((a.vipUntil||0)>Date.now()||a.vip?' fr-v':''); return `<div class="avc${fr}" style="width:${size}px;height:${size}px;background:${a.color};font-size:${size*0.45}px;--ring:${ringOf(a)}">${ic||esc((a.name[0]||'?').toUpperCase())}</div>`; }
+function avc(a,size=44){ const ct=a.eq==='ctok'&&((a.srv&&a.srv.ctok)||a.ctok), ic=ct?ctokHTML(ct,Math.round(size*0.8)+'px'):item(a.eq).ic, lv=a.xp!=null?levelInfo(a.xp).lvl:(a.lvl||0), fr=(lv>=25?' fr-d':lv>=15?' fr-g':'')+((a.vipUntil||0)>Date.now()||a.vip?' fr-v':''); return `<div class="avc${fr}" style="width:${size}px;height:${size}px;background:${a.color};font-size:${size*0.45}px;--ring:${ringOf(a)}">${ic||esc((a.name[0]||'?').toUpperCase())}</div>`; }
 // почему режим закрыт: 'vip' | 'lvl' | 'guest' | null
 function modeLock(id,u){
   const m=MODES[id];
@@ -6156,6 +6352,8 @@ function hostHandleAction(a){
   if(!myTurn) return;
   if(a.name==='credit') takeCredit(p);
   if(a.name==='repay') repayCredit(p);
+  if(a.name==='deposit') makeDeposit(p,+a.amt);
+  if(a.name==='insure') buyInsurance(p);
   if(a.name==='cell'&&['roll','end','debt','jail','buy'].includes(G.phase)&&G.cells[a.i]) { cellAction(p,+a.i,a.m); render(); }
   if(a.name==='trade'&&a.t&&a.t.from===p.id) proposeTrade(a.t);
   if(a.name==='give') giveMoney(p,G.players[a.to],+a.amt);
@@ -6201,7 +6399,7 @@ function resumeHost(r){
   // смена ведущего: экран не переключаем — кто был в меню, остаётся в меню
   const takeover=r.takenBy===DB.session&&r.takenAt&&Date.now()-r.takenAt<60000, inMenu=!$('#landing').classList.contains('hide');
   gameId++; pending=null; stopTimer();
-  G=JSON.parse(r.state); applyMap(G.map); applyLayout(G.layout);
+  G=JSON.parse(r.state); applyMap(G.map,G.cmap); applyLayout(G.layout);
   G.phase='wait'; G.awaiting=false; G.remoteAsk=null; G.askData=null; G.tradeWait=null;
   NET.role='host'; NET.started=true; NET.rev=r.rev||0;
   listenActions(); listenReacts(); if(!(takeover&&inMenu)){ closeModal(); hideLanding(); } renderLog(); render();
@@ -6215,7 +6413,7 @@ function applyGuestState(r){
   const ng=JSON.parse(r.state);
   const first=!NET.started;
   NET.role='guest'; NET.started=true;
-  const mapCh=(ng.map||'classic')!==CUR_MAP; if(mapCh) applyMap(ng.map);
+  const mapCh=(ng.map||'classic')!==CUR_MAP||(ng.map==='custom'&&JSON.stringify(mapClean(ng.cmap))!==CUR_CK); if(mapCh) applyMap(ng.map,ng.cmap);
   if(first||mapCh||!G||JSON.stringify(ng.layout||null)!==JSON.stringify(G.layout||null)) applyLayout(ng.layout);
   G=ng; pending=null; guestMove(first);
   if(first){ closeModal(); hideLanding(); listenReacts(); if(NET.spec) toast('👁 Вы смотрите игру как зритель'); }
@@ -6230,11 +6428,12 @@ function startOnlineGame(r){
   pending=null; gameId++; stopTimer();
   const mode=MODES[r.mode]||MODES.classic;
   const layout=mode.shuffle?shuffleLayout():null;
-  applyMap(r.map||'classic');
+  const cmap=r.map==='custom'?(()=>{ try{ return mapClean(JSON.parse(r.cmap||'null')); }catch(e){ return null; } })():null;
+  applyMap(cmap?'custom':(r.map||'classic'),cmap);
   applyLayout(layout);
   const list=[...r.players.map(pl=>({...pl,bot:false}))];
-  G={mode:r.mode,map:r.map||'classic',layout,round:1,online:true,t0:Date.now(),rid:r.id,opt:{...r.opt,timer:mode.timer||90},
-     players:list.map((pl,k)=>({id:k,name:pl.name,bot:!!pl.bot,uid:pl.uid||null,acc:pl.uid===DB.session?DB.session:null,skin:pl.skin||'',dice:pl.dice||'',taunt:pl.taunt||'',rating:pl.rating,streak:pl.streak||0,vip:!!pl.vip,bonus:pl.bonus||{},
+  G={mode:r.mode,map:cmap?'custom':(r.map||'classic'),cmap,layout,round:1,online:true,t0:Date.now(),rid:r.id,opt:{...r.opt,timer:mode.timer||90},
+     players:list.map((pl,k)=>({id:k,name:pl.name,bot:!!pl.bot,uid:pl.uid||null,acc:pl.uid===DB.session?DB.session:null,skin:pl.skin||'',dice:pl.dice||'',taunt:pl.taunt||'',rating:pl.rating,streak:pl.streak||0,ctok:ctokOk(pl.ctok)?pl.ctok:null,vip:!!pl.vip,bonus:pl.bonus||{},
        team:r.opt&&r.opt.teams?k%2:undefined,color:COLORS[k],money:(r.opt&&r.opt.money)||mode.money||START_MONEY,pos:0,inJail:false,jailTries:0,jailCards:0,dbl:0,out:false})),
      cells:CELLS.map(()=>({owner:-1,level:0,mort:false})),cur:0,phase:'wait',debt:null,log:[],lastDice:7,over:false,turnNo:0,declined:{}};
   NET.role='host'; NET.started=true; NET.rev=0;
@@ -6246,7 +6445,7 @@ function startOnlineGame(r){
   playTurn();
 }
 // ====== ЛОББИ «ОЖИДАЮТ ИГРЫ» ======
-const myEntry=()=>{ const u=me(); return {streak:(u.srv&&u.srv.st)||0,dice:u.dice||'',taunt:u.taunt||'',uid:DB.session,clanTag:u.clanTag||'',name:u.name,nick:u.nick||'',color:u.color,eq:u.eq||'tok_default',skin:item(u.eq).ic||'',vip:isVip(u),bonus:cardBonuses(u),lvl:levelInfo(u.xp).lvl,rating:u.rating||1000}; };
+const myEntry=()=>{ const u=me(); return {ctok:u.eq==='ctok'?myCtok(u):null,streak:(u.srv&&u.srv.st)||0,dice:u.dice||'',taunt:u.taunt||'',uid:DB.session,clanTag:u.clanTag||'',name:u.name,nick:u.nick||'',color:u.color,eq:u.eq||'tok_default',skin:item(u.eq).ic||'',vip:isVip(u),bonus:cardBonuses(u),lvl:levelInfo(u.xp).lvl,rating:u.rating||1000}; };
 let lobbyUnsub=null;
 // комнаты с ботами — остатки старой версии (ботов в игре больше нет): не показываем и не возвращаемся в них
 const hasBots=r=>!!r&&((r.bots||0)>0||(()=>{ try{ return !!r.state&&JSON.parse(r.state).players.some(p=>p.bot); }catch(e){ return false; } })());
@@ -6283,7 +6482,7 @@ function roomHTML(r,u){
   const m=MODES[r.mode]||MODES.classic, me_=u.login, host=r.host===me_, inRoom=r.uids.includes(me_);
   const total=r.players.length+(r.bots||0), full=total>=r.max;
   const allowed=!r.friendsOnly||host||(r.hostFriends||[]).includes(me_);
-  const tags=[MODES[r.mode]&&MODES[r.mode].ranked?`🏆 На рейтинг · с ${MODES.ranked.needLvl} ур.`:'',r.friendsOnly?'👥 Только для друзей':'',r.opt&&r.opt.auction?'🔨 Аукцион':'',r.opt&&r.opt.credit?'🏦 Кредиты':'',r.opt&&r.opt.jackpot?'💰 Джекпот':'',r.opt&&r.opt.portal?'🌀 Порталы':'',r.opt&&r.opt.teams?'👥 2 на 2':'',r.opt&&r.opt.money?'💰 Старт '+fmt(r.opt.money):'',r.opt&&r.opt.rounds?'⏱️ '+r.opt.rounds+' кругов':'','⏱ 90 сек на ход',`${total} / ${r.max}`].filter(Boolean);
+  const tags=[MODES[r.mode]&&MODES[r.mode].ranked?`🏆 На рейтинг · с ${MODES.ranked.needLvl} ур.`:'',r.friendsOnly?'👥 Только для друзей':'',r.opt&&r.opt.auction?'🔨 Аукцион':'',r.opt&&r.opt.credit?'🏦 Кредиты':'',r.opt&&r.opt.jackpot?'💰 Джекпот':'',r.opt&&r.opt.portal?'🌀 Порталы':'',r.opt&&r.opt.deposit?'💰 Вклады':'',r.opt&&r.opt.insure?'🛡 Страховка':'',r.opt&&r.opt.teams?'👥 2 на 2':'',r.opt&&r.opt.money?'💰 Старт '+fmt(r.opt.money):'',r.opt&&r.opt.rounds?'⏱️ '+r.opt.rounds+' кругов':'','⏱ 90 сек на ход',`${total} / ${r.max}`].filter(Boolean);
   const pl=r.players.map(p=>`<div class="lp" data-uprof="${esc(p.uid||"")}" style="cursor:pointer">${avc({name:p.name,color:p.color,eq:p.eq,lvl:p.lvl},74)}<div class="lpn">${p.clanTag?`<span class="ctag">[${esc(p.clanTag)}]</span> `:""}${esc(p.name)}${p.uid===r.host?' 👑':''}</div><div class="muted">ур. ${p.lvl||1}${MODES[r.mode]&&MODES[r.mode].ranked?` · 🏆${p.rating||1000}`:""}</div></div>`).join('')
     +Array.from({length:r.bots||0},(_,k)=>`<div class="lp"><div class="avc" style="width:74px;height:74px;background:#8892a6;font-size:34px;--ring:#8892a6">🤖</div><div class="lpn">${BOT_NAMES[k]}</div><div class="muted">бот</div></div>`).join('');
   const lowLvl=MODES[r.mode]&&MODES[r.mode].ranked&&levelInfo(u.xp).lvl<MODES.ranked.needLvl;
@@ -6306,7 +6505,7 @@ function showCreateRoom(modeId){
     <div class="mr"><button class="x" id="crx">✕</button>
       <h2>🌐 Игра по сети: ${mode.ic} ${mode.n}</h2><p style="line-height:1.5">${mode.d}</p>
       ${lock==='vip'?`<div class="lockbox vip"><b>👑 Этот режим — только с VIP-статусом</b><br>Чтобы создать такую игру, нужен VIP. Присоединяться к чужим играм можно без него.</div>`:lock==='lvl'?`<div class="lockbox"><b>🔒 Рейтинговая игра — с ${mode.needLvl} уровня</b><br>Ваш уровень: ${levelInfo(u.xp).lvl}. Играйте матчи и выполняйте задания, чтобы получать опыт.</div>`:mode.ranked?`<div class="lockbox"><b>🏆 На рейтинг</b><br>Только живые игроки, без ботов. Войти смогут игроки с ${mode.needLvl} уровня. Победа +25, поражение −15.</div>`:''}
-      <h3>Карта поля</h3><div>${Object.entries(MAPS).map(([k,m])=>`<button class="${(setupOpts.map||'classic')===k?'':'sec'} sm" data-map="${k}">${m.ic} ${m.n}</button>`).join('')}</div>
+      <h3>Карта поля</h3><div>${Object.entries(MAPS).map(([k,m])=>`<button class="${(setupOpts.map||'classic')===k?'':'sec'} sm" data-map="${k}">${m.ic} ${m.n}</button>`).join('')}<button class="${setupOpts.map==='custom'&&MAPC[setupOpts.cmapCode]?'':'sec'} sm" data-mpick="1">🛠 ${setupOpts.map==='custom'&&MAPC[setupOpts.cmapCode]?esc(MAPC[setupOpts.cmapCode].n):'Своё поле…'}</button></div>
       <h3>Сколько игроков</h3><div>${[2,3,4,5,6].filter(n=>n<=maxCap).map(n=>`<button class="${n===cur?'':'sec'} sm" data-max="${n}">${n}</button>`).join('')}</div>
       <h3>Кто может войти</h3>
       <label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="crFr" ${showCreateRoom.fr?'checked':''} style="width:18px;height:18px"><span><b>👥 Только для друзей</b><br><span class="muted">Войти смогут только те, кого вы добавили в друзья</span></span></label>
@@ -6317,6 +6516,7 @@ function showCreateRoom(modeId){
   $('#crov').onclick=e=>{
     if(e.target.id==='crov'||e.target.id==='crx') return closeModal();
     const mi=e.target.closest('[data-mode]'); if(mi){ showCreateRoom.fr=$('#crFr').checked; return showCreateRoom(mi.dataset.mode); }
+    if(e.target.closest('[data-mpick]')){ showCreateRoom.fr=$('#crFr').checked; return mapPickDialog(); }
     const mp=e.target.closest('[data-map]'); if(mp){ setupOpts.map=mp.dataset.map; try{ localStorage.setItem(OPTS_KEY,JSON.stringify(setupOpts)); }catch(_){} showCreateRoom.fr=$('#crFr').checked; return showCreateRoom(); }
     const mx=e.target.closest('[data-max]'); if(mx){ showCreateRoom.max=+mx.dataset.max; showCreateRoom.fr=$('#crFr').checked; showCreateRoom(); }
   };
@@ -6325,8 +6525,8 @@ function showCreateRoom(modeId){
   $('#crGo').onclick=async()=>{
     if(modeLock(setupMode,me())) return;
     $('#crGo').disabled=true;
-    const room={host:DB.session,hostName:u.name,mode:setupMode,map:setupOpts.map||'classic',max:cur,friendsOnly:!!$('#crFr').checked,hostFriends:u.friends||[],
-      opt:{timer:90,auction:!!setupOpts.auction,credit:!!setupOpts.credit,mortLimit:!!setupOpts.mortLimit,jackpot:!!setupOpts.jackpot,portal:!!setupOpts.portal,teams:!!setupOpts.teams,money:+setupOpts.cMoney||0,salary:+setupOpts.cSalary||0,rounds:+setupOpts.cRounds||0},
+    const room={host:DB.session,hostName:u.name,mode:setupMode,map:setupOpts.map==='custom'&&MAPC[setupOpts.cmapCode]?'custom':(setupOpts.map==='custom'?'classic':setupOpts.map||'classic'),cmap:setupOpts.map==='custom'&&MAPC[setupOpts.cmapCode]?JSON.stringify(MAPC[setupOpts.cmapCode]):'',max:cur,friendsOnly:!!$('#crFr').checked,hostFriends:u.friends||[],
+      opt:{timer:90,auction:!!setupOpts.auction,credit:!!setupOpts.credit,mortLimit:!!setupOpts.mortLimit,jackpot:!!setupOpts.jackpot,portal:!!setupOpts.portal,deposit:!!setupOpts.deposit,insure:!!setupOpts.insure,teams:!!setupOpts.teams,money:+setupOpts.cMoney||0,salary:+setupOpts.cSalary||0,rounds:+setupOpts.cRounds||0},
       status:'waiting',code:roomCode(),created:Date.now(),hostSeen:Date.now(),hostRating:(me().rating||1000),uids:[DB.session],players:[myEntry()],bots:0,state:null,rev:0};
     try{ const ref=await FB.db.collection('rooms').add(room); closeModal(); watchRoom(ref.id); toast('✔ Комната создана — ждём игроков'); }
     catch(e){ $('#crErr').textContent='Не удалось создать комнату: '+(e.message||e); $('#crGo').disabled=false; }
@@ -6565,7 +6765,7 @@ const PAGES={
     const ids=['tok_default',...Object.keys(groups).sort((a,b)=>item(b).val-item(a).val)];
     const keys=(groups.key||[]).length;
     return `<div class="page"><div class="crumbs">${avc(u,48)}<a data-go="profile">${esc(u.name)}</a><span class="gt">›</span>Инвентарь<span class="cnt">${(u.items||[]).length}</span><button class="sec sm" data-act="book" style="margin-left:auto">📚 Книга коллекций</button><button class="sec sm" data-act="promo">🎟 Промокод</button></div>
-      ${(u.items||[]).some(x=>item(x.id).type==='card')?`<div class="cardw" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px">
+      ${ctokCardHTML(u)}      ${(u.items||[]).some(x=>item(x.id).type==='card')?`<div class="cardw" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px">
         <span style="flex:1;min-width:220px">📌 Надето карточек: <b>${Object.keys(cleanSlots(u)).length}</b>. Бонус к аренде дают только карточки, надетые на компании.</span>
         <button class="btn-o" data-act="autoEquip">⚡ Надеть лучшие автоматически</button>
         <div style="width:100%;font-size:13px;line-height:1.9">🏅 <b>Полные коллекции</b> — карточки на всех компаниях коллекции дают каждой ещё <b>+${SET_BONUS}%</b>:<br>
@@ -6745,7 +6945,7 @@ const PAGES={
           <div class="favs">${fr.slice(0,5).map(f=>`<span data-uprof="${esc(f.login||'')}" style="cursor:pointer">${avc(f,50)}</span>`).join('')}</div>${isMe&&fr.length?'<a data-go="friends" class="muted" style="cursor:pointer">все ›</a>':''}</div>
         ${(u.badges||[]).length?`<div>${u.badges.map(b=>`<span class="badge">${b.ic} ${esc(b.t)}</span>`).join('')}</div>`:''}</div></div>
       <div class="cols" style="grid-template-columns:1fr 340px"><div>
-        ${showcaseHTML(u,isMe)}${historyHTML(u,isMe)}
+        ${mentorHTML(u,isMe,viewer)}${showcaseHTML(u,isMe)}${historyHTML(u,isMe)}
         <div class="cardw"><div class="ch"><h3>Инвентарь <span class="muted" style="font-size:14px">${(u.items||[]).length}</span></h3>${isMe?'<a data-go="inventory" class="muted" style="cursor:pointer">все ›</a>':''}</div>
           ${own.length?`<div class="pinv">${own.slice(0,isMe?6:12).map(x=>`<div ${isMe?'data-go="inventory"':x.pool?`data-act="peek" data-i="${x.id}"`:''} title="${esc(x.n)}">${itemArt(x,90,64)}<span style="background:linear-gradient(120deg,${RAR_GRAD[x.r]})">${esc(x.n)}</span></div>`).join('')}</div>`:'<span class="muted">У этого пользователя инвентарь пуст.</span>'}</div>
         <div class="cardw"><h3>🏅 Достижения <span class="muted" style="font-size:13px;font-weight:400">${ACH.reduce((s,x)=>s+achTier(u,x),0)} из ${ACH.reduce((s,x)=>s+x.st.length,0)}</span></h3><div class="achs">${achHTML(u,true)}</div></div>
@@ -6933,6 +7133,7 @@ const ADMIN_ACT={
   aRating:el=>{ const r=admAcc(el); if(!r) return; r.a.rating=Math.max(0,Math.floor(+r.c.querySelector('[data-f=rating]').value||0)); admDone(`Рейтинг ${r.a.name}: ${r.a.rating}`,r.a); }
 };
 const ACT={
+mapPick:()=>mapPickDialog(),  ctokOpen:()=>ctokDialog(),  mentorSet:async el=>{ const a=DB.viewUser; if(!await askConfirm(`Выбрать ${esc(a?a.name:'игрока')} наставником? Поменять потом нельзя.`,'Выбрать')) return; const j=await apiTry('mentorSet',{to:el.dataset.u}); if(j){ const u=me(); u.srv=u.srv||{}; u.srv.mentor=j.mentor; u.srv.mGot=[]; toast('🎓 Наставник выбран! Растите в уровнях — награды получите вы оба'); renderSite(); } },  mentorClaim:async el=>{ const j=await apiTry('mentorClaim',{lvl:+el.dataset.l}); if(j){ const u=me(); u.srv=u.srv||{}; u.srv.mGot=j.mGot; SFX.event(); toast('🎓 Награда: '+j.items.map(i=>item(i).n).join(', ')+' — такую же получил наставник'); renderSite(); } },
   ...ADMIN_ACT,
   ...ACT_EXTRA,
   peek:el=>showContents(el.dataset.i),
@@ -7263,6 +7464,20 @@ const mktPrice=x=>Math.max(1,Math.ceil(x.val*MKT_MULT*2)/2);
 // СУНДУК ДНЯ: один и тот же у всех (по дате МСК), цена Маркета −30%
 const dealToday=()=>{ const day=new Date(Date.now()+3*3600000).toISOString().slice(0,10); let h=7; for(const ch of day) h=(h*31+ch.charCodeAt(0))>>>0;
   const P=ITEMS.filter(x=>x.val>=1&&!x.ny&&!x.hw&&!['key','theme'].includes(x.type)); const x=P[h%P.length]; return {day,id:x.id,price:Math.max(0.5,Math.round(mktPrice(x)*0.7*2)/2)}; };
+// конструктор фишки: всё выбирается из списков (рисовать от руки нельзя), стоит CT.price монет
+const CT={price:100,sh:['Круг','Квадрат','Ромб','Шестиугольник','Звезда','Щит'],col:['#e53935','#fb8c00','#fbc02d','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60','#6d4c41','#263238','#eceff1','#ffd23f'],pat:['Без узора','Полоски','Горошек','Блеск','Клетка','Кольца'],ic:['⭐','🔥','⚡','💎','👑','🚀','🍀','🎯','🐉','🦊','🐺','🦁','🐼','🐙','🌙','☀️','❄️','🎲','💰','🏆']};
+const ctokOk=s=>!!s&&typeof s==='object'&&[['sh',CT.sh],['col',CT.col],['pat',CT.pat],['ic',CT.ic]].every(([k,L])=>Number.isInteger(s[k])&&s[k]>=0&&s[k]<L.length);
+// мастерская поля: 22 компании, 4 вокзала, 2 службы, цвета 8 групп из палитры
+const MAP_COLS=['#8d6e63','#29b6f6','#ec407a','#fb8c00','#e53935','#fbc02d','#43a047','#3949ab','#7e57c2','#26a69a','#ff7043','#9e9d24','#546e7a','#d4af37','#00897b','#c2185b'];
+const mapStr=(v,n)=>String(v==null?'':v).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
+function mapClean(s){ if(!s||typeof s!=='object') return null;
+  const L=(a,n)=>Array.isArray(a)&&a.length===n?a.map(x=>[mapStr(Array.isArray(x)?x[0]:'',24),mapStr(Array.isArray(x)?x[1]:'',8)]):null;
+  const props=L(s.props,22), rails=L(s.rails,4), utils=L(s.utils,2); if(!props||!rails||!utils) return null;
+  if([...props,...rails,...utils].some(x=>!x[0])) return null;
+  const gc=Array.isArray(s.gc)&&s.gc.length===8&&s.gc.every(v=>Number.isInteger(v)&&v>=0&&v<MAP_COLS.length)?s.gc:[0,1,2,3,4,5,6,7];
+  return {n:mapStr(s.n,24)||'Моё поле',props,rails,utils,gc}; }
+// наставник: награды обоим, когда ученик дойдёт до уровня
+const MENTOR_LVL=20, MENTEE_MAX_LVL=5, MENTOR_MAX=10, MENTOR_REW={5:['key'],10:['case_lux'],20:['case_coll','key']};
 //@econ}
 // панель: подсказка цены для выбранного предмета (ориентир ×) и сколько его сейчас продаётся
 function stockPick(){ const s=$('#aStI'); if(!s) return; const x=item(s.value), L=lotsByItem()[x.id]||[], bank=L.filter(l=>l.bank).length; $('#aStP').placeholder=String(mktPrice(x)); $('#aStH').textContent=`ориентир ${x.val} · сейчас в продаже: ${L.length} (Маркет: ${bank})`; }

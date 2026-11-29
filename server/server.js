@@ -211,10 +211,13 @@ const ACTIONS={
       // серия побед: 3, 5 и 10 подряд — награда; рейтинговые матчи месяца — для награды лиги
       if(!r.noReward){ u.srv.st=win?(u.srv.st||0)+1:0; } let streakItem=null; if(win&&STREAK_REW[u.srv.st]){ streakItem=STREAK_REW[u.srv.st]; addItem(u,streakItem); }
       u.srv.bst=Math.max(u.srv.bst||0,u.srv.st||0); // лучшая серия — для Зала славы
+      // задание с другом: DUO_N совместных партий за неделю — ключ (каждому, когда он заберёт награду за матч)
+      let duoItem=null; const duoWith=[]; { const wk=weekKey(), fr=u.friends||[], d=u.srv.duo=u.srv.duo&&u.srv.duo.wk===wk?u.srv.duo:{wk,c:{},got:[]};
+        (st.players||[]).filter(p=>p.uid&&p.uid!==uid&&!p.bot&&fr.includes(p.uid)).forEach(p=>{ d.c[p.uid]=(d.c[p.uid]||0)+1; if(d.c[p.uid]>=DUO_N&&!d.got.includes(p.uid)&&d.got.length<5){ d.got.push(p.uid); addItem(u,'key'); duoItem='key'; duoWith.push(String(p.name||'').slice(0,30)); } }); }
       let weekItem=null; if(win&&st.mode==='weekly'&&u.srv.wr!==weekKey()){ u.srv.wr=weekKey(); addItem(u,'key'); weekItem='key'; } // правило недели: первая победа — ключ
       if(ranked){ const rh=u.srv.rh=u.srv.rh||{}; rh['d'+today().replace(/-/g,'')]=u.rating; const ks=Object.keys(rh).sort(); ks.slice(0,Math.max(0,ks.length-40)).forEach(k=>delete rh[k]); } // график рейтинга
       if(ranked){ const sk=seasonKey(); u.srv.rk=u.srv.rk||{}; u.srv.rk[sk]=(u.srv.rk[sk]||0)+1; }
-      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,weekItem,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
+      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,weekItem,duoItem,duoWith,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
   // подарить предмет другу — сразу переходит в его инвентарь
   async gift(env,uid,b){ const to=String(b.to||''), text=String(b.text||'').slice(0,120);
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
@@ -501,6 +504,13 @@ const ACTIONS={
       const c=await t.get('clans/'+cid); if(!c||!(c.members||[]).includes(uid)) fail('Вы не в клане'); if(((c.wins||{})[wk]||0)<CLAN_GOAL) fail('Клан не выполнил цель прошлой недели');
       if(await t.get(`claims/cg_${wk}_${uid}`)) return {already:true,items:[]};
       const items=['case_emp','key']; items.forEach(i=>addItem(u,i)); saveEco(t,uid,u); t.create(`claims/cg_${wk}_${uid}`,{uid,at:Date.now()}); return {items,user:pub(u)}; }); },
+  // ---- улучшение карточек: CARD_UP_N самых дешёвых карточек класса r (не надетых на компании) → 1 случайная класса r+1 ----
+  async cardUp(env,uid,b){ const r=+b.r; if(!Number.isInteger(r)||!CARDS.some(c=>c.r===r+1)) fail('Этот класс улучшить нельзя');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); const slotted=new Set(Object.values(u.slots||{}));
+      const L=u.items.filter(it=>{ const x=item(it.id); return x.type==='card'&&x.r===r&&!slotted.has(it.uid); }).sort((a,b2)=>item(a.id).val-item(b2.id).val).slice(0,CARD_UP_N);
+      if(L.length<CARD_UP_N) fail(`Нужно ${CARD_UP_N} карточек этого класса (не надетых на компании)`);
+      const gone=new Set(L.map(x=>x.uid)); u.items=u.items.filter(it=>!gone.has(it.uid));
+      const P=CARDS.filter(c=>c.r===r+1), x=P[Math.random()*P.length|0]; addItem(u,x.id); saveEco(t,uid,u); return {item:x.id,gave:L.map(i=>i.id),user:pub(u)}; }); },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }

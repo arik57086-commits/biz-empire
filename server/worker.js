@@ -285,6 +285,10 @@ const CLAN_GOAL=50;
 const CARD_UP_N=5, DUO_N=3;
 // приветствие новичкам: подарок из этого списка, видят игроки с меньшим числом матчей
 const WEL_ITEMS=['key','case_emp','case_lux'], WEL_MAX_M=5;
+// распродажа выходных (суббота и воскресенье по Москве): s={pct}
+const saleOn=(s,now=Date.now())=>!!s&&+s.pct>0&&[0,6].includes(new Date(now+3*3600000).getUTCDay());
+const salePrice=(price,s)=>Math.max(0.01,r2(price*(1-(+s.pct)/100)));
+const CAMP_N=10; // глав в кампании
 // расписание праздников: [{h,from,to}] — даты по Москве в виде ГГГГ-ММ-ДД
 const schedActive=(S,h,now=Date.now())=>{ const d=new Date(now+3*3600000).toISOString().slice(0,10); return (Array.isArray(S)?S:[]).some(x=>x&&x.h===h&&x.from<=d&&d<=x.to); };
 const WHEEL=[
@@ -314,7 +318,7 @@ const ADVENT=[['xp',100],['key'],['xp',150],['tok_ny_tree'],['set_start'],['xp',
 const PID='biz-empire-2b4de';
 const ADMINS=['E97EvVzBHbW8FJo7NF1wju3qfCV2']; // создатель; помощники — в config/site.admins
 let CFG=null;
-async function siteCfg(env){ if(!CFG||CFG.exp<Date.now()){ const c=await getDoc(env,'config/site'); CFG={admins:(c&&c.data.admins)||[],ny:!!(c&&(c.data.ny||schedActive(c.data.sched,'ny'))),exp:Date.now()+60000}; } return CFG; }
+async function siteCfg(env){ if(!CFG||CFG.exp<Date.now()){ const c=await getDoc(env,'config/site'); CFG={admins:(c&&c.data.admins)||[],msale:(c&&c.data.msale)||null,ny:!!(c&&(c.data.ny||schedActive(c.data.sched,'ny'))),exp:Date.now()+60000}; } return CFG; }
 // запись в журнал действий (для панели создателя)
 async function alogW(env,uid,text){ try{ const u=await getDoc(env,'users/'+uid); await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:[{update:{name:DOCNAME('alog/'+newUid()),fields:fieldsOf({uid,name:(u&&u.data.name)||'',text:String(text).slice(0,200),at:Date.now()})}}]})}); }catch(e){} }
 async function isAdm(env,uid){ if(ADMINS.includes(uid)) return true; return (await siteCfg(env)).admins.includes(uid); }
@@ -534,13 +538,14 @@ const ACTIONS={
     const mine=await query(env,'lots',[eq('seller',uid),eq('status','open')],LOT_MAX+1); if(mine.length>=LOT_MAX) fail(`Не больше ${LOT_MAX} лотов одновременно`);
     return tx(env,async t=>{ const u=await getUser(t,uid), x=item(b.id); if(blocked(u)) fail('Вы заблокированы'); if(!isLotItem(x)||x.id!==b.id) fail('Это нельзя выставить');
       if(!takeItem(u,x.id)) fail('У вас нет этого предмета'); t.create('lots/'+newUid(),{seller:uid,sellerName:u.name||'',item:x.id,price,status:'open',created:Date.now()}); saveEco(t,uid,u); return {user:pub(u)}; }); },
-  async lotBuy(env,uid,b){ const lid=String(b.lid||'');
+  async lotBuy(env,uid,b){ const lid=String(b.lid||''), sale=(await siteCfg(env)).msale;
     return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='open') fail('Этот лот уже купили'); if(l.seller===uid) fail('Это ваш лот');
-      const u=await getUser(t,uid); if(u.coins<l.price) fail('Не хватает монет'); u.coins=r2(u.coins-l.price); addItem(u,l.item); saveEco(t,uid,u);
+      const price=l.bank&&saleOn(sale)&&['case','set'].includes(item(l.item).type)?salePrice(l.price,sale):l.price; // распродажа выходных — только товары Маркета
+      const u=await getUser(t,uid); if(u.coins<price) fail('Не хватает монет'); u.coins=r2(u.coins-price); addItem(u,l.item); saveEco(t,uid,u);
       if(!l.bank){ const s=await getUser(t,l.seller); s.coins=r2(s.coins+lotNet(l.price)); saveEco(t,l.seller,s);
         t.update('lots/'+lid,{status:'sold',buyer:uid,buyerName:u.name||'',soldAt:Date.now()}); }
       else t.update('lots/'+lid,{status:'sold',buyer:uid,buyerName:u.name||'',soldAt:Date.now()}); // товар Маркета тоже остаётся в истории продаж
-      return {item:l.item,price:l.price,seller:l.sellerName||'',user:pub(u)}; }).then(async res=>{ await bump(env,{sales:1,salesCoins:res.price}); return res; }); },
+      return {item:l.item,price,seller:l.sellerName||'',user:pub(u)}; }).then(async res=>{ await bump(env,{sales:1,salesCoins:res.price}); return res; }); },
   async lotCancel(env,uid,b){ const lid=String(b.lid||'');
     return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='open') fail('Лот уже продан — монеты пришли'); if(l.seller!==uid) fail('Это не ваш лот');
       const u=await getUser(t,uid); addItem(u,l.item); saveEco(t,uid,u); t.del('lots/'+lid); return {user:pub(u)}; }); },
@@ -620,7 +625,7 @@ const ACTIONS={
     const L=await query(env,'lots',[eq('bank',true),eq('status','open'),eq('item',id)],500);
     if(L.length) await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:L.map(l=>({delete:DOCNAME('lots/'+l.id)}))})});
     return {n:L.length}; },
-  async admin(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const who=String(b.uid||'');
+  async admin(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); await alogW(env,uid,'Правка игрока '+String(b.uid||'').slice(0,40)+': '+JSON.stringify({...b,uid:undefined}).slice(0,150)); const who=String(b.uid||'');
     return tx(env,async t=>{ const u=await getUser(t,who);
       if(b.coins) u.coins=Math.max(0,r2(u.coins+(+b.coins)));
       if(b.item){ if(!ITEMS.some(x=>x.id===b.item)) fail('Нет такого предмета'); addItem(u,b.item); }
@@ -843,6 +848,9 @@ const ACTIONS={
   async welcomeClaim(env,uid){ const w=(await getDoc(env,'config/site'))?.data?.welcome; if(!w||!w.t||!WEL_ITEMS.includes(w.item)) fail('Подарка сейчас нет');
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(u.srv.wel) fail('Подарок уже получен'); if((u.matches||0)>=WEL_MAX_M) fail('Подарок — только для новичков');
       u.srv.wel=1; addItem(u,w.item); saveEco(t,uid,u); return {item:w.item,user:pub(u)}; }); },
+  // ---- кампания пройдена: кейс «Сияние» один раз ----
+  async campPrize(env,uid){ return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(+(u.camp||0)<CAMP_N) fail('Сначала пройдите все главы кампании');
+    if(u.srv.campGot) fail('Награда уже получена'); u.srv.campGot=1; addItem(u,'case_lux'); saveEco(t,uid,u); return {item:'case_lux',user:pub(u)}; }); },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }

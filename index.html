@@ -1250,6 +1250,17 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+🚀 Быстрый старт=🚀 Quick start
+🚫 Без тюрьмы=🚫 No jail
+⚔ Вызвать на дуэль=⚔ Challenge to a duel
+лайков=likes
+😀 Аватарка=😀 Avatar
+🎮 Популярность режимов=🎮 Mode popularity
+📒 Журнал действий=📒 Action log
+👋 Приветствие новичкам:=👋 Newcomer welcome:
+Забрать подарок=Claim gift
+❤️ Самые любимые игроки=❤️ Most liked players
+Правила комнаты: проголосуйте, что включить — решает создатель.=Room rules: vote for what to enable — the host decides.
 🃏 Карты действий=🃏 Action cards
 Отмена аренды=Skip rent
 Щит от налога=Tax shield
@@ -3017,6 +3028,12 @@ html.lite .prof.stars,html.lite .bgp.stars{animation:none}
 .about{margin:2px 0 8px;font-size:15px;opacity:.95}
 .cach{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cab{font-size:12px;padding:3px 9px;border-radius:999px;background:#ffd23f22;border:1px solid #ffd23f66}.cab.off{opacity:.4;background:#0002;border-color:#8884}
 .annb{display:flex;gap:14px;align-items:center;padding:14px 18px;margin-bottom:16px;border-radius:16px;background:linear-gradient(90deg,#5a3fd6,#1fa89a);box-shadow:0 8px 30px #0006}.annb .annic{font-size:34px}.annb b{font-size:18px}.annb .cdn{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#ffd23f}
+/* f30: голосование за правила, лайки */
+.rvote{margin:8px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}.rvote>div{width:100%}
+.rvo{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:3px 9px;border-radius:999px;background:#0003;border:1px solid #8884}.rvo.on{border-color:#35e0ff;background:#35e0ff1a}
+.rvo a{cursor:pointer;opacity:.85}.rvo a.me{opacity:1;font-weight:800;text-decoration:underline}.rvo small{opacity:.8}
+.likeb a{cursor:pointer;text-decoration:none}.likeb a.on{cursor:default}
+.alog{max-height:300px;overflow:auto;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -4591,7 +4608,7 @@ function pollAdminHTML(){ const p=DB.poll, R=DB.pollRes&&p&&DB.pollRes.id===p.id
   return `<input class="inp" id="aPlQ" placeholder="Вопрос, например «Какой режим добавить?»" maxlength="120" style="width:300px"><br>
     <textarea class="inp" id="aPlO" rows="3" maxlength="400" style="width:100%;box-sizing:border-box;margin-top:4px" placeholder="Варианты ответа — каждый с новой строки (2–6)"></textarea>
     <button class="sm" data-act="pollPub">📊 Запустить опрос</button>${p&&p.id&&!p.open?`<span class="muted"> прошлый опрос закрыт</span>`:''}`; }
-const cfgSet=async(o,msg)=>{ if(!isOwnerUser()) return toast('Это может только создатель'); try{ await FB.db.collection('config').doc('site').set(o,{merge:true}); toast(msg); renderSite(); }catch(e){ toast('Ошибка: '+(e.message||e)); } };
+const cfgSet=async(o,msg)=>{ if(!isOwnerUser()) return toast('Это может только создатель'); try{ await FB.db.collection('config').doc('site').set(o,{merge:true}); toast(msg); alogAdd(String(msg).replace(/<[^>]+>/g,'')); renderSite(); }catch(e){ toast('Ошибка: '+(e.message||e)); } };
 // ====== СТИКЕРЫ: предметы для чата партии и личных сообщений (код вида :st_gg:) ======
 const STICKERS={
   st_gg:{e:'🤝',t:'GG',c:'#35e0ff'}, st_lol:{e:'😂',t:'ХА-ХА',c:'#ffd34d'}, st_cry:{e:'😭',t:'НЕЕЕТ',c:'#7fb8ff'},
@@ -5718,7 +5735,7 @@ async function bossJump(p){
   log(`💼 ${pn(p)} едет к ближайшей ${why}: ${cn(t)}`);
   await sleep(350); await moveTo(p,t); await land(p,G.lastDice);
 }
-function sendJail(p){ p.pos=10; p.inJail=true; p.jailTries=0; p.dbl=0; log(`${pn(p)} отправляется в тюрьму 🚔`); render(); }
+function sendJail(p){ if(OPT().nojail){ const f=Math.min(p.money,JAIL_FINE); p.money-=f; p.dbl=0; log(`🚫 ${pn(p)} должен идти в тюрьму, но в этой комнате её нет — штраф ${fmt(f)}`); toJackpot(f); render(); return; } p.pos=10; p.inJail=true; p.jailTries=0; p.dbl=0; log(`${pn(p)} отправляется в тюрьму 🚔`); render(); }
 
 async function land(p,dice){
   const i=p.pos, c=CELLS[i], s=G.cells[i];
@@ -6502,7 +6519,7 @@ let setupMode='classic', setupRows=null;
 const OPTS_KEY='bizemp_opts';
 let setupOpts; try{ setupOpts=JSON.parse(localStorage.getItem(OPTS_KEY)); }catch(e){}
 if(!setupOpts) setupOpts={timer:true,auction:true,credit:true,mortLimit:true};
-const OPT_LIST=[['timer','⏱ Таймер хода — 90 секунд','Если не успели, ход делается автоматически'],['auction','🔨 Аукцион','Если игрок отказался от покупки, компания уходит с молотка'],['credit','🏦 Кредит Банка','5,000k — вернуть 6,000k за 10 своих ходов. Новый можно взять через 3 хода после возврата'],['mortLimit','🔒 Срок залога — 15 кругов','Не выкупили вовремя — компания уходит Банку'],['jackpot','💰 Джекпот','Налоги, штрафы и плата за порталы копятся в джекпоте. Кто встанет на клетку «💰 Джекпот» (вверху поля) — забирает всё'],['portal','🌀 Порталы','Две клетки «Шанс» становятся порталами: встал — переносишься в случайную точку; за 1k–3k — 2–4 точки на выбор'],['acards','🃏 Карты действий','За каждый проход Старта — случайная карта в руку (держать можно 2): «Отмена аренды», «Щит от налога», «Двойной ход», «Бонус». Сыграть — нажмите на себя слева'],['deposit','💰 Вклады','Можно положить деньги в Банк на 5 своих ходов и получить +15%. Пока они во вкладе — тратить нельзя; при банкротстве вклад сгорает'],['insure','🛡 Страховка','За 500k следующий платёж (аренда, налог, штраф) будет вдвое меньше. Одна страховка за раз'],['teams','👥 Командная игра 2 на 2','Игроки 1 и 3 против 2 и 4. Напарнику аренду не платят, деньги можно передавать. Нужно ровно 4 игрока']];
+const OPT_LIST=[['timer','⏱ Таймер хода — 90 секунд','Если не успели, ход делается автоматически'],['auction','🔨 Аукцион','Если игрок отказался от покупки, компания уходит с молотка'],['credit','🏦 Кредит Банка','5,000k — вернуть 6,000k за 10 своих ходов. Новый можно взять через 3 хода после возврата'],['mortLimit','🔒 Срок залога — 15 кругов','Не выкупили вовремя — компания уходит Банку'],['jackpot','💰 Джекпот','Налоги, штрафы и плата за порталы копятся в джекпоте. Кто встанет на клетку «💰 Джекпот» (вверху поля) — забирает всё'],['portal','🌀 Порталы','Две клетки «Шанс» становятся порталами: встал — переносишься в случайную точку; за 1k–3k — 2–4 точки на выбор'],['qstart','🚀 Быстрый старт','Каждому игроку в начале — по 2 случайные компании: торговаться и строить можно сразу'],['nojail','🚫 Без тюрьмы','Вместо тюрьмы — штраф $500k, игрок остаётся на месте'],['acards','🃏 Карты действий','За каждый проход Старта — случайная карта в руку (держать можно 2): «Отмена аренды», «Щит от налога», «Двойной ход», «Бонус». Сыграть — нажмите на себя слева'],['deposit','💰 Вклады','Можно положить деньги в Банк на 5 своих ходов и получить +15%. Пока они во вкладе — тратить нельзя; при банкротстве вклад сгорает'],['insure','🛡 Страховка','За 500k следующий платёж (аренда, налог, штраф) будет вдвое меньше. Одна страховка за раз'],['teams','👥 Командная игра 2 на 2','Игроки 1 и 3 против 2 и 4. Напарнику аренду не платят, деньги можно передавать. Нужно ровно 4 игрока']];
 function defaultRows(){ const u=me(); return [{type:u?'me':'guest',name:u?u.name:'Вы'},{type:'bot',name:'Бот Алиса'},{type:'bot',name:'Бот Борис'},{type:'bot',name:'Бот Вика'}]; }
 // режимы с заданным составом: рейтинговая — вы и 3 бота, задача дня — вы и 2 бота
 const fixedRows=m=>m.ranked?defaultRows():m.daily?defaultRows().slice(0,3):null;
@@ -6530,7 +6547,8 @@ function citySVG(){ if(CITY) return CITY; let seed=7; const rnd=()=>(seed=(seed*
       win+=`<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="6" height="7" fill="${c}" opacity=".85"${rnd()<.3?` class="w" style="animation-delay:${(rnd()*4).toFixed(1)}s"`:''}/>`; }
     x+=w+6; }
   return CITY=`<div class="city" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="cityfog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b1d" stop-opacity="0"/><stop offset="1" stop-color="#070b1d"/></linearGradient></defs>${back}${front}${win}<rect width="${W}" height="${H}" fill="url(#cityfog)" opacity=".55"/></svg></div>`; }
-function avc(a,size=44){ const ct=a.eq==='ctok'&&((a.srv&&a.srv.ctok)||a.ctok), ic=ct?ctokHTML(ct,Math.round(size*0.8)+'px'):item(a.eq).ic, lv=a.xp!=null?levelInfo(a.xp).lvl:(a.lvl||0), fr=(lv>=25?' fr-d':lv>=15?' fr-g':'')+((a.vipUntil||0)>Date.now()||a.vip?' fr-v':''); return `<div class="avc${fr}" style="width:${size}px;height:${size}px;background:${a.color};font-size:${size*0.45}px;--ring:${ringOf(a)}">${ic||esc((a.name[0]||'?').toUpperCase())}</div>`; }
+function avc(a,size=44){ if(avaOk(a.ava)&&!(a.eq==='ctok'&&((a.srv&&a.srv.ctok)||a.ctok))){ const lv=a.xp!=null?levelInfo(a.xp).lvl:(a.lvl||0), fr=(lv>=25?' fr-d':lv>=15?' fr-g':'')+((a.vipUntil||0)>Date.now()||a.vip?' fr-v':''); return `<div class="avc${fr}" style="width:${size}px;height:${size}px;background:${a.ava.bg};font-size:${size*0.5}px;--ring:${ringOf(a)}">${a.ava.e}</div>`; }
+  const ct=a.eq==='ctok'&&((a.srv&&a.srv.ctok)||a.ctok), ic=ct?ctokHTML(ct,Math.round(size*0.8)+'px'):item(a.eq).ic, lv=a.xp!=null?levelInfo(a.xp).lvl:(a.lvl||0), fr=(lv>=25?' fr-d':lv>=15?' fr-g':'')+((a.vipUntil||0)>Date.now()||a.vip?' fr-v':''); return `<div class="avc${fr}" style="width:${size}px;height:${size}px;background:${a.color};font-size:${size*0.45}px;--ring:${ringOf(a)}">${ic||esc((a.name[0]||'?').toUpperCase())}</div>`; }
 // почему режим закрыт: 'vip' | 'lvl' | 'guest' | null
 function modeLock(id,u){
   const m=MODES[id];
@@ -6689,13 +6707,14 @@ function startOnlineGame(r){
   NET.role='host'; NET.started=true; NET.rev=0;
   listenActions(); listenReacts(); closeModal(); hideLanding(); renderLog();
   log(`🌐 Игра по сети началась! Режим: ${mode.ic} ${mode.n}. Удачи!`);
+  applyQuickStart();
   if(G.opt.teams) log(`👥 Командная игра: ${teamName(0)} — ${G.players.filter(p=>p.team===0).map(pn).join(' и ')} против ${teamName(1)} — ${G.players.filter(p=>p.team===1).map(pn).join(' и ')}`);
   if(mode.deal){ const own=CELLS.map((c,i)=>i).filter(i=>isOwnable(CELLS[i])).sort(()=>Math.random()-0.5); own.forEach((i,k)=>G.cells[i].owner=k%G.players.length); log('🃏 Все компании розданы игрокам!'); }
   netPublishNow();
   playTurn();
 }
 // ====== ЛОББИ «ОЖИДАЮТ ИГРЫ» ======
-const myEntry=()=>{ const u=me(); return {title:myTitle(u)?u.title:'',ctok:u.eq==='ctok'?myCtok(u):null,streak:(u.srv&&u.srv.st)||0,dice:u.dice||'',taunt:u.taunt||'',uid:DB.session,clanTag:u.clanTag||'',name:u.name,nick:u.nick||'',color:u.color,eq:u.eq||'tok_default',skin:item(u.eq).ic||'',vip:isVip(u),bonus:cardBonuses(u),lvl:levelInfo(u.xp).lvl,rating:u.rating||1000}; };
+const myEntry=()=>{ const u=me(); return {ava:avaOk(u.ava)?u.ava:null,title:myTitle(u)?u.title:'',ctok:u.eq==='ctok'?myCtok(u):null,streak:(u.srv&&u.srv.st)||0,dice:u.dice||'',taunt:u.taunt||'',uid:DB.session,clanTag:u.clanTag||'',name:u.name,nick:u.nick||'',color:u.color,eq:u.eq||'tok_default',skin:item(u.eq).ic||'',vip:isVip(u),bonus:cardBonuses(u),lvl:levelInfo(u.xp).lvl,rating:u.rating||1000}; };
 let lobbyUnsub=null;
 // комнаты с ботами — остатки старой версии (ботов в игре больше нет): не показываем и не возвращаемся в них
 const hasBots=r=>!!r&&((r.bots||0)>0||(()=>{ try{ return !!r.state&&JSON.parse(r.state).players.some(p=>p.bot); }catch(e){ return false; } })());
@@ -6732,8 +6751,8 @@ function roomHTML(r,u){
   const m=MODES[r.mode]||MODES.classic, me_=u.login, host=r.host===me_, inRoom=r.uids.includes(me_);
   const total=r.players.length+(r.bots||0), full=total>=r.max;
   const allowed=!r.friendsOnly||host||(r.hostFriends||[]).includes(me_);
-  const tags=[MODES[r.mode]&&MODES[r.mode].ranked?`🏆 На рейтинг · с ${MODES.ranked.needLvl} ур.`:'',r.friendsOnly?'👥 Только для друзей':'',r.opt&&r.opt.auction?'🔨 Аукцион':'',r.opt&&r.opt.credit?'🏦 Кредиты':'',r.opt&&r.opt.jackpot?'💰 Джекпот':'',r.opt&&r.opt.portal?'🌀 Порталы':'',r.opt&&r.opt.acards?'🃏 Карты действий':'',r.opt&&r.opt.deposit?'💰 Вклады':'',r.opt&&r.opt.insure?'🛡 Страховка':'',r.opt&&r.opt.teams?'👥 2 на 2':'',r.opt&&r.opt.money?'💰 Старт '+fmt(r.opt.money):'',r.opt&&r.opt.rounds?'⏱️ '+r.opt.rounds+' кругов':'','⏱ 90 сек на ход',`${total} / ${r.max}`].filter(Boolean);
-  const pl=r.players.map(p=>`<div class="lp" data-uprof="${esc(p.uid||"")}" style="cursor:pointer">${avc({name:p.name,color:p.color,eq:p.eq,lvl:p.lvl},74)}<div class="lpn">${p.clanTag?`<span class="ctag">[${esc(p.clanTag)}]</span> `:""}${esc(p.name)}${p.uid===r.host?' 👑':''}</div>${p.title?titleTag(p.title):''}<div class="muted">ур. ${p.lvl||1}${MODES[r.mode]&&MODES[r.mode].ranked?` · 🏆${p.rating||1000}`:""}</div></div>`).join('')
+  const tags=[MODES[r.mode]&&MODES[r.mode].ranked?`🏆 На рейтинг · с ${MODES.ranked.needLvl} ур.`:'',r.friendsOnly?'👥 Только для друзей':'',r.opt&&r.opt.auction?'🔨 Аукцион':'',r.opt&&r.opt.credit?'🏦 Кредиты':'',r.opt&&r.opt.jackpot?'💰 Джекпот':'',r.opt&&r.opt.portal?'🌀 Порталы':'',r.opt&&r.opt.qstart?'🚀 Быстрый старт':'',r.opt&&r.opt.nojail?'🚫 Без тюрьмы':'',r.opt&&r.opt.acards?'🃏 Карты действий':'',r.opt&&r.opt.deposit?'💰 Вклады':'',r.opt&&r.opt.insure?'🛡 Страховка':'',r.opt&&r.opt.teams?'👥 2 на 2':'',r.opt&&r.opt.money?'💰 Старт '+fmt(r.opt.money):'',r.opt&&r.opt.rounds?'⏱️ '+r.opt.rounds+' кругов':'','⏱ 90 сек на ход',`${total} / ${r.max}`].filter(Boolean);
+  const pl=r.players.map(p=>`<div class="lp" data-uprof="${esc(p.uid||"")}" style="cursor:pointer">${avc({name:p.name,color:p.color,eq:p.eq,lvl:p.lvl,ava:p.ava},74)}<div class="lpn">${p.clanTag?`<span class="ctag">[${esc(p.clanTag)}]</span> `:""}${esc(p.name)}${p.uid===r.host?' 👑':''}</div>${p.title?titleTag(p.title):''}<div class="muted">ур. ${p.lvl||1}${MODES[r.mode]&&MODES[r.mode].ranked?` · 🏆${p.rating||1000}`:""}</div></div>`).join('')
     +Array.from({length:r.bots||0},(_,k)=>`<div class="lp"><div class="avc" style="width:74px;height:74px;background:#8892a6;font-size:34px;--ring:#8892a6">🤖</div><div class="lpn">${BOT_NAMES[k]}</div><div class="muted">бот</div></div>`).join('');
   const lowLvl=MODES[r.mode]&&MODES[r.mode].ranked&&levelInfo(u.xp).lvl<MODES.ranked.needLvl;
   const slot=inRoom||full?'':lowLvl?`<div class="lp"><div class="plus">🔒</div><div class="muted">с ${MODES.ranked.needLvl} уровня</div></div>`:allowed?`<div class="lp join" data-act="joinRoom" data-r="${r.id}"><div class="plus">+</div><div>присоединиться</div></div>`
@@ -6742,7 +6761,7 @@ function roomHTML(r,u){
       <button class="sec sm" data-act="roomLink" data-r="${r.id}">🔗 Ссылка другу</button>${SRV.bot?`<button class="sec sm" data-act="tgInvite" data-r="${r.id}">✈️ В Telegram</button>`:''}<button class="red sm" data-act="delRoom" data-r="${r.id}">Удалить</button></div>`
     :inRoom?`<div style="margin-top:10px"><span class="muted">Ждём, когда создатель начнёт игру…</span> <button class="sec sm" data-act="roomLink" data-r="${r.id}">🔗 Ссылка другу</button>${SRV.bot?`<button class="sec sm" data-act="tgInvite" data-r="${r.id}">✈️ В Telegram</button>`:''}<button class="sec sm" data-act="leaveRoom" data-r="${r.id}">Выйти</button></div>`:'';
   return `<div class="room"><div class="rh"><span class="ric" style="background:linear-gradient(135deg,${m.grad})">${m.ic}</span><b>${m.n}</b>${tags.map(t=>`<span class="rtagl">${t}</span>`).join('')}${r.code&&r.uids&&r.uids.includes(DB.session)?`<span class="rcode" title="Скажите этот код другу — он нажмёт «🔢 По коду»">код <b>${r.code}</b></span>`:''}</div>
-    <div class="rps">${pl}${slot}</div>${ctrl}${inRoom&&!full?inviteRow(r,u):''}</div>`;
+    <div class="rps">${pl}${slot}</div>${roomRulesHTML(r,u)}${ctrl}${inRoom&&!full?inviteRow(r,u):''}</div>`;
 }
 function showCreateRoom(modeId){
   const u=me(); if(!u) return go('auth'); if(u.banned||banLeft(u)) return toast(banLeft(u)?`⛔ Вы заблокированы ещё на ${leftTxt(banLeft(u))}`:'⛔ Ваш аккаунт заблокирован');
@@ -6776,7 +6795,7 @@ function showCreateRoom(modeId){
     if(modeLock(setupMode,me())) return;
     $('#crGo').disabled=true;
     const room={host:DB.session,hostName:u.name,mode:setupMode,map:setupOpts.map==='custom'&&MAPC[setupOpts.cmapCode]?'custom':(setupOpts.map==='custom'?'classic':setupOpts.map||'classic'),cmap:setupOpts.map==='custom'&&MAPC[setupOpts.cmapCode]?JSON.stringify(MAPC[setupOpts.cmapCode]):'',max:cur,friendsOnly:!!$('#crFr').checked,hostFriends:u.friends||[],
-      opt:{timer:90,auction:!!setupOpts.auction,credit:!!setupOpts.credit,mortLimit:!!setupOpts.mortLimit,jackpot:!!setupOpts.jackpot,portal:!!setupOpts.portal,acards:!!setupOpts.acards,deposit:!!setupOpts.deposit,insure:!!setupOpts.insure,teams:!!setupOpts.teams,money:+setupOpts.cMoney||0,salary:+setupOpts.cSalary||0,rounds:+setupOpts.cRounds||0},
+      opt:{timer:90,auction:!!setupOpts.auction,credit:!!setupOpts.credit,mortLimit:!!setupOpts.mortLimit,jackpot:!!setupOpts.jackpot,portal:!!setupOpts.portal,qstart:!!setupOpts.qstart,nojail:!!setupOpts.nojail,acards:!!setupOpts.acards,deposit:!!setupOpts.deposit,insure:!!setupOpts.insure,teams:!!setupOpts.teams,money:+setupOpts.cMoney||0,salary:+setupOpts.cSalary||0,rounds:+setupOpts.cRounds||0},
       status:'waiting',code:roomCode(),created:Date.now(),hostSeen:Date.now(),hostRating:(me().rating||1000),uids:[DB.session],players:[myEntry()],bots:0,state:null,rev:0};
     try{ const ref=await FB.db.collection('rooms').add(room); closeModal(); watchRoom(ref.id); toast('✔ Комната создана — ждём игроков'); }
     catch(e){ $('#crErr').textContent='Не удалось создать комнату: '+(e.message||e); $('#crGo').disabled=false; }
@@ -7151,6 +7170,7 @@ const PAGES={
         ${isOwnerUser()?happyAdminHTML():''}
         <div class="admrow"><b style="width:auto">💾 Резервная копия:</b><button class="sm sec" data-act="backup">Скачать все аккаунты</button><span class="muted">файл .json — храните у себя</span></div>
         <div class="admrow"><b style="width:auto">🎉 Праздник:</b>${[['','Нет'],['halloween','🎃 Хэллоуин'],['bday','🎂 День рождения игры']].map(([k,n])=>`<button class="sm ${HOLIDAY===k?'':'sec'}" data-act="holSet" data-h="${k}">${n}</button>`).join('')}<span class="muted">Хэллоуин: тыквы и мыши на экране, «Тыква-сюрприз», кейс «Ужастик» (выставьте его в «Один предмет»). День рождения: шарики и двойной опыт.</span></div>
+        <div class="admrow"><b style="width:auto">👋 Приветствие новичкам:</b>${welcomeAdminHTML()}</div>
         <div class="admrow"><b style="width:auto">⏳ Анонс с отсчётом:</b>${annAdminHTML()}</div>
         <div class="admrow"><b style="width:auto">🗓 Расписание праздников:</b>${schedAdminHTML()}</div>
         <div class="admrow"><b style="width:auto">🚫 Слова в чате:</b><input class="inp" id="aBad" style="flex:1;min-width:220px" placeholder="через запятую: слово1, слово2" value="${esc((DB.badWords||[]).join(', '))}"><button class="sm" data-act="badSave">Сохранить</button><span class="muted">эти слова будут скрыты звёздочками во всех чатах</span></div>
@@ -7189,12 +7209,12 @@ const PAGES={
     const own=[...new Set((u.items||[]).map(x=>x.id))].map(item).sort((a,b)=>b.r-a.r||b.val-a.val), isFr=!isMe&&viewer&&(viewer.friends||[]).includes(u.login);
     const on=isMe||isOnlineAcc(u);
     return `<div class="page"><div class="prof ${myBg(u)==='bg_stars'?'stars':''}" style="${bgStyle(u)}"><div class="pava">${avc(u,230)}
-        ${!isMe&&viewer?`<div class="pbtns">${FEATURES.dm?`<button data-updm="${esc(u.login)}">✉️ Личное сообщение</button>`:''}<button data-act="offerTo" data-u="${esc(u.login)}">🤝 Обмен предметами</button>${srvOn()&&levelInfo(viewer.xp||0).lvl>=25&&(u.matches||0)<10?`<button class="btn-o" data-act="newbieGift" data-u="${esc(u.login)}">🎁 Подарить ключ новичку</button>`:''}${isFr?'<button class="sec" disabled>✔ Вы друзья</button>':`<button class="sec" data-upadd="${esc(u.nick||'')}">➕ В друзья</button>`}${FEATURES.report?`<button class="sec sm" data-uprep="${esc(u.login)}">⚠ Пожаловаться</button>`:''}</div>`:''}</div><div style="flex:1">
+        ${!isMe&&viewer?`<div class="pbtns">${FEATURES.dm?`<button data-updm="${esc(u.login)}">✉️ Личное сообщение</button>`:''}${isFr?`<button data-act="duelCall" data-u="${esc(u.login)}">⚔ Вызвать на дуэль</button>`:''}<button data-act="offerTo" data-u="${esc(u.login)}">🤝 Обмен предметами</button>${srvOn()&&levelInfo(viewer.xp||0).lvl>=25&&(u.matches||0)<10?`<button class="btn-o" data-act="newbieGift" data-u="${esc(u.login)}">🎁 Подарить ключ новичку</button>`:''}${isFr?'<button class="sec" disabled>✔ Вы друзья</button>':`<button class="sec" data-upadd="${esc(u.nick||'')}">➕ В друзья</button>`}${FEATURES.report?`<button class="sec sm" data-uprep="${esc(u.login)}">⚠ Пожаловаться</button>`:''}</div>`:''}</div><div style="flex:1">
         <h1>${isVip(u)?'<span style="color:#ffb627">★</span> ':''}${u.clanTag?`<span class="ctag">[${esc(u.clanTag)}]</span> `:''}${esc(u.name)}</h1>
         ${myTitle(u)?`<div style="margin:-4px 0 6px">${titleTag(u.title)}</div>`:''}<div class="muted" style="margin:-6px 0 6px">@${esc(u.nick||'')} · ${dot(on)} ${on?'в сети':u.seen?'был(а) '+agoText(u.seen):'не в сети'}</div>
         <div class="rank"><span class="ri">${rk[2]}</span>${rk[1]} · уровень ${li.lvl}${li.lvl>=10?` · 🏆 рейтинг ${u.rating||1000} ${leagueBadge(u.rating)}`:''}${isVip(u)?` · <span class="vipb">VIP</span>${isMe?' '+vipLeft(u):''}`:''}</div>
         ${aboutHTML(u,isMe)}
-        <div class="stats"><div><b>${u.matches||0}</b><span>матчей</span></div><div><b>${u.wins||0}</b><span>побед</span></div><div><b>${frIds.length}</b><span>друзей</span></div>
+        <div class="stats"><div><b>${u.matches||0}</b><span>матчей</span></div><div><b>${u.wins||0}</b><span>побед</span></div><div><b>${frIds.length}</b><span>друзей</span></div><div>${likeHTML(u,isMe)}<span>лайков</span></div>
           <div class="favs">${fr.slice(0,5).map(f=>`<span data-uprof="${esc(f.login||'')}" style="cursor:pointer">${avc(f,50)}</span>`).join('')}</div>${isMe&&fr.length?'<a data-go="friends" class="muted" style="cursor:pointer">все ›</a>':''}</div>
         ${(u.badges||[]).length?`<div>${u.badges.map(b=>`<span class="badge">${b.ic} ${esc(b.t)}</span>`).join('')}</div>`:''}</div></div>
       <div class="cols" style="grid-template-columns:1fr 340px"><div>
@@ -7208,7 +7228,7 @@ const PAGES={
         <div class="cardw"><div style="display:flex;gap:14px;align-items:center"><div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#5a3fd6,#8e24aa);display:flex;align-items:center;justify-content:center;font-size:30px">${rk[2]}</div>
           <div style="flex:1"><b style="font-size:20px">${rk[1]}</b><br>уровень <b>${li.lvl}</b> <span class="muted" style="float:right">${li.need-li.cur} XP до ур. ${li.lvl+1}</span>
           <div class="bar" style="margin-top:6px"><i style="width:${li.cur/li.need*100}%"></i></div></div></div></div>
-        ${isMe?`<div class="cardw"><h3>Аккаунт</h3><p class="muted">Ник: @${esc(u.nick||'')}<br>С нами с ${new Date(u.created).toLocaleDateString(LOC)}</p><button class="sec" data-act="rename">Сменить имя</button><button class="sec" data-act="theme">🎨 Оформление</button><button class="red" data-act="logout">Выйти</button></div>`:`<div class="cardw"><p class="muted" style="margin:0">С нами с ${u.created?new Date(u.created).toLocaleDateString(LOC):"—"}</p></div>`}
+        ${isMe?`<div class="cardw"><h3>Аккаунт</h3><p class="muted">Ник: @${esc(u.nick||'')}<br>С нами с ${new Date(u.created).toLocaleDateString(LOC)}</p><button class="sec" data-act="rename">Сменить имя</button><button class="sec" data-act="theme">🎨 Оформление</button><button class="sec" data-act="avaOpen">😀 Аватарка</button><button class="red" data-act="logout">Выйти</button></div>`:`<div class="cardw"><p class="muted" style="margin:0">С нами с ${u.created?new Date(u.created).toLocaleDateString(LOC):"—"}</p></div>`}
       </div></div></div>`;
   }
 };
@@ -7386,6 +7406,15 @@ const ADMIN_ACT={
   aRating:el=>{ const r=admAcc(el); if(!r) return; r.a.rating=Math.max(0,Math.floor(+r.c.querySelector('[data-f=rating]').value||0)); admDone(`Рейтинг ${r.a.name}: ${r.a.rating}`,r.a); }
 };
 const ACT={
+  ruleToggle:async el=>{ const r=(DB.rooms||[]).find(x=>x.id===el.dataset.r), k=el.dataset.k; if(!r||r.host!==DB.session||!VOTE_OPTS().some(o=>o[0]===k)) return; try{ await FB.db.collection('rooms').doc(r.id).update({['opt.'+k]:!(r.opt&&r.opt[k])}); }catch(e){ toast('Не получилось: '+(e.message||e)); } },
+  ruleVote:async el=>{ const r=(DB.rooms||[]).find(x=>x.id===el.dataset.r), k=el.dataset.k, v=+el.dataset.v; if(!r||!r.uids.includes(DB.session)||!VOTE_OPTS().some(o=>o[0]===k)) return; const cur=((r.votes||{})[k]||{})[DB.session]||0;
+    try{ await FB.db.collection('rooms').doc(r.id).update({['votes.'+k+'.'+DB.session]:cur===v?0:v}); }catch(e){ toast('Не получилось: '+(e.message||e)); } },
+  duelCall:el=>challengeFriend(el.dataset.u),
+  like:async el=>{ const u=me(), to=el.dataset.u; if(!u||(u.liked||[]).includes(to)) return; const j=await apiTry('like',{to}); if(j){ u.liked=[...(u.liked||[]),to].slice(-500); saveDB(); if(DB.viewUser&&DB.viewUser.login===to){ DB.viewUser.srv=DB.viewUser.srv||{}; DB.viewUser.srv.lk=j.lk; } SFX.pop&&SFX.pop(); renderSite(); } },
+  avaOpen:()=>avaDialog(),
+  alogReload:()=>loadAlog(),
+  welSave:()=>{ const t=($('#wlT').value||'').trim().slice(0,300), it=$('#wlI').value; if(!t) return toast('Напишите текст приветствия'); cfgSet({welcome:{t,item:WEL_ITEMS.includes(it)?it:'',v:Date.now()}},'👋 Приветствие новичкам сохранено'); },
+  welDel:()=>cfgSet({welcome:null},'Приветствие новичкам выключено'),
   cardUp:async el=>{ const r=+el.dataset.r; if(!RAR[r+1]) return; if(!await askConfirm(`⚗ Отдать ${CARD_UP_N} самых дешёвых карточек класса «${RAR[r][0]}» и получить 1 случайную класса «${RAR[r+1][0]}»?`,'Улучшить')) return;
     const j=await apiTry('cardUp',{r}); if(j){ const x=item(j.item); SFX.event(); fireworks(1500); toast(`⚗ Получена карточка: ${x.ic||''} ${x.n} (${RAR[x.r][0]})`); cleanSlots(me()); saveDB(); renderSite(); } },
   aboutEdit:()=>aboutEdit(),
@@ -7753,6 +7782,8 @@ const PBG={bg_waves:['Волны',50],bg_sunset:['Закат',60],bg_aurora:['С
 const CLAN_GOAL=50;
 // улучшение карточек: столько карточек одного класса → 1 следующего; задание с другом: столько совместных партий за неделю
 const CARD_UP_N=5, DUO_N=3;
+// приветствие новичкам: подарок из этого списка, видят игроки с меньшим числом матчей
+const WEL_ITEMS=['key','case_emp','case_lux'], WEL_MAX_M=5;
 // расписание праздников: [{h,from,to}] — даты по Москве в виде ГГГГ-ММ-ДД
 const schedActive=(S,h,now=Date.now())=>{ const d=new Date(now+3*3600000).toISOString().slice(0,10); return (Array.isArray(S)?S:[]).some(x=>x&&x.h===h&&x.from<=d&&d<=x.to); };
 //@econ}
@@ -7863,7 +7894,7 @@ if(FB){
 }
 // при переходе на страницы подгружаем свежие данные
 const _go=go;
-go=function(page){ _go(page); if(page==='games') setTimeout(maybeWeekSummary,1500); try{ if(THEME.qOn||(me()&&me().quiet)) syncQuiet(); }catch(e){} watchOpenLots(); watchOrders(); if(PAGE==='games'){ if(NY_ON) loadNyTour(); loadTop(); loadBoards(); loadWeekend(); refreshSeen(); loadModeLeaders(); } if(PAGE==='friends'){ loadFans(); loadClans(); loadClanTop(); loadClanWar(); loadFeed(); loadFriends().then(()=>{ if(PAGE==='friends') renderSite(); }).catch(()=>{}); } if(PAGE==='admin') adminLoad(); };
+go=function(page){ _go(page); if(page==='games') setTimeout(maybeWeekSummary,1500); try{ if(THEME.qOn||(me()&&me().quiet)) syncQuiet(); }catch(e){} watchOpenLots(); watchOrders(); if(PAGE==='games'){ if(NY_ON) loadNyTour(); loadTop(); loadBoards(); loadWeekend(); refreshSeen(); loadModeLeaders(); } if(PAGE==='friends'){ loadFans(); loadClans(); loadClanTop(); loadClanWar(); loadFeed(); loadFriends().then(()=>{ if(PAGE==='friends') renderSite(); }).catch(()=>{}); } if(PAGE==='admin'){ adminLoad(); loadAlog(); } };
 $('#landing').addEventListener('click',e=>{
   if(DD&&!e.target.closest('.dd')&&!e.target.closest('[data-act="dd"]')){ DD=false; renderSite(); }
   // телефон: плитка инвентаря открывается окном с подробностями и кнопками
@@ -8261,7 +8292,7 @@ async function hallOfFame(){ if(!FB) return toast('Нет связи с серв
   d.innerHTML='<div class="ov" style="z-index:60"><div class="box lt mapdlg wide"><h3 style="margin-top:0">🏛 Зал славы</h3><p class="muted">Загружаем…</p></div></div>';
   try{ await cfgWait(); }catch(e){}
   const q=async(f,dir,lim=5)=>{ try{ return noHidden((await FB.db.collection('users').orderBy(f,dir).limit(lim+(DB.cfgHidden||[]).length).get()).docs.map(x=>({login:x.id,...x.data()})),lim); }catch(e){ console.error('hof',f,e); return []; } };
-  const [dia,rent,st,fast]=await Promise.all([q('rating','desc',10),q('life.rentMax','desc'),q('srv.bst','desc'),q('life.fastWin','asc')]);
+  const [dia,rent,st,fast,lk]=await Promise.all([q('rating','desc',10),q('life.rentMax','desc'),q('srv.bst','desc'),q('life.fastWin','asc'),q('srv.lk','desc')]);
   const champs=Object.values(DB.accounts||{}).flatMap(a=>(a.badges||[]).filter(b=>b.ic==='🏆').map(b=>({a,t:b.t}))).slice(0,10);
   const row=(a,v)=>`<div class="top"><span data-uprof="${esc(a.login)}" style="cursor:pointer">${avc(a,28)}</span><span class="n">${esc(a.name||'Игрок')} ${titleTag(myTitle(a)&&a.title)}</span><b>${v}</b></div>`;
   const sec=(t,L,f)=>`<div class="hofs"><h4>${t}</h4>${L.length?L.map(a=>row(a,f(a))).join(''):'<p class="muted">Пока никого</p>'}</div>`;
@@ -8270,6 +8301,7 @@ async function hallOfFame(){ if(!FB) return toast('Нет связи с серв
     ${sec('💸 Самая большая аренда',rent,a=>fmt((a.life||{}).rentMax||0))}
     ${sec('🔥 Самая длинная серия побед',st,a=>((a.srv||{}).bst||0)+' подряд')}
     ${sec('⚡ Самая быстрая победа',fast,a=>((a.life||{}).fastWin||0)+' ходов')}
+    ${sec('❤️ Самые любимые игроки',lk,a=>'❤️ '+((a.srv||{}).lk||0))}
     <div class="hofs"><h4>🏆 Чемпионы турниров</h4>${champs.length?champs.map(c=>`<div class="top"><span>${avc(c.a,28)}</span><span class="n">${esc(c.a.name)}<br><small class="muted">${esc(c.t)}</small></span></div>`).join(''):'<p class="muted">Пока никого</p>'}</div>
     </div><div style="text-align:center;margin-top:12px"><button class="sec" id="hofNo">Закрыть</button></div></div></div>`;
   $('#hofNo').onclick=closeDlg; d.querySelector('.hof').onclick=e=>{ const p=e.target.closest('[data-uprof]'); if(p){ closeDlg(); showUserProfile(p.dataset.uprof); } }; }
@@ -8338,6 +8370,74 @@ const CLAN_ACH=[{id:'day10',ic:'⚡',n:'10 побед за день',ok:c=>Objec
   {id:'goal3',ic:'🔥',n:'Цель недели 3 недели подряд',ok:c=>{ const L=Object.entries(c.wins||{}).filter(([,n])=>n>=CLAN_GOAL).map(([k])=>+k.replace(/\D/g,'')).sort((a,b)=>a-b); return L.some((v,i)=>L[i+1]===v+1&&L[i+2]===v+2); }},
   {id:'full',ic:'👥',n:`${CLAN_MAX} участников`,ok:c=>(c.members||[]).length>=CLAN_MAX},{id:'war',ic:'⚔',n:'Победа в войне кланов',ok:c=>!!c.warWon}];
 const clanAchHTML=c=>`<div class="cach">${CLAN_ACH.map(x=>{ const ok=x.ok(c); return `<span class="cab ${ok?'':'off'}" title="${esc(x.n)}">${x.ic} ${esc(x.n)}${ok?' ✔':''}</span>`; }).join('')}</div>`;
+// ====== БЫСТРЫЙ СТАРТ (галочка): каждому в начале по 2 случайные компании ======
+function applyQuickStart(){ if(!OPT().qstart||!G) return; const free=CELLS.map((c,i)=>i).filter(i=>CELLS[i].type==='prop'&&G.cells[i].owner<0);
+  for(let k=free.length-1;k>0;k--){ const j=Math.random()*(k+1)|0; [free[k],free[j]]=[free[j],free[k]]; }
+  G.players.forEach(p=>{ const got=free.splice(0,2); got.forEach(i=>{ G.cells[i].owner=p.id; }); if(got.length) log(`🚀 Быстрый старт: ${pn(p)} получает ${got.map(cn).join(' и ')}`); }); }
+
+// ====== ГОЛОСОВАНИЕ ЗА ПРАВИЛА в комнате ожидания: игроки — 👍/👎, создатель включает и выключает ======
+const VOTE_OPTS=()=>OPT_LIST.filter(([k])=>k!=='timer'&&!(k==='teams'));
+function roomRulesHTML(r,u){ if(r.status!=='waiting'||!r.uids.includes(u.login)) return ''; const host=r.host===u.login, V=r.votes||{};
+  return `<div class="rvote"><div class="muted" style="font-size:12px;margin-bottom:4px">${host?'Правила: нажмите, чтобы включить или выключить. Рядом — голоса игроков.':'Правила комнаты: проголосуйте, что включить — решает создатель.'}</div>
+    ${VOTE_OPTS().map(([k,t,d])=>{ const on=!!(r.opt&&r.opt[k]), v=V[k]||{}, up=Object.values(v).filter(x=>x>0).length, dn=Object.values(v).filter(x=>x<0).length, my=v[u.login]||0;
+      return `<span class="rvo ${on?'on':''}" title="${esc(d)}">${host?`<a data-act="ruleToggle" data-r="${r.id}" data-k="${k}">${on?'✔':'○'} ${esc(t)}</a>`:`${on?'✔':'○'} ${esc(t)}`}
+        ${host?`<small>👍${up} 👎${dn}</small>`:`<a class="${my>0?'me':''}" data-act="ruleVote" data-r="${r.id}" data-k="${k}" data-v="1">👍${up}</a><a class="${my<0?'me':''}" data-act="ruleVote" data-r="${r.id}" data-k="${k}" data-v="-1">👎${dn}</a>`}</span>`; }).join('')}</div>`; }
+
+// ====== ВЫЗОВ ДРУГА НА ДУЭЛЬ ======
+async function challengeFriend(uid){ const u=me(), f=DB.accounts[uid]||DB.viewUser; if(!u||!FB||!uid) return;
+  if(!(u.friends||[]).includes(uid)) return toast('Вызвать можно только друга');
+  if((DB.rooms||[]).some(r=>r.uids.includes(DB.session)&&r.status!=='over')) return toast('Вы уже в комнате — сначала выйдите из неё');
+  if(!await askConfirm(`⚔ Вызвать ${esc((f&&f.name)||'друга')} на дуэль один на один?`,'Вызвать')) return;
+  const mode=isVip(u)?'duel':'classic', M2=MODES[mode];
+  const room={host:DB.session,hostName:u.name,mode,map:'classic',cmap:'',max:2,friendsOnly:true,hostFriends:u.friends||[],duelWith:uid,
+    opt:{timer:M2.timer||90,auction:true,credit:true,mortLimit:true},status:'waiting',code:roomCode(),created:Date.now(),hostSeen:Date.now(),hostRating:(u.rating||1000),uids:[DB.session],players:[myEntry()],bots:0,state:null,rev:0};
+  try{ const ref=await FB.db.collection('rooms').add(room); watchRoom(ref.id);
+    await FB.db.collection('dm').add({from:DB.session,to:uid,name:u.name,text:`⚔ Вызываю тебя на дуэль! ${roomLink(ref.id)}`,at:Date.now(),read:false,room:ref.id});
+    if(srvOn()) api('duelPing',{to:uid,rid:ref.id}).catch(()=>{});
+    showLanding(); go('games'); toast('⚔ Вызов отправлен — ждём друга в комнате'); }
+  catch(e){ toast('Не получилось: '+(e.message||e)); } }
+
+// ====== ЛАЙКИ ПРОФИЛЮ (считает сервер: один лайк от игрока) ======
+function likeHTML(u,isMe){ const n=(u.srv&&u.srv.lk)||0, liked=!isMe&&(((me()||{}).liked)||[]).includes(u.login);
+  return `<span class="likeb">${isMe||!srvOn()?`❤️ ${n}`:`<a data-act="like" data-u="${esc(u.login)}" class="${liked?'on':''}" title="${liked?'Вы уже поставили лайк':'Поставить лайк'}">${liked?'❤️':'🤍'} ${n}</a>`}</span>`; }
+
+// ====== АВАТАРКА-ЭМОДЗИ ======
+const AVA_E=['🦊','🐼','🦁','🐯','🐸','🐙','🦄','🐲','🦉','🐺','🐻','🐨','🚀','👑','💎','🔥','⚡','🍀','🎲','🎯','🌙','⭐','🍕','🎮'], AVA_BG=['#e53935','#fb8c00','#fbc02d','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60','#263238','#6d4c41'];
+const avaOk=v=>!!v&&AVA_E.includes(v.e)&&AVA_BG.includes(v.bg);
+function avaDialog(){ const u=me(); if(!u) return; const s={...(avaOk(u.ava)?u.ava:{e:AVA_E[0],bg:u.color&&AVA_BG.includes(u.color)?u.color:AVA_BG[5]})}, d=$('#dlg');
+  const draw=()=>{ d.innerHTML=`<div class="ov" style="z-index:60"><div class="box lt" style="width:min(440px,94vw)"><h3 style="margin-top:0">😀 Аватарка</h3>
+    <div style="text-align:center;margin:4px 0 10px"><div class="avc" style="width:96px;height:96px;font-size:52px;background:${s.bg};display:inline-flex">${s.e}</div></div>
+    <div class="ctopts">${AVA_E.map(e=>`<button class="ctb ${s.e===e?'on':''}" data-e="${e}">${e}</button>`).join('')}</div>
+    <div class="ctopts" style="margin-top:8px">${AVA_BG.map(c=>`<button class="ctb ${s.bg===c?'on':''}" data-bg="${c}"><span class="msw" style="background:${c}"></span></button>`).join('')}</div>
+    <div style="text-align:center;margin-top:12px"><button id="avOk">Сохранить</button>${u.ava?'<button class="sec" id="avDel">Убрать</button>':''}<button class="sec" id="avNo">Отмена</button></div></div></div>`; };
+  draw(); d.onclick=e=>{ const b=e.target.closest('[data-e],[data-bg]'); if(b){ if(b.dataset.e) s.e=b.dataset.e; else s.bg=b.dataset.bg; draw(); return; }
+    if(e.target.id==='avNo'){ d.onclick=null; closeDlg(); } if(e.target.id==='avDel'){ d.onclick=null; u.ava=null; saveDB(); closeDlg(); renderSite(); }
+    if(e.target.id==='avOk'){ d.onclick=null; u.ava={e:s.e,bg:s.bg}; saveDB(); closeDlg(); renderSite(); toast('😀 Аватарка сохранена'); } }; }
+
+// ====== ПАНЕЛЬ: популярность режимов ======
+function modeStatsHTML(){ const D=(DB.adminStats&&DB.adminStats.days)||[]; if(!D.length) return '';
+  const sum=(k,n)=>D.slice(0,n).reduce((a,d)=>a+(d['m_'+k]||0),0), rows=Object.keys(MODES).map(k=>({k,w:sum(k,7),m:sum(k,30)})).sort((a,b)=>b.m-a.m), mx=Math.max(1,...rows.map(r=>r.m));
+  return `<div class="cardw"><div class="ch"><h3>🎮 Популярность режимов</h3><span class="muted">игроко-партий: 7 дн. / 30 дн.</span></div>
+    ${rows.map(r=>`<div class="msr"><span>${MODES[r.k].ic} ${esc(MODES[r.k].n)}</span><div class="msb"><i style="width:${r.m/mx*100}%"></i></div><b>${r.w}</b><small class="muted">${r.m}</small></div>`).join('')}
+    <p class="muted" style="font-size:12px">Считается с этого обновления сервера: каждый игрок, забравший награду за партию.</p></div>`; }
+
+// ====== ПАНЕЛЬ: журнал действий создателя и помощников ======
+function alogAdd(text){ if(srvOn()) api('alogAdd',{text:String(text).slice(0,200)}).catch(()=>{}); }
+async function loadAlog(){ if(!srvOn()) return; try{ DB.alog=(await api('alogList')).list||[]; if(PAGE==='admin') renderSite(); }catch(e){ console.error('alog',e); } }
+function alogHTML(){ const L=DB.alog; return `<div class="cardw"><div class="ch"><h3>📒 Журнал действий</h3><button class="sm sec" data-act="alogReload">↻</button></div>
+  ${!L?'<p class="muted">Загрузка…</p>':L.length?`<div class="alog">${L.map(x=>`<div><span class="muted">${new Date(x.at).toLocaleString(LOC,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span> <b>${esc(x.name||'')}</b> — ${esc(x.text||'')}</div>`).join('')}</div>`:'<p class="muted">Пока пусто — записи появятся после первых действий в панели.</p>'}</div>`; }
+
+// ====== ПРИВЕТСТВИЕ НОВИЧКАМ ======
+function maybeWelcome(){ const u=me(), w=DB.welcome; if(!u||!w||!w.t||!srvOn()||(u.srv&&u.srv.wel)||(u.matches||0)>=WEL_MAX_M||u.welSeen===w.v||$('#dlg').innerHTML||$('#modal').innerHTML) return;
+  const x=item(w.item), d=$('#dlg');
+  d.innerHTML=`<div class="ov" style="z-index:60"><div class="box lt" style="width:min(440px,94vw);text-align:center"><div style="font-size:54px">👋</div><h3 style="margin:4px 0 8px">Добро пожаловать в Кубитал!</h3>
+    <p data-notr style="white-space:pre-line;line-height:1.5">${esc(cleanCustom(w.t))}</p>${WEL_ITEMS.includes(w.item)?`<div style="margin:10px auto;width:140px">${itemArt(x,140,96)}</div><div><b>🎁 ${esc(x.n)}</b></div>`:''}
+    <button id="welOk">${WEL_ITEMS.includes(w.item)?'Забрать подарок':'Спасибо!'}</button></div></div>`;
+  $('#welOk').onclick=async()=>{ closeDlg(); u.welSeen=w.v; saveDB(); if(!WEL_ITEMS.includes(w.item)) return; const j=await apiTry('welcomeClaim'); if(j){ u.srv=u.srv||{}; u.srv.wel=1; SFX.buy(); toast(`🎁 ${item(j.item).n} — в инвентаре!`); renderSite(); } }; }
+function welcomeAdminHTML(){ const w=DB.welcome||{}; return `<div style="flex:1"><textarea class="inp" id="wlT" rows="2" maxlength="300" style="width:100%;resize:vertical" placeholder="Текст приветствия для новых игроков">${esc(w.t||'')}</textarea>
+  <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap">Подарок: <select class="inp" id="wlI" style="width:auto"><option value="">без подарка</option>${WEL_ITEMS.map(id=>`<option value="${id}" ${w.item===id?'selected':''}>${esc(item(id).n)}</option>`).join('')}</select>
+  <button class="sm" data-act="welSave">Сохранить</button>${w.t?'<button class="sm sec" data-act="welDel">Выключить</button>':''}<small class="muted">Видят игроки, у которых меньше ${WEL_MAX_M} матчей. Подарок — один раз на аккаунт.</small></div></div>`; }
+
 
 // ====== АНОНС С ОТСЧЁТОМ (панель создателя) ======
 const cdText=ms=>{ if(ms<=0) return 'уже началось!'; const s=Math.floor(ms/1000), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=s%60; return `${d?d+' дн ':''}${h} ч ${String(m).padStart(2,'0')} мин ${String(x).padStart(2,'0')} с`; };
@@ -8467,7 +8567,7 @@ async function checkNyTourAward(a){
 // включение из панели создателя: сразу у всех (подписка на настройки сайта)
 let nyUnsub=null;
 function listenNY(){ if(!FB||nyUnsub) return;
-  nyUnsub=FB.db.collection('config').doc('site').onSnapshot(s=>{ if(s.exists) DB.happy=s.data().happy||null; try{ DB.sched=s.exists?s.data().sched||[]:[]; DB.ann=s.exists?s.data().ann||null:null; const hd=(s.exists?s.data().holiday||'':'')||(schedActive(DB.sched,'halloween')?'halloween':schedActive(DB.sched,'bday')?'bday':''); if(hd!==HOLIDAY) applyHoliday(hd); setBadWords(s.exists?s.data().badWords:null); DB.badWords=s.exists?s.data().badWords||[]:[]; DB.giftAll=s.exists?s.data().giftAll||null:null; setTimeout(claimGiftAll,3000); DB.tourAuto=!!(s.exists&&s.data().tourAuto); const nw=s.exists?s.data().news||null:null, pl=s.exists?s.data().poll||null:null, ch=JSON.stringify([nw,pl])!==JSON.stringify([DB.news,DB.poll]); DB.news=nw; DB.poll=pl; if(ch&&['games','admin'].includes(PAGE)&&!$('#modal').innerHTML) renderSite(); setTimeout(maybeShowNews,2500); onTourCfg(s.exists?s.data().tour:null); }catch(e){} const on=!!(s.exists&&(s.data().ny||schedActive(s.data().sched,'ny'))); if(on!==NY_ON){ NY_ON=on; applyNY(); if(!$('#landing').classList.contains('hide')&&!$('#modal').innerHTML) renderSite(); } },()=>{}); }
+  nyUnsub=FB.db.collection('config').doc('site').onSnapshot(s=>{ if(s.exists) DB.happy=s.data().happy||null; try{ DB.sched=s.exists?s.data().sched||[]:[]; DB.ann=s.exists?s.data().ann||null:null; DB.welcome=s.exists?s.data().welcome||null:null; setTimeout(maybeWelcome,2500); const hd=(s.exists?s.data().holiday||'':'')||(schedActive(DB.sched,'halloween')?'halloween':schedActive(DB.sched,'bday')?'bday':''); if(hd!==HOLIDAY) applyHoliday(hd); setBadWords(s.exists?s.data().badWords:null); DB.badWords=s.exists?s.data().badWords||[]:[]; DB.giftAll=s.exists?s.data().giftAll||null:null; setTimeout(claimGiftAll,3000); DB.tourAuto=!!(s.exists&&s.data().tourAuto); const nw=s.exists?s.data().news||null:null, pl=s.exists?s.data().poll||null:null, ch=JSON.stringify([nw,pl])!==JSON.stringify([DB.news,DB.poll]); DB.news=nw; DB.poll=pl; if(ch&&['games','admin'].includes(PAGE)&&!$('#modal').innerHTML) renderSite(); setTimeout(maybeShowNews,2500); onTourCfg(s.exists?s.data().tour:null); }catch(e){} const on=!!(s.exists&&(s.data().ny||schedActive(s.data().sched,'ny'))); if(on!==NY_ON){ NY_ON=on; applyNY(); if(!$('#landing').classList.contains('hide')&&!$('#modal').innerHTML) renderSite(); } },()=>{}); }
 async function toggleNY(){
   if(!isOwnerUser()) return; const on=!NY_ON;
   if(!await askConfirm(on?'Включить 🎄 новогоднее обновление для всех игроков?<br><br>Снег и гирлянда, «Подарок Деда Мороза», адвент-календарь, кейс «Снегопад», новогодние фишки и задания, праздничный турнир 31.12–1.01 и двойной опыт 31.12–2.01.':'Выключить новогоднее обновление?',on?'Включить':'Выключить')) return;
@@ -8553,7 +8653,8 @@ async function loadAdminStats(){ if(!isAdminUser()||!FB) return;
   if(srvOn()){ try{ st.days=(await api('stats')).days; }catch(e){ console.error('stats',e); } }
   DB.adminStats=st; if(PAGE==='admin') renderSite();
 }
-function statsAdminHTML(){ const s=DB.adminStats; if(!s) return '<div class="cardw"><h3>📊 Статистика</h3><p class="muted">Загрузка…</p></div>';
+function statsAdminHTML(){ return statsAdminHTML0()+modeStatsHTML()+alogHTML(); }
+function statsAdminHTML0(){ const s=DB.adminStats; if(!s) return '<div class="cardw"><h3>📊 Статистика</h3><p class="muted">Загрузка…</p></div>';
   const D=s.days||[], sum=(k,n=7)=>D.slice(0,n).reduce((a,d)=>a+(d[k]||0),0), t=D[0]||{};
   return `<div class="cardw"><div class="ch"><h3>📊 Статистика</h3><button class="sm sec" data-act="statsReload">↻</button></div>
     <div class="gst" style="grid-template-columns:repeat(3,1fr)"><div><b>${s.today??'—'}</b><span>заходили сегодня</span></div><div><b>${s.week??'—'}</b><span>за 7 дней</span></div><div><b>${s.newWeek??'—'}</b><span>новых за 7 дней</span></div></div>

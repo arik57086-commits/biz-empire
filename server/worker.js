@@ -283,6 +283,8 @@ const PBG={bg_waves:['Волны',50],bg_sunset:['Закат',60],bg_aurora:['С
 const CLAN_GOAL=50;
 // улучшение карточек: столько карточек одного класса → 1 следующего; задание с другом: столько совместных партий за неделю
 const CARD_UP_N=5, DUO_N=3;
+// приветствие новичкам: подарок из этого списка, видят игроки с меньшим числом матчей
+const WEL_ITEMS=['key','case_emp','case_lux'], WEL_MAX_M=5;
 // расписание праздников: [{h,from,to}] — даты по Москве в виде ГГГГ-ММ-ДД
 const schedActive=(S,h,now=Date.now())=>{ const d=new Date(now+3*3600000).toISOString().slice(0,10); return (Array.isArray(S)?S:[]).some(x=>x&&x.h===h&&x.from<=d&&d<=x.to); };
 const WHEEL=[
@@ -313,6 +315,8 @@ const PID='biz-empire-2b4de';
 const ADMINS=['E97EvVzBHbW8FJo7NF1wju3qfCV2']; // создатель; помощники — в config/site.admins
 let CFG=null;
 async function siteCfg(env){ if(!CFG||CFG.exp<Date.now()){ const c=await getDoc(env,'config/site'); CFG={admins:(c&&c.data.admins)||[],ny:!!(c&&(c.data.ny||schedActive(c.data.sched,'ny'))),exp:Date.now()+60000}; } return CFG; }
+// запись в журнал действий (для панели создателя)
+async function alogW(env,uid,text){ try{ const u=await getDoc(env,'users/'+uid); await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:[{update:{name:DOCNAME('alog/'+newUid()),fields:fieldsOf({uid,name:(u&&u.data.name)||'',text:String(text).slice(0,200),at:Date.now()})}}]})}); }catch(e){} }
 async function isAdm(env,uid){ if(ADMINS.includes(uid)) return true; return (await siteCfg(env)).admins.includes(uid); }
 const FS=`https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents`;
 const DOCNAME=p=>`projects/${PID}/databases/(default)/documents/${p}`;
@@ -519,7 +523,7 @@ const ACTIONS={
       let weekItem=null; if(win&&st.mode==='weekly'&&u.srv.wr!==weekKey()){ u.srv.wr=weekKey(); addItem(u,'key'); weekItem='key'; } // правило недели: первая победа — ключ
       if(ranked){ const rh=u.srv.rh=u.srv.rh||{}; rh['d'+today().replace(/-/g,'')]=u.rating; const ks=Object.keys(rh).sort(); ks.slice(0,Math.max(0,ks.length-40)).forEach(k=>delete rh[k]); } // график рейтинга
       if(ranked){ const sk=seasonKey(); u.srv.rk=u.srv.rk||{}; u.srv.rk[sk]=(u.srv.rk[sk]||0)+1; }
-      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,weekItem,duoItem,duoWith,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1}); return res; }); },
+      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,weekItem,duoItem,duoWith,mode:st.mode,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1,...(res.mode&&/^[a-z]{2,12}$/.test(res.mode)?{['m_'+res.mode]:1}:{})}); return res; }); },
   // подарить предмет другу — сразу переходит в его инвентарь
   async gift(env,uid,b){ const to=String(b.to||''), text=String(b.text||'').slice(0,120);
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
@@ -592,7 +596,7 @@ const ACTIONS={
       if((u.matches||0)>=3) fail('Указать друга можно до 3-го матча'); u.srv.ref=ref; u.srv.refName=nick; saveEco(t,uid,u); return {ref:nick,user:pub(u)}; }); },
   // ---- статистика для создателя: счётчики за 14 дней ----
   async stats(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
-    const days=[]; for(let k=0;k<14;k++){ const d=new Date(mskDate().getTime()-k*86400000).toISOString().slice(0,10); const s=await getDoc(env,'stats/d_'+d); days.push({d,...((s&&s.data)||{})}); }
+    const days=[]; for(let k=0;k<30;k++){ const d=new Date(mskDate().getTime()-k*86400000).toISOString().slice(0,10); const s=await getDoc(env,'stats/d_'+d); days.push({d,...((s&&s.data)||{})}); }
     return {days}; },
   // ---- создатель: товары Маркета и правка игроков ----
   async stockFill(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
@@ -606,11 +610,13 @@ const ACTIONS={
     return {n:L.length}; },
   // создатель: выставить конкретный предмет (сколько штук и по какой цене) или снять его товары Маркета
   async stockAdd(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    await alogW(env,uid,'Предмет в Маркет: '+JSON.stringify(b).slice(0,160));
     const x=item(b.id); if(!x||x.id!==b.id||!x.val) fail('Нет такого предмета'); const n=Math.floor(+b.n||0); if(!(n>=1&&n<=50)) fail('Количество — от 1 до 50');
     const price=r2(+b.price||mktPrice(x)); if(!(price>=0.01&&price<=LOT_PRICE_MAX)) fail(`Цена — от 0.01 до ${LOT_PRICE_MAX}`);
     const w=[]; for(let k=0;k<n;k++) w.push({update:{name:DOCNAME('lots/'+newUid()+k),fields:fieldsOf({seller:'bank',sellerName:'🏪 Маркет',item:x.id,price,status:'open',created:Date.now(),bank:true})}});
     await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:w})}); return {n,price}; },
-  async stockDel(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const id=String(b.id||'');
+  async stockDel(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    await alogW(env,uid,'Убран предмет из Маркета: '+JSON.stringify(b).slice(0,160)); const id=String(b.id||'');
     const L=await query(env,'lots',[eq('bank',true),eq('status','open'),eq('item',id)],500);
     if(L.length) await gfetch(env,`${FS}:commit`,{method:'POST',body:JSON.stringify({writes:L.map(l=>({delete:DOCNAME('lots/'+l.id)}))})});
     return {n:L.length}; },
@@ -637,6 +643,7 @@ const ACTIONS={
     return {sent:!!r.ok}; },
   // ---- рассылка создателя всем, кто писал боту (по 25 за вызов; next — с кого продолжать) ----
   async broadcast(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    await alogW(env,uid,'Рассылка в Telegram: '+JSON.stringify(b).slice(0,160));
     const text=String(b.text||'').trim().slice(0,1500); if(!text) fail('Напишите текст рассылки');
     const sq={from:[{collectionId:'tgchats'}],orderBy:[{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:25};
     if(b.after) sq.startAt={values:[{referenceValue:DOCNAME('tgchats/'+String(b.after).replace(/[^0-9-]/g,''))}],before:false};
@@ -679,7 +686,8 @@ const ACTIONS={
       const g=tr.groups[stage]; if(!g||!g.includes(w)) fail('Этого игрока нет в группе'); if(tr.win[stage]) fail('Победитель уже есть');
       return tourAdvance(t,tr,stage,w); }); },
   // ---- наказания: мут чата и временный бан (в часах; 0 — снять) ----
-  async punish(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const who=String(b.uid||''); if(ADMINS.includes(who)) fail('Создателя наказать нельзя');
+  async punish(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    await alogW(env,uid,'Наказание: '+JSON.stringify(b).slice(0,160)); const who=String(b.uid||''); if(ADMINS.includes(who)) fail('Создателя наказать нельзя');
     const h=x=>Math.max(0,Math.min(24*365,+x||0));
     return tx(env,async t=>{ const u=await getUser(t,who);
       if(b.mute!=null) u.srv.muteUntil=h(b.mute)?Date.now()+h(b.mute)*3600000:0;
@@ -759,7 +767,8 @@ const ACTIONS={
       for(const m of M){ const u=await getUser(t,m); addItem(u,x.id); saveEco(t,m,u); t.create('gifts/'+newUid()+m.slice(0,4),{from:uid,fromName:`клан «${c.name||''}»`,to:m,item:x.id,text:`Подарок из копилки клана от ${from}`,kind:'clan',at:Date.now(),done:true}); }
       t.update('clanbank/'+cid,{bank:r2(bank-cost)}); t.update('clans/'+cid,{bank:r2(bank-cost)},['bank']); return {cost,n:M.length}; }); },
   // ---- ПОДАРОК ВСЕМ: создатель выбирает предмет, каждый игрок забирает его сам при входе (14 дней) ----
-  async giftAllSet(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const x=item(b.id); if(!x||x.id!==b.id||x.id==='tok_default') fail('Нет такого предмета');
+  async giftAllSet(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    await alogW(env,uid,'Подарок всем: '+JSON.stringify(b).slice(0,160)); const x=item(b.id); if(!x||x.id!==b.id||x.id==='tok_default') fail('Нет такого предмета');
     const text=String(b.text||'').slice(0,120);
     return tx(env,async t=>{ const giftAll={id:newUid(),item:x.id,text,at:Date.now(),until:Date.now()+14*86400000}; t.update('config/site',{giftAll},['giftAll']); return {giftAll}; }); },
   async giftAllClaim(env,uid){ return tx(env,async t=>{ const c=(await t.get('config/site'))||{}, g=c.giftAll; if(!g||g.until<Date.now()) fail('Подарка сейчас нет');
@@ -813,6 +822,27 @@ const ACTIONS={
       if(L.length<CARD_UP_N) fail(`Нужно ${CARD_UP_N} карточек этого класса (не надетых на компании)`);
       const gone=new Set(L.map(x=>x.uid)); u.items=u.items.filter(it=>!gone.has(it.uid));
       const P=CARDS.filter(c=>c.r===r+1), x=P[Math.random()*P.length|0]; addItem(u,x.id); saveEco(t,uid,u); return {item:x.id,gave:L.map(i=>i.id),user:pub(u)}; }); },
+  // ---- лайк профилю: один от игрока ----
+  async like(env,uid,b){ const to=String(b.to||''); if(!to||to===uid) fail('Себе лайк поставить нельзя');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(await t.get(`likes/${to}_${uid}`)) fail('Вы уже поставили лайк');
+      const v=await getUser(t,to); v.srv.lk=(v.srv.lk||0)+1; saveEco(t,to,v); t.create(`likes/${to}_${uid}`,{from:uid,to,at:Date.now()}); return {lk:v.srv.lk}; }); },
+  // ---- вызов на дуэль: сообщение другу в Telegram (если он подключил бота; не в тихие часы, не чаще раза в 3 минуты) ----
+  async duelPing(env,uid,b){ const to=String(b.to||''), rid=String(b.rid||''); if(!/^[A-Za-z0-9]{10,40}$/.test(rid)||!to||to===uid) fail('Нет такой комнаты');
+    const room=await getDoc(env,'rooms/'+rid); if(!room||room.data.host!==uid||room.data.status!=='waiting'||room.data.duelWith!==to) fail('Нет такого вызова');
+    const chat=await tx(env,async t=>{ const u=await getUser(t,uid), f=await getUser(t,to); if(blocked(u)||!(u.friends||[]).includes(to)) return null; const g=f.srv.tg;
+      if(!g||!g.chat||quietNow(f.quiet)||(g.last&&Date.now()-g.last<180000)) return null; g.last=Date.now(); saveEco(t,to,f); return g.chat; });
+    if(!chat) return {sent:false};
+    const r=await tg(env,'sendMessage',{chat_id:chat,text:`⚔ ${room.data.hostName||'Друг'} вызывает тебя на дуэль в Кубитале!`,reply_markup:{inline_keyboard:[[{text:'⚔ Принять вызов',url:`${SITE}?room=${rid}`}]]}});
+    return {sent:!!r.ok}; },
+  // ---- журнал действий создателя и помощников ----
+  async alogAdd(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); await alogW(env,uid,String(b.text||'')); return {ok:1}; },
+  async alogList(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'alog'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:100}})});
+    return {list:(r||[]).filter(x=>x.document).map(x=>objOf(x.document))}; },
+  // ---- приветствие новичкам: подарок один раз (у кого меньше WEL_MAX_M матчей) ----
+  async welcomeClaim(env,uid){ const w=(await getDoc(env,'config/site'))?.data?.welcome; if(!w||!w.t||!WEL_ITEMS.includes(w.item)) fail('Подарка сейчас нет');
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(u.srv.wel) fail('Подарок уже получен'); if((u.matches||0)>=WEL_MAX_M) fail('Подарок — только для новичков');
+      u.srv.wel=1; addItem(u,w.item); saveEco(t,uid,u); return {item:w.item,user:pub(u)}; }); },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }

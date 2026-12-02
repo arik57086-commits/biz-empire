@@ -197,7 +197,8 @@ const ACTIONS={
         &&(st.turnNo||0)>=humans*3&&born&&Date.now()-born>=4*60000;
       if(!real){ t.create(`claims/${rid}_${uid}`,{uid,rid,drop:null,short:true,at:Date.now()}); return {drop:null,short:true}; }
       const u=await getUser(t,uid); let drop=null; const ranked=st.mode==='ranked', win=!!r.win&&!r.noReward;
-      if(!r.noReward){ const it=rollDrop(ranked&&(u.vipUntil||0)>Date.now()); if(it){ drop=it.id; addItem(u,drop); } }
+      const withBots=(st.players||[]).some(p=>p.bot)||!!st.hadBot; // с ботами предметы не выпадают
+      if(!r.noReward&&!withBots){ const it=rollDrop(ranked&&(u.vipUntil||0)>Date.now()); if(it){ drop=it.id; addItem(u,drop); } }
       // итоги матча считает сервер: матчи, победы, рейтинг, очки сезона/турниров/режимов
       u.matches=(u.matches||0)+1; if(win) u.wins=(u.wins||0)+1;
       { const wk=weekKey(), w=u.srv.wk; u.srv.wk=w&&w.id===wk?{...w,n:(w.n||0)+1}:{id:wk,n:1}; } // для награды недели
@@ -213,13 +214,16 @@ const ACTIONS={
       // серия побед: 3, 5 и 10 подряд — награда; рейтинговые матчи месяца — для награды лиги
       if(!r.noReward){ u.srv.st=win?(u.srv.st||0)+1:0; } let streakItem=null; if(win&&STREAK_REW[u.srv.st]){ streakItem=STREAK_REW[u.srv.st]; addItem(u,streakItem); }
       u.srv.bst=Math.max(u.srv.bst||0,u.srv.st||0); // лучшая серия — для Зала славы
+      // лестница: вызвавший победил — меняется местами с соперником (один раз за комнату)
+      let ladderPos=null; if(room.ladder&&!room.ladderDone&&win&&uid===room.ladder.a&&uids.includes(room.ladder.b)){ const ld=await t.get('ladder/main'), list=(ld&&ld.list)||[], ia=list.findIndex(x=>x.u===room.ladder.a), ib=list.findIndex(x=>x.u===room.ladder.b);
+        if(ia>ib&&ib>=0&&ia-ib<=LADDER_UP){ [list[ia],list[ib]]=[list[ib],list[ia]]; t.update('ladder/main',{list}); t.update('rooms/'+rid,{ladderDone:true}); ladderPos=ib+1; } }
       // задание с другом: DUO_N совместных партий за неделю — ключ (каждому, когда он заберёт награду за матч)
       let duoItem=null; const duoWith=[]; { const wk=weekKey(), fr=u.friends||[], d=u.srv.duo=u.srv.duo&&u.srv.duo.wk===wk?u.srv.duo:{wk,c:{},got:[]};
         (st.players||[]).filter(p=>p.uid&&p.uid!==uid&&!p.bot&&fr.includes(p.uid)).forEach(p=>{ d.c[p.uid]=(d.c[p.uid]||0)+1; if(d.c[p.uid]>=DUO_N&&!d.got.includes(p.uid)&&d.got.length<5){ d.got.push(p.uid); addItem(u,'key'); duoItem='key'; duoWith.push(String(p.name||'').slice(0,30)); } }); }
       let weekItem=null; if(win&&st.mode==='weekly'&&u.srv.wr!==weekKey()){ u.srv.wr=weekKey(); addItem(u,'key'); weekItem='key'; } // правило недели: первая победа — ключ
       if(ranked){ const rh=u.srv.rh=u.srv.rh||{}; rh['d'+today().replace(/-/g,'')]=u.rating; const ks=Object.keys(rh).sort(); ks.slice(0,Math.max(0,ks.length-40)).forEach(k=>delete rh[k]); } // график рейтинга
       if(ranked){ const sk=seasonKey(); u.srv.rk=u.srv.rk||{}; u.srv.rk[sk]=(u.srv.rk[sk]||0)+1; }
-      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,weekItem,duoItem,duoWith,mode:st.mode,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1,...(res.mode&&/^[a-z]{2,12}$/.test(res.mode)?{['m_'+res.mode]:1}:{})}); return res; }); },
+      t.create(`claims/${rid}_${uid}`,{uid,rid,drop,at:Date.now()}); saveEco(t,uid,u); return {drop,refGift,streak:u.srv.st||0,streakItem,weekItem,duoItem,duoWith,ladderPos,mode:st.mode,user:pub(u)}; }).then(async res=>{ await bump(env,{matches:1,...(res.mode&&/^[a-z]{2,12}$/.test(res.mode)?{['m_'+res.mode]:1}:{})}); return res; }); },
   // подарить предмет другу — сразу переходит в его инвентарь
   async gift(env,uid,b){ const to=String(b.to||''), text=String(b.text||'').slice(0,120);
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(!(u.friends||[]).includes(to)||to===uid) fail('Дарить можно только друзьям');
@@ -503,7 +507,7 @@ const ACTIONS={
       const m=await getUser(t,u.srv.mentor); u.srv.mGot.push(L); MENTOR_REW[L].forEach(id=>{ addItem(u,id); addItem(m,id); });
       m.srv.mDone=(m.srv.mDone||0)+(L===20?1:0); saveEco(t,uid,u); saveEco(t,u.srv.mentor,m); return {items:MENTOR_REW[L],mGot:u.srv.mGot,user:pub(u)}; }); },
   // ---- фон профиля за монеты ----
-  async bgBuy(env,uid,b){ const id=String(b.bg||''), P=PBG[id]; if(!P) fail('Нет такого фона');
+  async bgBuy(env,uid,b){ const id=String(b.bg||''), P=PBG[id]; if(!P||!(P[1]>0)) fail('Нет такого фона');
     return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); const own=u.srv.bgs=u.srv.bgs||[]; if(own.includes(id)) fail('Этот фон уже ваш');
       if(u.coins<P[1]) fail('Не хватает монет'); u.coins=r2(u.coins-P[1]); own.push(id); saveEco(t,uid,u); return {bgs:own,user:pub(u)}; }); },
   // ---- цель клана: если за прошлую неделю клан набрал CLAN_GOAL побед — участнику кейс и ключ (один раз) ----
@@ -526,7 +530,7 @@ const ACTIONS={
   // ---- вызов на дуэль: сообщение другу в Telegram (если он подключил бота; не в тихие часы, не чаще раза в 3 минуты) ----
   async duelPing(env,uid,b){ const to=String(b.to||''), rid=String(b.rid||''); if(!/^[A-Za-z0-9]{10,40}$/.test(rid)||!to||to===uid) fail('Нет такой комнаты');
     const room=await getDoc(env,'rooms/'+rid); if(!room||room.data.host!==uid||room.data.status!=='waiting'||room.data.duelWith!==to) fail('Нет такого вызова');
-    const chat=await tx(env,async t=>{ const u=await getUser(t,uid), f=await getUser(t,to); if(blocked(u)||!(u.friends||[]).includes(to)) return null; const g=f.srv.tg;
+    const chat=await tx(env,async t=>{ const u=await getUser(t,uid), f=await getUser(t,to); if(blocked(u)||!((u.friends||[]).includes(to)||(room.data.ladder&&room.data.ladder.b===to))) return null; const g=f.srv.tg;
       if(!g||!g.chat||quietNow(f.quiet)||(g.last&&Date.now()-g.last<180000)) return null; g.last=Date.now(); saveEco(t,to,f); return g.chat; });
     if(!chat) return {sent:false};
     const r=await tg(env,'sendMessage',{chat_id:chat,text:`⚔ ${room.data.hostName||'Друг'} вызывает тебя на дуэль в Кубитале!`,reply_markup:{inline_keyboard:[[{text:'⚔ Принять вызов',url:`${SITE}?room=${rid}`}]]}});
@@ -543,6 +547,35 @@ const ACTIONS={
   // ---- кампания пройдена: кейс «Сияние» один раз ----
   async campPrize(env,uid){ return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(+(u.camp||0)<CAMP_N) fail('Сначала пройдите все главы кампании');
     if(u.srv.campGot) fail('Награда уже получена'); u.srv.campGot=1; addItem(u,'case_lux'); saveEco(t,uid,u); return {item:'case_lux',user:pub(u)}; }); },
+  // ---- лестница вызовов ----
+  async ladderGet(env){ const d=await getDoc(env,'ladder/main'); return {list:(d&&d.data.list)||[]}; },
+  async ladderJoin(env,uid){ return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); const d=await t.get('ladder/main'), list=(d&&d.list)||[];
+    let pos=list.findIndex(x=>x.u===uid); if(pos<0){ if(list.length>=LADDER_MAX) fail('На лестнице нет мест'); list.push({u:uid,n:String(u.name||'').slice(0,30)}); pos=list.length-1; }
+    if(d) t.update('ladder/main',{list}); else t.create('ladder/main',{list}); return {list,pos:pos+1}; }); },
+  // ---- магазин сезона: очки сезона (lb[сезон]) → предмет; потраченное — в srv.ssp ----
+  async seasonBuy(env,uid,b){ const x=SEASON_SHOP.find(s=>s.id===String(b.id||'')); if(!x) fail('Нет такого предмета'); const sk=seasonKey();
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); const ssp=u.srv.ssp=u.srv.ssp||{}; const left=((u.lb||{})[sk]||0)-(ssp[sk]||0);
+      if(left<x.cost) fail('Не хватает очков сезона'); if(x.bg){ const own=u.srv.bgs=u.srv.bgs||[]; if(own.includes(x.id)) fail('Этот фон уже ваш'); own.push(x.id); } else addItem(u,x.id);
+      ssp[sk]=(ssp[sk]||0)+x.cost; Object.keys(ssp).filter(k=>k!==sk).forEach(k=>delete ssp[k]); saveEco(t,uid,u); return {ssp,bgs:u.srv.bgs||null,user:pub(u)}; }); },
+  // ---- поддержка ----
+  async supportSend(env,uid,b){ const text=String(b.text||'').trim().slice(0,1000); if(text.length<5) fail('Напишите подробнее');
+    return tx(env,async t=>{ const u=await getUser(t,uid); const s=u.srv.sup=u.srv.sup&&u.srv.sup.d===today()?u.srv.sup:{d:today(),n:0}; if(s.n>=5) fail('Сегодня уже 5 обращений — завтра можно ещё'); s.n++;
+      saveEco(t,uid,u); t.create('support/'+newUid(),{uid,name:String(u.name||'').slice(0,40),text,at:Date.now(),status:'open'}); return {ok:1}; }); },
+  async supportList(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
+    const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'support'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:50}})});
+    return {list:(r||[]).filter(x=>x.document).map(x=>({id:x.document.name.split('/').pop(),...objOf(x.document)}))}; },
+  async supportReply(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const id=String(b.id||''), text=String(b.text||'').trim().slice(0,1000); if(!/^[A-Za-z0-9]{5,40}$/.test(id)||!text) fail('Пустой ответ');
+    const me=await getDoc(env,'users/'+uid);
+    await tx(env,async t=>{ const s=await t.get('support/'+id); if(!s) fail('Обращение не найдено'); t.update('support/'+id,{status:'done',reply:text,replyAt:Date.now()});
+      t.create('dm/'+newUid(),{from:uid,to:s.uid,name:(me&&me.data.name)||'Создатель',text:`🆘 Ответ на обращение: ${text}`,at:Date.now(),read:false}); return 1; });
+    await alogW(env,uid,'Ответ в поддержку: '+text.slice(0,120)); return {ok:1}; },
+  // ---- автомодерация: AUTOMUTE_N разных жалоб за сутки — мут на час ----
+  async reportCheck(env,uid,b){ const who=String(b.target||''); if(!who||ADMINS.includes(who)) return {muted:false};
+    const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'reports'}],where:{fieldFilter:{field:{fieldPath:'target'},op:'EQUAL',value:{stringValue:who}}},limit:60}})});
+    const day=Date.now()-86400000, from=new Set((r||[]).filter(x=>x.document).map(x=>objOf(x.document)).filter(x=>(x.at||0)>day).map(x=>x.from));
+    if(from.size<AUTOMUTE_N) return {muted:false};
+    const done=await tx(env,async t=>{ const u=await getUser(t,who); if((u.srv.muteUntil||0)>Date.now()) return false; u.srv.muteUntil=Date.now()+3600000; saveEco(t,who,u); return true; });
+    if(done) await alogW(env,ADMINS[0],`🤖 Автомодерация: мут на 1 час для ${who} — ${from.size} жалоб за сутки`); return {muted:done}; },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }

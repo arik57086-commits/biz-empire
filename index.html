@@ -1250,6 +1250,12 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+С Новым годом!=Happy New Year!
+Дед Мороз верит в вас!=Santa believes in you!
+До Нового года=Days until New Year:
+💰 Новогодний баланс=💰 Holiday balance
+Новогодние кейсы, адвент-календарь, праздничные задания=New Year cases, advent calendar, holiday tasks
+и двойной опыт 31 декабря – 2 января=and double XP on December 31 – January 2
 💡 Что предложить?=💡 What to offer?
 🎵 Фоновая музыка=🎵 Background music
 💬 Предложения цены=💬 Price offers
@@ -3104,6 +3110,43 @@ html.lite .prof.stars,html.lite .bgp.stars{animation:none}
 #tchat{font-size:13px;line-height:1.5;padding:4px 8px;margin-bottom:4px;border-radius:8px;background:#35e0ff14;border:1px solid #35e0ff44}
 #tcBtn.on{background:#35e0ff;color:#0d1024}
 .vrf{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;margin-left:4px;border-radius:50%;background:#1e88e5;color:#fff;font-size:.7em;vertical-align:middle}
+/* f35: НОВЫЙ ГОД — весь сайт в зимнем оформлении (body.ny) */
+body.ny #landing,body.ny #app,body.ny{background:radial-gradient(ellipse at 20% 0%,#1d3b72 0,transparent 55%),radial-gradient(ellipse at 90% 10%,#0f5b4a 0,transparent 45%),radial-gradient(circle,#ffffff14 1px,transparent 1.5px) 0 0/34px 34px,linear-gradient(180deg,#081633,#0b1e3f 55%,#0a1630)!important;background-attachment:fixed!important}
+/* кнопки: красные с белой «снежной шапкой», второстепенные — ледяные */
+body.ny button:not(.sec):not(.x):not(.ctb):not(.bsb):not(.ttlb):not(.cpb):not(.sm.sec),body.ny .pill,body.ny .cta,body.ny .btn-o{position:relative;background:linear-gradient(180deg,#ef5350,#c62828 60%,#9b1c1c)!important;color:#fff!important;border:1px solid #ffcdd2aa!important;box-shadow:0 4px 14px #b71c1c66,inset 0 -2px 0 #0003!important}
+body.ny button:not(.sec):not(.x):not(.ctb):not(.bsb):not(.ttlb):not(.cpb):not(:disabled)::before,body.ny .pill::before,body.ny .cta::before,body.ny .btn-o::before{content:'';position:absolute;left:8%;right:8%;top:-5px;height:9px;border-radius:9px 9px 6px 6px;background:radial-gradient(circle at 20% 100%,#fff 3px,transparent 3.5px) 0 0/14px 9px,#fff;opacity:.95;pointer-events:none;box-shadow:0 1px 2px #0003}
+body.ny button.sec,body.ny .cta2{background:linear-gradient(180deg,#ffffff22,#bfe9ff18)!important;border:1px solid #bfe9ff88!important;color:#e9f7ff!important}
+body.ny button:disabled{filter:grayscale(.6) brightness(.85)}
+/* карточки и окна: ледяная рамка и иней */
+body.ny .cardw,body.ny .box,body.ny .acard,body.ny .room{border:1px solid #bfe9ff55!important;box-shadow:0 0 0 1px #ffffff10,0 10px 30px #0006,inset 0 1px 0 #ffffff30!important;background-image:linear-gradient(180deg,#ffffff0d,transparent 40%)!important}
+body.ny .cardw h3,body.ny .box h2,body.ny .box h3{text-shadow:0 0 12px #9fe8ff66}
+body.ny .cardw .ch h3::after{content:' ❄';font-size:.7em;opacity:.7}
+body.ny .inp{border-color:#bfe9ff66!important;background:#ffffff10!important}
+/* шапка, меню, подвал */
+body.ny .shead{background:linear-gradient(180deg,#0b2a5c,#0a1d40)!important;border-bottom:1px solid #bfe9ff44}
+body.ny .shead a.act{color:#ffd54f!important}
+body.ny .lfoot{background:linear-gradient(180deg,#0a1d40,#06122b)!important}
+body.ny .lfoot::before{content:'🎄 С Новым годом! 🎄';display:block;text-align:center;font-weight:800;color:#ffd54f;padding:10px 0 0;letter-spacing:.5px}
+/* поле: снежные клетки, праздничная рамка, надпись в центре */
+body.ny #board{box-shadow:0 0 0 2px #c62828,0 0 0 5px #fff,0 0 0 7px #2e7d32,0 0 50px #9fe8ff55,0 20px 60px #000a!important}
+body.ny .cell{box-shadow:inset 0 3px 0 #ffffffcc}
+body.ny .cell.corner{background:linear-gradient(180deg,#e3f2fd,#bbdefb)!important}
+body.ny #center{background:radial-gradient(circle,#ffffff12 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(180deg,#0b2a5c,#0a1d40)!important}
+body.ny #center::before{content:'🎄 С Новым годом! 🎄';position:absolute;left:0;right:0;bottom:6px;text-align:center;font-weight:800;font-size:13px;color:#ffd54f;opacity:.85;pointer-events:none}
+body.ny #center{position:relative}
+/* игроки: ёлочные игрушки */
+body.ny .pl{border:1px solid #ffffff30!important;background-image:linear-gradient(180deg,#ffffff10,transparent)!important}
+body.ny .pl .av{box-shadow:0 0 0 3px #fff,0 0 0 5px #c62828,0 0 14px #ffd54f88}
+body.ny .pl.cur,body.ny .pl.act{box-shadow:0 0 0 2px #ffd54f,0 0 18px #ffd54f88!important}
+/* всплывающие сообщения и значки */
+body.ny .toast{background:linear-gradient(90deg,#c62828,#2e7d32)!important;color:#fff!important;border:1px solid #fff6}
+body.ny .rtag{box-shadow:0 0 0 1px #fff6}
+body.ny .avc{box-shadow:0 0 0 3px #fff,0 0 0 5px #c62828}
+body.ny .nyb{background:linear-gradient(90deg,#c62828,#2e7d32 60%,#1565c0)}
+body.ny .mhero h1::after,body.ny .page>.mhero h1::after{content:' 🎁'}
+body.ny #holfx{display:none!important} /* Новый год важнее Хэллоуина */
+html.lite body.ny{background:#0b1e3f!important}
+html.lite body.ny button::before{display:none}
 </style>
 </head>
 <body>
@@ -7064,7 +7107,7 @@ const PAGES={
     const top=(DB.top||[]).slice(0,10);
     const saved=localStorage.getItem(SAVE_KEY);
     return `${!u.banned&&(banLeft(u)||muteLeft(u))?`<div class="page" style="padding-bottom:0"><div class="banbox">${banLeft(u)?`⛔ Вы временно заблокированы создателем ещё на ${leftTxt(banLeft(u))}`:`🔇 Чат для вас закрыт создателем ещё на ${leftTxt(muteLeft(u))}`}</div></div>`:''}${u.banned?'<div class="page" style="padding-bottom:0"><div class="banbox">⛔ <b>Ваш аккаунт заблокирован создателем игры.</b> Вы не можете писать в чат, отправлять сообщения и создавать или заходить в игры по сети.</div></div>':''}<div class="page cols gcols"><div>
-      ${annHTML()}<div class="cardw"><div class="ch"><h3>Мой прогресс</h3><a data-go="profile" class="muted" style="cursor:pointer">профиль</a></div>
+      ${nyBannerHTML()}${annHTML()}<div class="cardw"><div class="ch"><h3>Мой прогресс</h3><a data-go="profile" class="muted" style="cursor:pointer">профиль</a></div>
         <div style="display:flex;gap:14px;align-items:center">${avc(u,56)}<div style="flex:1"><b>${rk[2]} ${rk[1]}</b> · уровень ${li.lvl}
         <div class="bar" style="margin-top:6px"><i style="width:${li.cur/li.need*100}%"></i></div><div class="muted">${li.need-li.cur} XP до ур. ${li.lvl+1}</div></div></div>
         <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:14px"><span>🏆 Рейтинг: <b>${li.lvl>=10?(u.rating||1000):'с 10 ур.'}</b>${li.lvl>=10?' <a data-act="rankedRoom" style="color:#3b8fd6;cursor:pointer;margin-left:6px">▶ Рейтинговая игра</a>':''}</span><span>${isVip(u)?`<span class="vipb">VIP</span> ещё ${vipLeft(u)}`:'<a data-act="mtabgo" data-t="vip" style="color:#ff8a3d;cursor:pointer">👑 Купить VIP</a>'}</span></div></div>
@@ -8884,6 +8927,27 @@ const nyDoubleXP=()=>{ const {mo,d}=nyDate(); return NY_ON&&((mo===11&&d===31)||
 const nyTourKey=()=>'nyt_'+NY_YEAR();
 const chanceName=()=>NY_ON?'Подарок Деда Мороза':HOLIDAY==='halloween'?'Тыква-сюрприз':HOLIDAY==='bday'?'Подарок':'Шанс';
 const nyFx=()=>NY_ON&&!THEME.noNy; // игрок может выключить новогоднее оформление у себя
+// ====== НОВЫЙ ГОД: праздничные надписи на кнопках, в меню и заголовках (только пока включено новогоднее оформление) ======
+const NY_TEXT={'Играть':'🎄 Играть','ИГРАТЬ':'🎄 ИГРАТЬ','Друзья':'⛄ Друзья','Инвентарь':'🧦 Инвентарь','Маркет':'🎁 Маркет','Профиль':'🎅 Профиль','Правила':'📜 Правила',
+  'Добро пожаловать в Кубитал.':'🎄 С Новым годом! Добро пожаловать в Кубитал.','Начать игру':'🎄 Начать игру','Как играть?':'❄️ Как играть?','Создать комнату':'🎄 Создать комнату','Создать игру':'🎄 Создать игру',
+  '🎲 Бросить кубики':'❄️ Бросить кубики','Завершить ход ➜':'🎅 Завершить ход ➜','Ход сделан':'⛄ Ход сделан','Ваш ход!':'🎄 Ваш ход!','Вперёд, к новым победам!':'Дед Мороз верит в вас!',
+  'Мой прогресс':'⭐ Мой прогресс','Задания':'🎁 Задания','Ожидают игры':'🎄 Ожидают игры','Купить':'🎁 Купить','КУПИТЬ':'🎁 КУПИТЬ','Продать':'🦌 Продать','Новая игра':'🎄 Новая игра',
+  'Мой инвентарь':'🧦 Мой инвентарь','Ваш баланс':'💰 Новогодний баланс','Сдаться':'🏳 Сдаться','В меню':'🏠 В меню','Ещё раз':'🔁 Ещё раз','Закрыть':'❄️ Закрыть',
+  'Сохранить':'💾 Сохранить','Предложить':'🎁 Предложить','Принять':'🤝 Принять','Отклонить':'✕ Отклонить','Выйти':'🚪 Выйти','Оформление':'🎨 Оформление'};
+function nyTextNode(t){ const p=t.parentElement; if(!p||p.closest('[data-notr],script,style,textarea,#log,.gcl')) return; const v=t.nodeValue, k=v.trim(); const n=NY_TEXT[k]; if(n&&n!==k) t.nodeValue=v.replace(k,n); }
+function nyTextTree(root){ if(!nyFx()||!root) return; if(root.nodeType===3) return nyTextNode(root); if(root.nodeType!==1) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n; const L=[]; while((n=w.nextNode())) L.push(n); L.forEach(nyTextNode); }
+new MutationObserver(ms=>{ if(!nyFx()) return; for(const m of ms){ if(m.type==='characterData') nyTextNode(m.target); else m.addedNodes.forEach(nyTextTree); } }).observe(document.body,{childList:true,subtree:true,characterData:true});
+// зимнее поле: свои новогодние названия компаний (только на «Классике»)
+const NY_PROPS=[['Пекарня «Пряник»','🍪'],['Кофейня «Какао»','☕'],['Почта Деда Мороза','✉️'],['Сани «Тройка»','🛷'],['Прокат лыж','🎿'],['Ателье «Снегурочка»','👗'],['Валенки «Тепло»','🥾'],['Часы «Полночь»','🕛'],
+  ['Пиццерия «Ёлка»','🍕'],['Бургерная «Мороз»','🍔'],['Суши «Снежок»','🍣'],['Кинотеатр «Зимняя сказка»','🎬'],['Студия «Мишура»','🎨'],['Лейбл «Бубенцы»','🔔'],['Связь «Северное сияние»','📡'],['Облако «Снегопад»','☁️'],['Соцсеть «Открытка»','💌'],
+  ['Автозавод «Олень»','🦌'],['Электро «Гирлянда»','💡'],['Космос «Звезда»','⭐'],['Биржа «Подарок»','🎁'],['Банк «Мешок Деда Мороза»','💰']];
+const NY_RAILS=[['Экспресс «Север»','🚂'],['Экспресс «Метель»','🚂'],['Экспресс «Вьюга»','🚂'],['Экспресс «Иней»','🚂']], NY_UTILS=[['Тёплая энергосеть','⚡'],['Горячий водоканал','💧']];
+function nyNames(){ if(typeof CUR_MAP!=='undefined'&&CUR_MAP!=='classic') return; let pi=0,ri=0,ui=0; const on=nyFx();
+  BASE_CELLS.forEach((c,i)=>{ const v=c.type==='prop'?NY_PROPS[pi++]:c.type==='rail'?NY_RAILS[ri++]:c.type==='util'?NY_UTILS[ui++]:null; if(!v) return; if(on){ c.name=v[0]; c.ic=v[1]; } else { c.name=ORIG_CELLS[i][0]; c.ic=ORIG_CELLS[i][1]; } }); }
+function nyBannerHTML(){ if(!nyFx()) return ''; const d=new Date(), ny=new Date(d.getFullYear()+(d.getMonth()===0?0:1),0,1), left=Math.ceil((ny-d)/86400000);
+  return `<div class="annb nyb"><span class="annic">🎄</span><div><b>${d.getMonth()===0?'С Новым годом!':`До Нового года ${left} дн.`}</b><br><span>Новогодние кейсы, адвент-календарь, праздничные задания${NY_ON?' и двойной опыт 31 декабря – 2 января':''}</span></div></div>`; }
+
 function applyNY(){
   document.body.classList.toggle('ny',nyFx());
   let sn=document.getElementById('snow');
@@ -8892,7 +8956,9 @@ function applyNY(){
     document.body.appendChild(sn); }
   if(!nyFx()&&sn) sn.remove();
   BASE_CELLS.forEach(c=>{ if(c.type==='chance'){ c.name=chanceName(); c.ic=NY_ON?'🎁':HOLIDAY==='halloween'?'🎃':HOLIDAY==='bday'?'🎁':'❓'; } });
+  try{ nyNames(); }catch(e){} // зимние названия компаний
   if(!G) try{ buildBoard(); }catch(e){}
+  if(nyFx()) setTimeout(()=>nyTextTree(document.body),0);
   ensureTasksNY();
 }
 // новогодние задания: в день одно из них заменяет обычное

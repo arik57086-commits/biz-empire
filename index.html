@@ -3155,6 +3155,18 @@ body.ny #holfx{display:none!important} /* Новый год важнее Хэл�
 html.lite body.ny{background:#0b1e3f!important}
 html.lite body.ny button::before{display:none}
 .regvip{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#ffd23f33,#ff8a3d22);border:1px solid #ffd23f88;font-size:14px}
+/* f37: реалистичный снег — пушистые шапки на кнопках, карточках и поле; мягкие снежинки */
+body.ny{--snowcap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 72' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.45' stop-color='%23f6f9fd'/%3E%3Cstop offset='.8' stop-color='%23dbe6f3'/%3E%3Cstop offset='1' stop-color='%23b8cbe2'/%3E%3C/linearGradient%3E%3CradialGradient id='h' cx='.4' cy='.2' r='.75'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='d' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23eef4fb'/%3E%3Cstop offset='1' stop-color='%23bcd0e7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M3 40 C-2 28 6 16 18 18 C22 6 38 3 46 12 C52 2 70 1 77 11 C85 1 103 2 110 11 C118 1 136 1 143 10 C151 1 169 2 176 11 C184 3 202 3 208 13 C216 6 232 10 234 22 C242 26 241 38 236 44 C236 52 228 54 226 47 C214 50 204 49 196 50 C186 51 176 50 166 51 C156 52 146 51 136 52 C124 53 112 51 100 52 C88 53 76 51 64 52 C52 53 40 51 30 50 C20 50 12 48 8 46 C4 45 2 43 3 40 Z'/%3E%3Cpath fill='url(%23d)' d='M212 46 C214 58 218 64 220 52 Z M182 48 C182 64 188 70 191 50 Z M146 50 C147 60 152 64 154 51 Z M104 50 C104 66 110 71 113 51 Z M70 50 C71 60 75 63 77 50 Z M38 48 C38 62 44 66 47 49 Z M14 45 C15 54 19 56 21 46 Z'/%3E%3Cpath fill='url(%23h)' d='M16 22 C40 10 80 9 120 14 C160 9 200 10 226 22 C200 30 160 25 120 27 C80 25 40 30 16 22 Z'/%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='30' cy='24' r='1.6'/%3E%3Ccircle cx='58' cy='15' r='1.1'/%3E%3Ccircle cx='92' cy='20' r='1.4'/%3E%3Ccircle cx='126' cy='13' r='1'/%3E%3Ccircle cx='160' cy='21' r='1.5'/%3E%3Ccircle cx='196' cy='17' r='1.1'/%3E%3Ccircle cx='218' cy='27' r='1'/%3E%3Ccircle cx='76' cy='33' r='1'/%3E%3Ccircle cx='140' cy='35' r='1.2'/%3E%3Ccircle cx='182' cy='34' r='0.9'/%3E%3C/g%3E%3Cg fill='%239fb9d8' opacity='.55'%3E%3Ccircle cx='48' cy='44' r='1.1'/%3E%3Ccircle cx='120' cy='45' r='1.2'/%3E%3Ccircle cx='170' cy='45' r='1'/%3E%3Ccircle cx='90' cy='41' r='.9'/%3E%3Ccircle cx='206' cy='42' r='1'/%3E%3C/g%3E%3C/svg%3E")}
+body.ny button:not(.sec):not(.x):not(.ctb):not(.bsb):not(.ttlb):not(.cpb):not(:disabled)::before,body.ny .pill::before,body.ny .cta::before,body.ny .btn-o::before{left:-7px!important;right:-7px!important;top:-46%!important;height:88%!important;min-height:18px;border-radius:0!important;background:var(--snowcap) center/100% 100% no-repeat!important;opacity:1!important;box-shadow:none!important;filter:drop-shadow(0 2px 1.5px #0b1e3f55);z-index:1}
+body.ny .cardw{position:relative}
+body.ny .cardw:before{display:block!important;left:-5px!important;right:-5px!important;top:-13px!important;height:26px!important;border-radius:0!important;background:var(--snowcap) center/100% 100% no-repeat!important;opacity:1!important;filter:drop-shadow(0 2px 2px #0b1e3f66);pointer-events:none;z-index:2}
+body.ny #board::before{content:'';position:absolute;left:-10px;right:-10px;top:-30px;height:36px;background:var(--snowcap) center/100% 100% no-repeat;filter:drop-shadow(0 3px 3px #0b1e3f77);pointer-events:none;z-index:6}
+body.ny .pl{position:relative}
+body.ny .pl::before{content:'';position:absolute;left:-4px;right:-4px;top:-10px;height:22px;background:var(--snowcap) center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px #0b1e3f66);pointer-events:none;z-index:2}
+body.ny #snow i.sf{top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 38%,rgba(255,255,255,.65) 58%,transparent 72%);opacity:var(--o);filter:blur(var(--b));text-shadow:none;animation:sfall var(--d) linear infinite;animation-delay:var(--dl);will-change:transform}
+@keyframes sfall{0%{transform:translate(0,-4vh)}25%{transform:translate(var(--sw),24vh)}50%{transform:translate(0,52vh)}75%{transform:translate(calc(var(--sw) * -1),80vh)}100%{transform:translate(0,108vh)}}
+html.lite body.ny #snow i.sf{filter:none}
+html.lite body.ny .cardw:before,html.lite body.ny .pl::before{filter:none}
 </style>
 </head>
 <body>
@@ -8963,7 +8975,9 @@ function applyNY(){
   document.body.classList.toggle('ny',nyFx());
   let sn=document.getElementById('snow');
   if(nyFx()&&!sn){ sn=document.createElement('div'); sn.id='snow'; sn.setAttribute('aria-hidden','true');
-    sn.innerHTML=Array.from({length:36},(_,i)=>`<i style="left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:-${Math.random()*14}s;font-size:${9+Math.random()*12}px;opacity:${.45+Math.random()*.5}">${i%3?'❄':'•'}</i>`).join('');
+    // мягкие снежинки трёх «слоёв»: дальние — мелкие и размытые, ближние — крупные; каждая покачивается на ветру
+    sn.innerHTML=Array.from({length:isLite()?28:72},()=>{ const far=Math.random(), s=(1.5+far*far*6).toFixed(1);
+      return `<i class="sf" style="left:${(Math.random()*104-2).toFixed(1)}%;--s:${s}px;--d:${(16-far*9+Math.random()*4).toFixed(1)}s;--dl:-${(Math.random()*20).toFixed(1)}s;--o:${(0.35+far*0.6).toFixed(2)};--b:${far<0.35?1.2:far<0.7?0.4:0}px;--sw:${(10+Math.random()*30).toFixed(0)}px"></i>`; }).join('');
     document.body.appendChild(sn); }
   if(!nyFx()&&sn) sn.remove();
   BASE_CELLS.forEach(c=>{ if(c.type==='chance'){ c.name=chanceName(); c.ic=NY_ON?'🎁':HOLIDAY==='halloween'?'🎃':HOLIDAY==='bday'?'🎁':'❓'; } });

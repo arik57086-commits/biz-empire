@@ -280,17 +280,17 @@ const ACTIONS={
   // ---- промокоды: создатель создаёт, игрок вводит один раз ----
   async promoCreate(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников');
     const code=String(b.code||'').toUpperCase().trim(); if(!/^[A-Z0-9]{3,20}$/.test(code)) fail('Код — 3–20 латинских букв или цифр');
-    const items=(b.items||[]).map(String).filter(id=>ITEMS.some(x=>x.id===id&&x.id!=='tok_default')).slice(0,6), coins=Math.max(0,Math.min(1000,r2(+b.coins||0))), xp=Math.max(0,Math.min(5000,Math.floor(+b.xp||0)));
+    const items=(b.items||[]).map(String).filter(id=>ITEMS.some(x=>x.id===id&&x.id!=='tok_default')).slice(0,6), coins=Math.max(0,Math.min(1000,r2(+b.coins||0))), xp=Math.max(0,Math.min(5000,Math.floor(+b.xp||0))), vip=Math.max(0,Math.min(30,Math.floor(+b.vip||0)));
     const max=Math.max(1,Math.min(100000,Math.floor(+b.max||1))), days=Math.max(1,Math.min(365,Math.floor(+b.days||30)));
-    if(!items.length&&!coins&&!xp) fail('Добавьте награду: предмет, монеты или опыт');
-    return tx(env,async t=>{ if(await t.get('promos/'+code)) fail('Такой код уже есть'); t.create('promos/'+code,{code,items,coins,xp,max,used:0,until:Date.now()+days*86400000,by:uid,created:Date.now()}); return {code}; }); },
+    if(!items.length&&!coins&&!xp&&!vip) fail('Добавьте награду: предмет, монеты, опыт или VIP');
+    return tx(env,async t=>{ if(await t.get('promos/'+code)) fail('Такой код уже есть'); t.create('promos/'+code,{code,items,coins,xp,vip,max,used:0,until:Date.now()+days*86400000,by:uid,created:Date.now()}); return {code}; }); },
   async promoDelete(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const code=String(b.code||'').toUpperCase();
     return tx(env,async t=>{ if(!await t.get('promos/'+code)) fail('Нет такого кода'); t.del('promos/'+code); return {code}; }); },
   async promoUse(env,uid,b){ const code=String(b.code||'').toUpperCase().trim(); if(!/^[A-Z0-9]{3,20}$/.test(code)) fail('Нет такого промокода');
     const res=await tx(env,async t=>{ const p=await t.get('promos/'+code); if(!p) fail('Нет такого промокода'); if(p.until<Date.now()) fail('Срок промокода закончился'); if((p.used||0)>=p.max) fail('Промокод уже использовали все');
       const u=await getUser(t,uid); const used=u.srv.promos=u.srv.promos||[]; if(used.includes(code)) fail('Вы уже вводили этот промокод');
-      used.push(code); (p.items||[]).forEach(id=>addItem(u,id)); u.coins=r2(u.coins+(p.coins||0)); saveEco(t,uid,u); t.update('promos/'+code,{used:(p.used||0)+1},['used']);
-      return {items:p.items||[],coins:p.coins||0,xp:p.xp||0,user:pub(u)}; });
+      used.push(code); (p.items||[]).forEach(id=>addItem(u,id)); u.coins=r2(u.coins+(p.coins||0)); if(p.vip>0) u.vipUntil=Math.max(Date.now(),u.vipUntil||0)+p.vip*86400000; saveEco(t,uid,u); t.update('promos/'+code,{used:(p.used||0)+1},['used']);
+      return {items:p.items||[],coins:p.coins||0,xp:p.xp||0,vip:p.vip||0,user:pub(u)}; });
     await bump(env,{promos:1}); return res; },
   // ---- «Приведи друга»: новичок (аккаунт младше 7 дней) один раз указывает ник того, кто его позвал ----
   async refSet(env,uid,b){ const nick=String(b.nick||'').toLowerCase().replace(/^@/,'').trim(); if(!/^[a-z0-9_]{3,16}$/.test(nick)) fail('Нет игрока с таким ником');

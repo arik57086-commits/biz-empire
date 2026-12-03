@@ -1250,6 +1250,9 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+🔗 Ссылка=🔗 Link
+Вам подарен VIP!=You got VIP as a gift!
+🎁 Войдите или зарегистрируйтесь — и подарок по ссылке придёт сам=🎁 Sign in or register — the gift from the link will arrive automatically
 С Новым годом!=Happy New Year!
 Дед Мороз верит в вас!=Santa believes in you!
 До Нового года=Days until New Year:
@@ -7541,6 +7544,7 @@ const ADMIN_ACT={
   aRating:el=>{ const r=admAcc(el); if(!r) return; r.a.rating=Math.max(0,Math.floor(+r.c.querySelector('[data-f=rating]').value||0)); admDone(`Рейтинг ${r.a.name}: ${r.a.rating}`,r.a); }
 };
 const ACT={
+promoLink:el=>{ const l=promoLink(el.dataset.c); try{ navigator.clipboard.writeText(l); }catch(e){} askText('🔗 Ссылка с промокодом',l,{ok:'Готово',note:'Ссылка скопирована. Кто перейдёт по ней и войдёт в аккаунт, получит награду кода автоматически — один раз на аккаунт, пока не кончатся активации или срок.'}); },
   offer:el=>offerMake(el.dataset.l),
   offerOk:async el=>{ if(!await askConfirm('Продать по этой цене?','Продать')) return; const j=await apiTry('offerAccept',{id:el.dataset.o}); if(j){ SFX.coin&&SFX.coin(); toast(`✔ Продано за ${fmtC(j.price)}`); loadOffers(); } },
   offerNo:async el=>{ const j=await apiTry('offerDecline',{id:el.dataset.o}); if(j){ toast('Предложение отклонено'); loadOffers(); } },
@@ -8049,7 +8053,7 @@ async function onSignedIn(){
   await loadFriends().catch(()=>{});
   if(PAGE==='auth'||PAGE==='home') go('games'); else renderSite();
   loadTop(); loadBoards(); loadFans(); if(isAdminUser()) adminLoad(); checkSeasonAward(me()); setTimeout(()=>checkClanWar(me()),6000); setTimeout(tourAutoTick,7000);
-  listenLobby(); rejoinMyRoom(); listenLots(); listenGlobalChat(); listenDM(); listenMe(); listenGifts(); listenClan(); listenOffers(); watchOrders(); heartbeat(); dailyLogin(me()); checkWeekendAward(me()); checkNyTourAward(me()); setTimeout(maybeRefFromLink,4000); joinFromLink();
+  listenLobby(); rejoinMyRoom(); listenLots(); listenGlobalChat(); listenDM(); listenMe(); listenGifts(); listenClan(); listenOffers(); watchOrders(); heartbeat(); dailyLogin(me()); checkWeekendAward(me()); checkNyTourAward(me()); setTimeout(maybeRefFromLink,4000); setTimeout(maybePromoFromLink,5000); joinFromLink();
 }
 if(FB){
   setTimeout(listenNY,0); // после загрузки всего скрипта
@@ -9068,21 +9072,29 @@ async function downloadBackup(){
 async function usePromo(){
   const u=me(); if(!u) return go('auth'); if(!srvOn()) return toast('Промокоды работают с подключённым сервером');
   const v=await askText('🎟 Промокод','',{ok:'Активировать',note:'Введите код — например, из нашего Telegram-канала или от друга.'}); if(!v) return;
-  const j=await apiTry('promoUse',{code:String(v).trim()}); if(!j) return;
-  if(j.xp) u.xp+=j.xp; saveDB(); renderSite(); SFX.buy(); if(nyFx()) fireworks(2000);
-  const parts=[...(j.items||[]).map(id=>`${item(id).ic} ${esc(item(id).n)}`),j.coins?fmtC(j.coins):'',j.xp?`+${j.xp} XP`:''].filter(Boolean);
-  $('#modal').innerHTML=`<div class="ov" id="prov"><div class="box lt" style="width:340px;text-align:center"><div style="font-size:48px">🎟</div><h2 style="margin:4px 0">Промокод активирован!</h2><p>${parts.join('<br>')}</p><button id="prok">Отлично!</button></div></div>`;
+  applyPromo(String(v).trim());
+}
+async function applyPromo(code){ const u=me(); if(!u) return;
+  const j=await apiTry('promoUse',{code}); if(!j) return;
+  if(j.xp) u.xp+=j.xp; saveDB(); renderSite(); SFX.buy(); fireworks(2000);
+  const parts=[j.vip?`👑 <b>VIP на ${j.vip} ${j.vip===1?'день':j.vip<5?'дня':'дней'}</b>`:'',...(j.items||[]).map(id=>`${item(id).ic} ${esc(item(id).n)}`),j.coins?fmtC(j.coins):'',j.xp?`+${j.xp} XP`:''].filter(Boolean);
+  $('#modal').innerHTML=`<div class="ov" id="prov"><div class="box lt" style="width:340px;text-align:center"><div style="font-size:48px">${j.vip?'👑':'🎟'}</div><h2 style="margin:4px 0">${j.vip?'Вам подарен VIP!':'Промокод активирован!'}</h2><p>${parts.join('<br>')}</p><button id="prok">Отлично!</button></div></div>`;
   $('#prok').onclick=closeModal;
 }
+// специальная ссылка ?promo=КОД: код запоминается и срабатывает сам после входа (один раз на аккаунт — это проверяет сервер)
+(function(){ try{ const q=new URLSearchParams(location.search), c=(q.get('promo')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
+  if(c){ localStorage.setItem('kub_promo',c); setTimeout(()=>{ if(!me()) toast('🎁 Войдите или зарегистрируйтесь — и подарок по ссылке придёт сам'); },2500); q.delete('promo'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); } }catch(e){} })();
+async function maybePromoFromLink(){ const c=localStorage.getItem('kub_promo'), u=me(); if(!c||!u||!srvOn()) return; localStorage.removeItem('kub_promo'); applyPromo(c); }
+const promoLink=code=>`${SITE_URL}?promo=${encodeURIComponent(code)}`;
 async function loadPromos(){ if(!isAdminUser()||!FB) return; try{ DB.promos=(await FB.db.collection('promos').get()).docs.map(d=>d.data()).sort((a,b)=>b.created-a.created); if(PAGE==='admin') renderSite(); }catch(e){ console.error('promos',e); } }
 function promosHTML(){ const L=DB.promos||[], opts=ITEMS.filter(x=>x.id!=='tok_default').map(x=>`<option value="${x.id}">${x.ic} ${esc(x.n)}</option>`).join('');
   return `<div class="cardw"><h3>🎟 Промокоды</h3>
     <div class="admrow"><input class="inp" id="pcCode" placeholder="КОД, например NEWYEAR" style="width:180px;text-transform:uppercase"><select class="inp" id="pcItem" style="width:220px"><option value="">— без предмета —</option>${opts}</select>
-      <input class="inp" id="pcXp" type="number" placeholder="опыт" style="width:90px"><input class="inp" id="pcCoins" type="number" placeholder="монеты" style="width:90px"><input class="inp" id="pcMax" type="number" placeholder="активаций" value="100" style="width:100px"><input class="inp" id="pcDays" type="number" placeholder="дней" value="30" style="width:80px"><button class="sm" data-act="promoNew">Создать</button></div>
-    ${L.length?L.map(p=>`<div class="errrow"><b>${esc(p.code)}</b> — ${[...(p.items||[]).map(id=>item(id).ic+' '+esc(item(id).n)),p.xp?'+'+p.xp+' XP':'',p.coins?fmtC(p.coins):''].filter(Boolean).join(', ')}
+      <input class="inp" id="pcXp" type="number" placeholder="опыт" style="width:90px"><input class="inp" id="pcCoins" type="number" placeholder="монеты" style="width:90px"><input class="inp" id="pcVip" type="number" placeholder="VIP дней" style="width:100px" title="Сколько дней VIP получит игрок (до 30)"><input class="inp" id="pcMax" type="number" placeholder="активаций" value="100" style="width:100px"><input class="inp" id="pcDays" type="number" placeholder="дней" value="30" style="width:80px"><button class="sm" data-act="promoNew">Создать</button></div>
+    ${L.length?L.map(p=>`<div class="errrow"><b>${esc(p.code)}</b> — ${[...(p.items||[]).map(id=>item(id).ic+' '+esc(item(id).n)),p.xp?'+'+p.xp+' XP':'',p.coins?fmtC(p.coins):'',p.vip?'👑 VIP на '+p.vip+' дн.':''].filter(Boolean).join(', ')} <button class="sm" data-act="promoLink" data-c="${esc(p.code)}">🔗 Ссылка</button>
       <br><span class="muted">использовано ${p.used||0} из ${p.max} · до ${new Date(p.until).toLocaleDateString(LOC)}</span> <button class="sm red" data-act="promoDel" data-c="${esc(p.code)}">Удалить</button></div>`).join(''):'<p class="muted">Кодов пока нет. Игроки вводят код кнопкой «🎟 Промокод» в инвентаре.</p>'}</div>`; }
 async function promoNew(){ const code=($('#pcCode').value||'').trim().toUpperCase(), it=$('#pcItem').value;
-  const j=await apiTry('promoCreate',{code,items:it?[it]:[],xp:+$('#pcXp').value||0,coins:+$('#pcCoins').value||0,max:+$('#pcMax').value||1,days:+$('#pcDays').value||30});
+  const j=await apiTry('promoCreate',{code,items:it?[it]:[],xp:+$('#pcXp').value||0,coins:+$('#pcCoins').value||0,vip:+$('#pcVip').value||0,max:+$('#pcMax').value||1,days:+$('#pcDays').value||30});
   if(j){ toast(`✔ Промокод ${j.code} создан`); loadPromos(); } }
 
 // ====== «ПРИВЕДИ ДРУГА» ======

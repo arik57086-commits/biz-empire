@@ -1250,6 +1250,21 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+💡 Что предложить?=💡 What to offer?
+🎵 Фоновая музыка=🎵 Background music
+💬 Предложения цены=💬 Price offers
+Отказать=Decline
+🚫 Заблокировать=🚫 Block
+✅ Разблокировать=✅ Unblock
+🚫 Чёрный список=🚫 Blocklist
+🏁 Итоги сезона=🏁 Season results
+Итоги сезона=Season results
+очков=points
+лига=league
+лучшая аренда=best rent
+Вперёд!=Let's go!
+✔ Проверенный=✔ Verified
+Отправить сейчас=Send now
 🤖 Игра с ботами=🤖 Play with bots
 Скряга=Miser
 Азартный=Gambler
@@ -3085,6 +3100,10 @@ html.lite .prof.stars,html.lite .bgp.stars{animation:none}
 /* f33: 5–6 игроков — карточки слева компактнее */
 #players.p5 .pl{zoom:.82}#players.p6 .pl{zoom:.7}
 #players.p5 .pl .tag+.tag,#players.p6 .pl .tag+.tag{display:none}
+/* f34: командный чат, проверенный, музыка */
+#tchat{font-size:13px;line-height:1.5;padding:4px 8px;margin-bottom:4px;border-radius:8px;background:#35e0ff14;border:1px solid #35e0ff44}
+#tcBtn.on{background:#35e0ff;color:#0d1024}
+.vrf{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;margin-left:4px;border-radius:50%;background:#1e88e5;color:#fff;font-size:.7em;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -3924,7 +3943,7 @@ function recFrame(){
   if(last&&last.t===t) FR.list[FR.list.length-1]=f; else if(FR.list.length<FR_MAX) FR.list.push(f);
 }
 function render(){
-  if(!G) return; try{ recFrame(); }catch(e){} try{ turnSignal(); }catch(e){}
+  if(!G) return; try{ recFrame(); }catch(e){} try{ turnSignal(); }catch(e){} try{ teamChatDraw(); }catch(e){}
   const m=M();
   const rl=OPT().rounds||m.rounds; $('#minfo').textContent=`${m.ic} ${m.n}${rl?` · круг ${Math.min(G.round||1,rl)} из ${rl}`:''}`;
   $('#players').classList.toggle('p5',G.players.length===5); $('#players').classList.toggle('p6',G.players.length>=6);
@@ -3934,7 +3953,7 @@ function render(){
     const act=p.id===G.cur&&!G.over;
     return `<div class="pl ${act?'active':''} ${p.out?'out':''} ${plMenu===p.id?'open':''}" data-pid="${p.id}" style="${act?`background:linear-gradient(135deg,${p.color},${p.color}cc)`:''}">
       <div class="av" style="background:${p.color}">${ctokOk(p.ctok)?ctokHTML(p.ctok,'78%'):p.skin||avLetter(p)}</div>
-      <div class="nm">${G.online&&p.uid&&!p.out?dot(isOnlineUid(p.uid))+' ':''}${p.vip?'<span title="VIP" style="color:#ffd54f">★</span> ':''}${esc(p.name)}${p.bot?' 🤖':''}</div>
+      <div class="nm">${G.online&&p.uid&&!p.out?dot(isOnlineUid(p.uid))+' ':''}${p.vip?'<span title="VIP" style="color:#ffd54f">★</span> ':''}${esc(p.name)}${vrfTag(p.vrf)}${p.bot?' 🤖':''}</div>
       ${acc?`<div class="tag">${rankOf(levelInfo(acc.xp).lvl)[2]} ур. ${levelInfo(acc.xp).lvl}</div>`:''}
       ${p.rating!=null||p.streak>=2?`<div class="tag" style="opacity:1">${p.rating!=null?leagueOf(p.rating)[2]:''}${p.streak>=2?` <span style="color:#ff8a3d">🔥${p.streak}</span>`:''}</div>`:''}
       <div class="mn">${p.out?'Банкрот':fmt(p.money)}</div>${p.botSince&&!p.out?`<div class="tag" style="color:#ffb627;opacity:1">🤖 бот · ${Math.max(0,10-Math.floor((Date.now()-p.botSince)/60000))} мин</div>`:''}
@@ -4270,7 +4289,7 @@ function showTheme(){
     <h3>Цвет клеток поля</h3><div>${BOARDS.map(([k,n,c])=>`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`).join('')}</div>
     <h3>Темы поля из Маркета</h3><div>${PAID_BOARDS.map(([k,n,c,id])=>ownsTheme(id)?`<span class="swc ${THEME.bd===k?'sel':''}" data-bd="${k}" title="${n}" style="background:${c}"></span>`:`<span class="swc" data-lockth="${id}" title="${n} — купите в Маркете" style="background:${c};opacity:.45;position:relative;text-align:center;line-height:30px;font-size:13px">🔒</span>`).join('')}<div class="muted" style="font-size:12px">Океан, Лес, Космос, Неон, Золото — Маркет → «Фишки и темы»</div></div>
     <h3>Звук</h3><button class="${SND.on?'':'sec'}" data-snd="1">🔊 Включён</button><button class="${SND.on?'sec':''}" data-snd="0">🔇 Выключен</button>
-    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label>${NY_ON?`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-nyfx="1" ${THEME.noNy?"":"checked"} style="width:18px;height:18px"> 🎄 Новогоднее оформление (снег, гирлянды, салют)</label>`:""}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-adv="1" ${advisorOn()?'checked':''} style="width:18px;height:18px"> 🧭 Советник в партии (подсказки: что купить, где строить)</label>${quietHTML()}${playHTML()}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-keys="1" ${THEME.noKeys?'':'checked'} style="width:18px;height:18px"> ⌨ Горячие клавиши: Пробел — бросить, Enter — завершить ход, B — купить, T — обмен, Z — отменить</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
+    <h3>Игра</h3><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-ae="1" ${THEME.autoEnd?'checked':''} style="width:18px;height:18px"> Завершать ход автоматически через 3 секунды (если ничего не нажимали)</label><label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-bfx="1" ${THEME.noBfx?'':'checked'} style="width:18px;height:18px"> Эффекты скинов кубиков на всё поле</label>${NY_ON?`<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-nyfx="1" ${THEME.noNy?"":"checked"} style="width:18px;height:18px"> 🎄 Новогоднее оформление (снег, гирлянды, салют)</label>`:""}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-adv="1" ${advisorOn()?'checked':''} style="width:18px;height:18px"> 🧭 Советник в партии (подсказки: что купить, где строить)</label>${quietHTML()}${playHTML()}${musicHTML()}<label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-keys="1" ${THEME.noKeys?'':'checked'} style="width:18px;height:18px"> ⌨ Горячие клавиши: Пробел — бросить, Enter — завершить ход, B — купить, T — обмен, Z — отменить</label><div style="margin-top:8px">Графика: <button class="sm ${THEME.lite==null?'':'sec'}" data-lite="auto">Авто</button><button class="sm ${THEME.lite===true?'':'sec'}" data-lite="1">⚡ Облегчённая</button><button class="sm ${THEME.lite===false?'':'sec'}" data-lite="0">✨ Полная</button><div class="muted" style="font-size:12px">Облегчённая — без размытия, теней и фоновых анимаций: игра быстрее на телефоне. «Авто» включает её на телефонах. Сейчас: ${isLite()?'облегчённая':'полная'}.</div></div>
     <h3>Язык / Language</h3><button class="${LANG==='ru'?'':'sec'}" data-lang="ru" data-notr>🇷🇺 Русский</button><button class="${LANG==='en'?'':'sec'}" data-lang="en" data-notr>🇬🇧 English</button>
     <h3>Подсказки для новичков</h3><button class="sec" data-tutr="1">↺ Показать подсказки заново</button><button class="sec" data-tutgo="1">🎓 Пройти обучение</button>
     <p class="muted">Настройки сохраняются в этом браузере.</p><div style="text-align:center"><button id="thx">Готово</button></div></div></div>`;
@@ -4283,6 +4302,8 @@ function showTheme(){
       if(t.dataset.lockth){ toast(`🔒 ${item(t.dataset.lockth).n} — купите в Маркете за ${fmtC(item(t.dataset.lockth).val)}`); }
       if(t.dataset.snd){ setSound(t.dataset.snd==='1'); draw(); }
       if(t.dataset.nyfx){ THEME.noNy=!t.checked; applyTheme(); applyNY(); renderSite(); toast(THEME.noNy?'Новогоднее оформление выключено':'🎄 Новогоднее оформление включено'); }
+      if(t.dataset.music){ THEME.music=t.checked; applyTheme(); musApply(); }
+      if(t.dataset.thint){ THEME.tradeHint=t.checked; applyTheme(); }
       if(t.dataset.botspd){ THEME.botSpd=t.dataset.botspd; applyTheme(); draw(); }
       if(t.dataset.tsnd){ THEME.noTurnSnd=!t.checked; applyTheme(); }
       if(t.dataset.qon){ THEME.qOn=t.checked; applyTheme(); syncQuiet(); toast(t.checked?'🌙 Тихие часы включены':'Тихие часы выключены'); }
@@ -4443,7 +4464,7 @@ DB.dmIn=[]; DB.dmOut=[]; let dmUnsubs=[], dmOpen=null;
 function listenDM(){
   if(!FB||!me()||dmUnsubs.length) return;
   const col=FB.db.collection('dm');
-  dmUnsubs=[col.where('to','==',DB.session).onSnapshot(s=>{ const before=DB.dmIn.length; DB.dmIn=s.docs.map(d=>({id:d.id,...d.data()}));
+  dmUnsubs=[col.where('to','==',DB.session).onSnapshot(s=>{ const before=DB.dmIn.length; DB.dmIn=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>!isBlockedUid(m.from));
       if(DB.dmReady&&DB.dmIn.length>before){ const m=DB.dmIn.sort((a,b)=>b.at-a.at)[0]; if(m&&m.room&&!m.read) showInvite(m); else if(m&&!m.read&&dmOpen!==m.from){ SFX.pop(); toast(`✉️ ${m.name||'Сообщение'}: ${cleanChat(m.text).slice(0,40)}`); pushNote('✉️ '+(m.name||'Сообщение'),cleanChat(m.text).slice(0,100),'dm'); } }
       DB.dmReady=true; dmRefresh(); },e=>console.error('dm',e)),
     col.where('from','==',DB.session).onSnapshot(s=>{ DB.dmOut=s.docs.map(d=>({id:d.id,...d.data()})); dmRefresh(); },e=>console.error('dm',e))];
@@ -5298,6 +5319,7 @@ $('#chatBar').onsubmit=e=>{
   e.preventDefault(); const inp=$('#chatIn'), t=cleanChat(inp.value); if(!t||!G||!G.online) return;
   { const u=me(), bm=u&&chatBlockMsg(u); if(bm) return toast(bm); }
   if(!chatRateOk()) return; inp.value='';
+  if(TCHAT&&OPT().teams){ if(NET.role==='host') teamChatAdd(myPlayer(),t); else netSend({kind:'chat',text:t,name:(me()||{}).name||'',team:1}); return; }
   if(NET.role==='host') gameChatLog(myPlayer(),(me()||{}).name,t);
   else netSend({kind:'chat',text:t,name:(me()||{}).name||''});
 };
@@ -5317,7 +5339,7 @@ function gchatHTML(){
     <form class="gcf" id="gcf" autocomplete="off"><input class="inp" id="gcIn" maxlength="120" placeholder="Введите сообщение и нажмите Enter"><button type="submit">➤</button></form></div>`;
 }
 function gchatLines(adm){
-  return (DB.gchat||[]).map(m=>`<div><span class="muted" style="font-size:11px">${new Date(m.at).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}</span> <b style="color:${esc(m.color||'#3b8fd6')};cursor:pointer" data-uprof="${esc(m.uid||"")}">${esc(m.name||'игрок')}</b> — <span data-notr>${esc(cleanChat(m.text))}</span>${adm||m.uid===DB.session?` <a class="gdel" data-gdel="${m.id}" title="Удалить">✕</a>`:''}</div>`).join('')||'<div class="muted">Пока тихо. Напишите первым!</div>';
+  return (DB.gchat||[]).filter(m=>!isBlockedUid(m.uid)).map(m=>`<div><span class="muted" style="font-size:11px">${new Date(m.at).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'})}</span> <b style="color:${esc(m.color||'#3b8fd6')};cursor:pointer" data-uprof="${esc(m.uid||"")}">${esc(m.name||'игрок')}</b> — <span data-notr>${esc(cleanChat(m.text))}</span>${adm||m.uid===DB.session?` <a class="gdel" data-gdel="${m.id}" title="Удалить">✕</a>`:''}</div>`).join('')||'<div class="muted">Пока тихо. Напишите первым!</div>';
 }
 function drawGlobalChat(){ const el=$('#gcl'); if(!el) return; const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<40; el.innerHTML=gchatLines(isAdminUser()); if(atBottom||!drawGlobalChat.done){ el.scrollTop=el.scrollHeight; drawGlobalChat.done=true; } }
 async function sendGlobalChat(){
@@ -6284,7 +6306,7 @@ function drawTrade(msg=''){
   box.innerHTML=`<div class="th">${view?'Предложение обмена':'Договор'}<button class="x" data-tx="close">✕</button></div>
     <div class="tb">${side(A,TR.give,TR.mFrom,'a',view?'предлагает':'предлагаете')}${side(B,TR.get,TR.mTo,'b',view?'отдаёте взамен':'отдаёт')}</div>
     <div class="tf"><div class="sums"><b>${fmt(vA)}</b><span>Общая сумма</span><b>${fmt(vB)}</b></div><div class="tmsg">${msg}${TR.prev?`<div class="tprevn">${tradePreviewNote()}</div>`:""}</div>
-      ${TR.give.length||TR.get.length?`<button class="sec" data-tx="prev">${TR.prev?"↩ Поле как сейчас":"👁 Поле после обмена"}</button>`:""}
+      ${!view&&THEME.tradeHint?'<button class="sec" data-tx="hint">💡 Что предложить?</button>':''}      ${TR.give.length||TR.get.length?`<button class="sec" data-tx="prev">${TR.prev?"↩ Поле как сейчас":"👁 Поле после обмена"}</button>`:""}
       ${view?`<button data-tx="yes">✔ Принять</button><button class="red" data-tx="no">Отклонить</button>`
         :`<button data-tx="send">Предложить</button><button class="sec" data-tx="close">Отмена</button>`}</div>`;
   box.classList.add('on'); markTradeCells(); applyTradePreview();
@@ -6304,6 +6326,7 @@ $('#tradeBox').onclick=async e=>{
     if(k==='a') TR.mFrom=n; else TR.mTo=n; return drawTrade(); }
   const b=e.target.closest('[data-tx]'); if(!b) return; const x=b.dataset.tx;
   if(x==='close') return closeTrade();
+  if(x==='hint') return tradeSuggest();
   if(x==='yes'||x==='no'){ const r=TR.res; TR.res=null; closeTrade(); r&&r(x==='yes'); return; }
   if(x==='send'){
     const t={from:TR.A,to:TR.B,give:TR.give.slice(),get:TR.get.slice(),mFrom:TR.mFrom,mTo:TR.mTo,immFrom:TR.immFrom||0,immTo:TR.immTo||0};
@@ -6490,6 +6513,7 @@ function applyMyResult(){
     if(r.rd&&!SRVG()) a.rating=Math.max(0,(a.rating||1000)+r.rd);
     if(srvOn()&&G.online&&G.rid) claimReward(G.rid); else if(r.drop) addItem(a,r.drop);
     a.history=[{t:Date.now(),mode:G.mode,win:r.win,n:G.players.length},...(a.history||[])].slice(0,20);
+    monthStat(a,r,G.players.find(p=>p.uid===DB.session||p.acc===DB.session));
     weekStat(a,r,G.players.find(p=>p.uid===DB.session||p.acc===DB.session)); if(r.drop&&!(srvOn()&&G.online)) weekDrop(r.drop);
     h2hAdd(a); if(r.win&&G.online&&G.turnNo){ a.life=a.life||{}; a.life.fastWin=Math.min(a.life.fastWin||1e9,G.turnNo); }
     const meP={acc:DB.session};
@@ -6665,7 +6689,7 @@ function hostHandleAction(a){
   if(G&&G.over&&a.kind==='drop'){ setDrop(a.uid,a.drop); return; }
   if(!G||G.over) return;
   const p=G.players.find(x=>x.uid===a.uid);
-  if(a.kind==='chat'){ gameChatLog(p,a.name,a.text); return; }
+  if(a.kind==='chat'){ if(a.team&&p&&OPT().teams) teamChatAdd(p,a.text); else gameChatLog(p,a.name,a.text); return; }
   if(!p) return;
   p.afk=0; if(p.botSince) stopBot(p); // игрок на связи
   if(G.kick&&G.kick[p.id]){ delete G.kick[p.id]; log(`${pn(p)} вернулся — голосование за исключение отменено`); }
@@ -6766,7 +6790,7 @@ function startOnlineGame(r){
   applyLayout(layout);
   const list=[...r.players.map(pl=>({...pl,bot:false}))];
   G={clanMatch:r.clanMatch||null,mode:r.mode,map:cmap?'custom':(r.map||'classic'),cmap,layout,round:1,online:true,t0:Date.now(),rid:r.id,opt:{...r.opt,timer:mode.timer||90},
-     players:list.map((pl,k)=>({id:k,name:pl.name,bot:!!pl.bot,uid:pl.uid||null,acc:pl.uid===DB.session?DB.session:null,skin:pl.skin||'',dice:pl.dice||'',taunt:pl.taunt||'',rating:pl.rating,streak:pl.streak||0,ctok:ctokOk(pl.ctok)?pl.ctok:null,title:titleById(pl.title)?pl.title:'',vip:!!pl.vip,bonus:pl.bonus||{},
+     players:list.map((pl,k)=>({id:k,name:pl.name,bot:!!pl.bot,uid:pl.uid||null,acc:pl.uid===DB.session?DB.session:null,skin:pl.skin||'',dice:pl.dice||'',taunt:pl.taunt||'',rating:pl.rating,streak:pl.streak||0,ctok:ctokOk(pl.ctok)?pl.ctok:null,title:titleById(pl.title)?pl.title:'',vrf:!!pl.vrf,vip:!!pl.vip,bonus:pl.bonus||{},
        team:r.clanMatch?(pl.clan===r.clanMatch.a?0:1):r.opt&&r.opt.teams?k%2:undefined,color:COLORS[k],money:(r.opt&&r.opt.money)||mode.money||START_MONEY,pos:0,inJail:false,jailTries:0,jailCards:0,dbl:0,out:false})),
      cells:CELLS.map(()=>({owner:-1,level:0,mort:false})),cur:0,phase:'wait',debt:null,log:[],lastDice:7,over:false,turnNo:0,declined:{}};
   NET.role='host'; NET.started=true; NET.rev=0;
@@ -6779,7 +6803,7 @@ function startOnlineGame(r){
   playTurn();
 }
 // ====== ЛОББИ «ОЖИДАЮТ ИГРЫ» ======
-const myEntry=()=>{ const u=me(); return {clan:u.clan||'',ava:avaOk(u.ava)?u.ava:null,title:myTitle(u)?u.title:'',ctok:u.eq==='ctok'?myCtok(u):null,streak:(u.srv&&u.srv.st)||0,dice:u.dice||'',taunt:u.taunt||'',uid:DB.session,clanTag:u.clanTag||'',name:u.name,nick:u.nick||'',color:u.color,eq:u.eq||'tok_default',skin:item(u.eq).ic||'',vip:isVip(u),bonus:cardBonuses(u),lvl:levelInfo(u.xp).lvl,rating:u.rating||1000}; };
+const myEntry=()=>{ const u=me(); return {vrf:!!(u.srv&&u.srv.vrf),clan:u.clan||'',ava:avaOk(u.ava)?u.ava:null,title:myTitle(u)?u.title:'',ctok:u.eq==='ctok'?myCtok(u):null,streak:(u.srv&&u.srv.st)||0,dice:u.dice||'',taunt:u.taunt||'',uid:DB.session,clanTag:u.clanTag||'',name:u.name,nick:u.nick||'',color:u.color,eq:u.eq||'tok_default',skin:item(u.eq).ic||'',vip:isVip(u),bonus:cardBonuses(u),lvl:levelInfo(u.xp).lvl,rating:u.rating||1000}; };
 let lobbyUnsub=null;
 // комнаты с ботами — остатки старой версии (ботов в игре больше нет): не показываем и не возвращаемся в них
 const hasBots=r=>!!r&&((r.bots||0)>0||(()=>{ try{ return !!r.state&&JSON.parse(r.state).players.some(p=>p.bot); }catch(e){ return false; } })());
@@ -6787,7 +6811,7 @@ function dropBotRoom(r){ if(r&&r.host===DB.session&&FB) roomRef(r.id).delete().c
 function listenLobby(){
   if(!FB||lobbyUnsub) return;
   lobbyUnsub=FB.db.collection('rooms').where('status','==','waiting').onSnapshot(s=>{
-    DB.rooms=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!hasBots(r)&&!r.tour);
+    DB.rooms=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!hasBots(r)&&!r.tour&&!isBlockedUid(r.host));
     try{ roomChatSync(); }catch(e){}
     if(PAGE==='games'&&!$('#landing').classList.contains('hide')&&!$('#modal').innerHTML) renderSite();
   },e=>console.error('lobby',e));
@@ -6818,7 +6842,7 @@ function roomHTML(r,u){
   const total=r.players.length+(r.bots||0), full=total>=r.max;
   const allowed=!r.friendsOnly||host||(r.hostFriends||[]).includes(me_);
   const tags=[MODES[r.mode]&&MODES[r.mode].ranked?`🏆 На рейтинг · с ${MODES.ranked.needLvl} ур.`:'',r.friendsOnly?'👥 Только для друзей':'',r.opt&&r.opt.auction?'🔨 Аукцион':'',r.opt&&r.opt.credit?'🏦 Кредиты':'',r.opt&&r.opt.jackpot?'💰 Джекпот':'',r.opt&&r.opt.portal?'🌀 Порталы':'',r.opt&&r.opt.qstart?'🚀 Быстрый старт':'',r.opt&&r.opt.nojail?'🚫 Без тюрьмы':'',r.opt&&r.opt.acards?'🃏 Карты действий':'',r.opt&&r.opt.deposit?'💰 Вклады':'',r.opt&&r.opt.insure?'🛡 Страховка':'',r.opt&&r.opt.teams?'👥 2 на 2':'',r.opt&&r.opt.money?'💰 Старт '+fmt(r.opt.money):'',r.opt&&r.opt.rounds?'⏱️ '+r.opt.rounds+' кругов':'','⏱ 90 сек на ход',`${total} / ${r.max}`].filter(Boolean);
-  const pl=r.players.map(p=>`<div class="lp" data-uprof="${esc(p.uid||"")}" style="cursor:pointer">${avc({name:p.name,color:p.color,eq:p.eq,lvl:p.lvl,ava:p.ava},74)}<div class="lpn">${p.clanTag?`<span class="ctag">[${esc(p.clanTag)}]</span> `:""}${esc(p.name)}${p.uid===r.host?' 👑':''}</div>${p.title?titleTag(p.title):''}<div class="muted">ур. ${p.lvl||1}${MODES[r.mode]&&MODES[r.mode].ranked?` · 🏆${p.rating||1000}`:""}</div></div>`).join('')
+  const pl=r.players.map(p=>`<div class="lp" data-uprof="${esc(p.uid||"")}" style="cursor:pointer">${avc({name:p.name,color:p.color,eq:p.eq,lvl:p.lvl,ava:p.ava},74)}<div class="lpn">${p.clanTag?`<span class="ctag">[${esc(p.clanTag)}]</span> `:""}${esc(p.name)}${vrfTag(p.vrf)}${p.uid===r.host?' 👑':''}</div>${p.title?titleTag(p.title):''}<div class="muted">ур. ${p.lvl||1}${MODES[r.mode]&&MODES[r.mode].ranked?` · 🏆${p.rating||1000}`:""}</div></div>`).join('')
     +Array.from({length:r.bots||0},(_,k)=>`<div class="lp"><div class="avc" style="width:74px;height:74px;background:#8892a6;font-size:34px;--ring:#8892a6">🤖</div><div class="lpn">${BOT_NAMES[k]}</div><div class="muted">бот</div></div>`).join('');
   const lowLvl=MODES[r.mode]&&MODES[r.mode].ranked&&levelInfo(u.xp).lvl<MODES.ranked.needLvl;
   const slot=inRoom||full?'':lowLvl?`<div class="lp"><div class="plus">🔒</div><div class="muted">с ${MODES.ranked.needLvl} уровня</div></div>`:allowed?`<div class="lp join" data-act="joinRoom" data-r="${r.id}"><div class="plus">+</div><div>присоединиться</div></div>`
@@ -7151,7 +7175,7 @@ const PAGES={
             :`<span class="rtag" style="background:#ffb627;color:#3a2a00">${TYPE_N[x.type]}${x.type==='case'?' · 🔑':''}</span>`}</div>
         <div class="mq">${L.length?L.length+' шт.':''}</div>
         <div class="mp">${best?(onSale?`<s class="muted" style="font-size:12px">${fmtC(best.price)}</s> <b style="color:#ff8a80">${fmtC(ep)}</b>`:`<small>от</small> ${fmtC(best.price)}`):'—'}</div>${best?`<button class="sm" data-act="buyLot" data-l="${best.id}" ${mine?'disabled title="Это ваш лот"':u.coins<ep?'disabled title="Не хватает монет"':''}>${mine?'ВАШ ЛОТ':'КУПИТЬ'}</button>`
-          :'<button class="sm sec" disabled>НЕТ В НАЛИЧИИ</button>'}<button class="sm sec ordb" data-act="order" data-i="${x.id}" title="Оставить заявку на покупку${bestOrder(x.id)?' · лучшая '+fmtC(bestOrder(x.id).price):''}">📝</button><button class="sm sec ordb" data-act="wish" data-i="${x.id}" title="Список желаемого: сообщить, когда подешевеет">${(u.wish||{})[x.id]!=null?'⭐':'☆'}</button></div>`; };
+          :'<button class="sm sec" disabled>НЕТ В НАЛИЧИИ</button>'}<button class="sm sec ordb" data-act="order" data-i="${x.id}" title="Оставить заявку на покупку${bestOrder(x.id)?' · лучшая '+fmtC(bestOrder(x.id).price):''}">📝</button>${best&&!mine&&!best.bank&&srvOn()?`<button class="sm sec ordb" data-act="offer" data-l="${best.id}" title="Предложить свою цену продавцу">💬</button>`:''}<button class="sm sec ordb" data-act="wish" data-i="${x.id}" title="Список желаемого: сообщить, когда подешевеет">${(u.wish||{})[x.id]!=null?'⭐':'☆'}</button></div>`; };
       const shopRow=x=>`<div class="mrow2" data-n="${esc(x.n.toLowerCase())}">${itemArt(x,150,104)}
         <div class="mn2"><span class="mnm">${esc(x.n)}</span><br><span class="rtag" style="background:${RAR[x.r][1]}">${RAR[x.r][0]}</span> <span class="rtag" style="background:#ffb627;color:#3a2a00">${TYPE_N[x.type]}</span></div>
         <div class="mq muted" style="font-size:12px">Маркет</div>
@@ -7207,7 +7231,7 @@ const PAGES={
     return `<div class="page"><div class="mhero"><div class="lwrap" style="padding:0"><h1>Маркет</h1><div style="font-size:18px">Покупайте и продавайте предметы из своего инвентаря.</div></div></div>
       <div style="margin-bottom:16px">${tab('buy','Купить')}${tab('sell','Продать')}${tab('lots',`📋 Мои лоты${(DB.myLots||[]).filter(l=>l.status==='open').length?' ('+DB.myLots.filter(l=>l.status==='open').length+')':''}`)}${tab('offers',`🤝 Обмены${(DB.offIn||[]).length?' ('+DB.offIn.length+')':''}`)}${tab('auc','🔨 Аукцион')}${tab('orders','📝 Заявки')}${tab('hist','🧾 История')}${tab('vip','👑 VIP')}</div>
       <div class="cols" style="grid-template-columns:1fr 300px"><div class="cardw">${body}</div>
-      <div>${saleBanner()}<div class="cardw bal"><div class="muted">Ваш баланс</div><div class="v">${fmtC(u.coins)}</div><button data-go="inventory">Мой инвентарь</button></div>${marketTab==='buy'?mfPanelHTML()+wishHTML(u):''}
+      <div>${saleBanner()}<div class="cardw bal"><div class="muted">Ваш баланс</div><div class="v">${fmtC(u.coins)}</div><button data-go="inventory">Мой инвентарь</button></div>${offersHTML()}${marketTab==='buy'?mfPanelHTML()+wishHTML(u):''}
         <div class="cardw"><h3>Откуда монеты</h3><p style="line-height:1.6">В игре монеты не зарабатываются. После матча с некоторым шансом выпадает <b>карточка, набор или кейс</b>. Карточку можно продать другим игрокам по своей цене или сдать Банку, остальное — продать Маркету.</p>
         <p class="muted">Чем реже карточка, тем дороже она обычно стоит. Ориентир (по нему считается выкуп Банком): обычные — 🪙 0.1–1 (+1–5% к аренде), редкие — 🪙 1–25 (+5–15%), эпические — 🪙 25–50 (+15–25%), легендарные — 🪙 50–100 (+25–50%), уникальные — 🪙 100–200 (+50–65%), мифические — 🪙 200–400 (+65–80%). Настоящую цену назначают продавцы. Бонус работает, только если карточка надета на компанию (в инвентаре: «📌 Надеть на компанию»). Шансы каждого кейса и набора — по кнопке «👁 что внутри». Монеты игровые: за настоящие деньги ничего не продаётся.</p></div></div></div></div>`;
   },
@@ -7263,7 +7287,7 @@ const PAGES={
         <div class="admrow"><b>VIP</b><button class="sm btn-o" data-act="aVip" data-d="7">+7 дней</button><button class="sm btn-o" data-act="aVip" data-d="30">+30 дней</button><button class="sm btn-o" data-act="aVip" data-d="forever">Навсегда</button><button class="sm red" data-act="aVip" data-d="0">Забрать</button></div>
         <div class="admrow"><b>Монеты</b><input class="inp" type="number" step="0.01" min="0" data-f="coins" value="25" style="width:110px"><button class="sm" data-act="aCoins" data-s="1">Начислить</button><button class="sm sec" data-act="aCoins" data-s="-1">Списать</button></div>
         <div class="admrow"><b>Опыт</b><input class="inp" type="number" min="0" data-f="xp" value="500" style="width:110px"><button class="sm" data-act="aXp">Начислить XP</button><button class="sm sec" data-act="aLvl10">Сразу 10 уровень</button></div>
-        <div class="admrow"><b>Предмет</b><select class="inp" data-f="item" style="width:320px">${itemOpts}</select><button class="sm" data-act="aItem">Выдать</button><button class="sm sec" data-act="aHist">♻ История</button></div>
+        <div class="admrow"><b>Предмет</b><select class="inp" data-f="item" style="width:320px">${itemOpts}</select><button class="sm" data-act="aItem">Выдать</button><button class="sm sec" data-act="aHist">♻ История</button><button class="sm sec" data-act="aVrf">✔ Проверенный</button></div>
         <div class="admrow"><b>Рейтинг</b><input class="inp" type="number" min="0" data-f="rating" value="${a.rating||1000}" style="width:110px"><button class="sm" data-act="aRating">Установить</button></div>
       </div>`; }).join(''):'<div class="cardw empty">Загрузка аккаунтов…</div>'}
     </div>`;
@@ -7277,8 +7301,8 @@ const PAGES={
     const own=[...new Set((u.items||[]).map(x=>x.id))].map(item).sort((a,b)=>b.r-a.r||b.val-a.val), isFr=!isMe&&viewer&&(viewer.friends||[]).includes(u.login);
     const on=isMe||isOnlineAcc(u);
     return `<div class="page"><div class="prof ${myBg(u)==='bg_stars'?'stars':''}" style="${bgStyle(u)}"><div class="pava">${avc(u,230)}
-        ${!isMe&&viewer?`<div class="pbtns">${FEATURES.dm?`<button data-updm="${esc(u.login)}">✉️ Личное сообщение</button>`:''}${isFr?`<button data-act="duelCall" data-u="${esc(u.login)}">⚔ Вызвать на дуэль</button>`:''}<button data-act="offerTo" data-u="${esc(u.login)}">🤝 Обмен предметами</button>${srvOn()&&levelInfo(viewer.xp||0).lvl>=25&&(u.matches||0)<10?`<button class="btn-o" data-act="newbieGift" data-u="${esc(u.login)}">🎁 Подарить ключ новичку</button>`:''}${isFr?'<button class="sec" disabled>✔ Вы друзья</button>':`<button class="sec" data-upadd="${esc(u.nick||'')}">➕ В друзья</button>`}${FEATURES.report?`<button class="sec sm" data-uprep="${esc(u.login)}">⚠ Пожаловаться</button>`:''}</div>`:''}</div><div style="flex:1">
-        <h1>${isVip(u)?'<span style="color:#ffb627">★</span> ':''}${u.clanTag?`<span class="ctag">[${esc(u.clanTag)}]</span> `:''}${esc(u.name)}</h1>
+        ${!isMe&&viewer?`<div class="pbtns">${FEATURES.dm?`<button data-updm="${esc(u.login)}">✉️ Личное сообщение</button>`:''}${isFr?`<button data-act="duelCall" data-u="${esc(u.login)}">⚔ Вызвать на дуэль</button>`:''}<button class="sec" data-act="blockU" data-u="${esc(u.login)}">${isBlockedUid(u.login)?'✅ Разблокировать':'🚫 Заблокировать'}</button><button data-act="offerTo" data-u="${esc(u.login)}">🤝 Обмен предметами</button>${srvOn()&&levelInfo(viewer.xp||0).lvl>=25&&(u.matches||0)<10?`<button class="btn-o" data-act="newbieGift" data-u="${esc(u.login)}">🎁 Подарить ключ новичку</button>`:''}${isFr?'<button class="sec" disabled>✔ Вы друзья</button>':`<button class="sec" data-upadd="${esc(u.nick||'')}">➕ В друзья</button>`}${FEATURES.report?`<button class="sec sm" data-uprep="${esc(u.login)}">⚠ Пожаловаться</button>`:''}</div>`:''}</div><div style="flex:1">
+        <h1>${isVip(u)?'<span style="color:#ffb627">★</span> ':''}${u.clanTag?`<span class="ctag">[${esc(u.clanTag)}]</span> `:''}${esc(u.name)}${vrfTag(u.srv&&u.srv.vrf)}</h1>
         ${myTitle(u)?`<div style="margin:-4px 0 6px">${titleTag(u.title)}</div>`:''}<div class="muted" style="margin:-6px 0 6px">@${esc(u.nick||'')} · ${dot(on)} ${on?'в сети':u.seen?'был(а) '+agoText(u.seen):'не в сети'}</div>
         <div class="rank"><span class="ri">${rk[2]}</span>${rk[1]} · уровень ${li.lvl}${li.lvl>=10?` · 🏆 рейтинг ${u.rating||1000} ${leagueBadge(u.rating)}`:''}${isVip(u)?` · <span class="vipb">VIP</span>${isMe?' '+vipLeft(u):''}`:''}</div>
         ${aboutHTML(u,isMe)}
@@ -7286,7 +7310,7 @@ const PAGES={
           <div class="favs">${fr.slice(0,5).map(f=>`<span data-uprof="${esc(f.login||'')}" style="cursor:pointer">${avc(f,50)}</span>`).join('')}</div>${isMe&&fr.length?'<a data-go="friends" class="muted" style="cursor:pointer">все ›</a>':''}</div>
         ${(u.badges||[]).length?`<div>${u.badges.map(b=>`<span class="badge">${b.ic} ${esc(b.t)}</span>`).join('')}</div>`:''}</div></div>
       <div class="cols" style="grid-template-columns:1fr 340px"><div>
-        ${isMe?'':h2hHTML(u,viewer)}${mentorHTML(u,isMe,viewer)}${statsHTML(u)}${showcaseHTML(u,isMe)}${historyHTML(u,isMe)}${isMe?dealsChartHTML(u)+seasonShopHTML(u)+titlesHTML(u)+bgShopHTML(u):''}
+        ${isMe?'':h2hHTML(u,viewer)}${mentorHTML(u,isMe,viewer)}${statsHTML(u)}${showcaseHTML(u,isMe)}${historyHTML(u,isMe)}${isMe?dealsChartHTML(u)+seasonShopHTML(u)+titlesHTML(u)+bgShopHTML(u)+blockedHTML(u):''}
         <div class="cardw"><div class="ch"><h3>Инвентарь <span class="muted" style="font-size:14px">${(u.items||[]).length}</span></h3>${isMe?'<a data-go="inventory" class="muted" style="cursor:pointer">все ›</a>':''}</div>
           ${own.length?`<div class="pinv">${own.slice(0,isMe?6:12).map(x=>`<div ${isMe?'data-go="inventory"':x.pool?`data-act="peek" data-i="${x.id}"`:''} title="${esc(x.n)}">${itemArt(x,90,64)}<span style="background:linear-gradient(120deg,${RAR_GRAD[x.r]})">${esc(x.n)}</span></div>`).join('')}</div>`:'<span class="muted">У этого пользователя инвентарь пуст.</span>'}</div>
         <div class="cardw"><h3>🏅 Достижения <span class="muted" style="font-size:13px;font-weight:400">${ACH.reduce((s,x)=>s+achTier(u,x),0)} из ${ACH.reduce((s,x)=>s+x.st.length,0)}</span></h3><div class="achs">${achHTML(u,true)}</div></div>
@@ -7474,6 +7498,16 @@ const ADMIN_ACT={
   aRating:el=>{ const r=admAcc(el); if(!r) return; r.a.rating=Math.max(0,Math.floor(+r.c.querySelector('[data-f=rating]').value||0)); admDone(`Рейтинг ${r.a.name}: ${r.a.rating}`,r.a); }
 };
 const ACT={
+  offer:el=>offerMake(el.dataset.l),
+  offerOk:async el=>{ if(!await askConfirm('Продать по этой цене?','Продать')) return; const j=await apiTry('offerAccept',{id:el.dataset.o}); if(j){ SFX.coin&&SFX.coin(); toast(`✔ Продано за ${fmtC(j.price)}`); loadOffers(); } },
+  offerNo:async el=>{ const j=await apiTry('offerDecline',{id:el.dataset.o}); if(j){ toast('Предложение отклонено'); loadOffers(); } },
+  offerCancel:async el=>{ const j=await apiTry('offerCancel',{id:el.dataset.o}); if(j){ toast('Предложение отменено — монеты вернулись'); loadOffers(); } },
+  blockU:async el=>{ const u=me(), id=el.dataset.u; if(!u||!id) return; const on=isBlockedUid(id);
+    if(!on&&!await askConfirm('Заблокировать игрока? Его сообщения, приглашения и комнаты больше не будут видны.','Заблокировать',true)) return;
+    u.blocked=on?(u.blocked||[]).filter(x=>x!==id):[...(u.blocked||[]),id].slice(-200); saveDB(); toast(on?'✅ Игрок разблокирован':'🚫 Игрок заблокирован'); renderSite(); },
+  unblock:el=>{ const u=me(); u.blocked=(u.blocked||[]).filter(x=>x!==el.dataset.u); saveDB(); renderSite(); },
+  aVrf:async el=>{ const r=admAcc(el); if(!r) return; const on=!(r.a.srv&&r.a.srv.vrf); const j=await apiTry('verifySet',{uid:r.a.login,on}); if(j){ r.a.srv=r.a.srv||{}; r.a.srv.vrf=on; toast(on?'✔ Значок «Проверенный» выдан':'Значок снят'); renderSite(); } },
+  repTg:async()=>{ const j=await apiTry('reportTg',{}); if(j) toast(j.sent?'📊 Отчёт отправлен в Telegram':'Бот не подключён — подключите «Твой ход в Telegram» в профиле'); },
   botCh:el=>{ const i=+el.dataset.i, K=Object.keys(BOT_CH); BOTSEL[i]=K[(K.indexOf(BOTSEL[i])+1)%K.length]; renderSite(); },
   botAdd:()=>{ if(BOTSEL.length<5){ BOTSEL.push('norm'); renderSite(); } },
   botDel:()=>{ if(BOTSEL.length>1){ BOTSEL.pop(); renderSite(); } },
@@ -7989,7 +8023,7 @@ if(FB){
 }
 // при переходе на страницы подгружаем свежие данные
 const _go=go;
-go=function(page){ _go(page); if(page==='games'){ setTimeout(maybeWeekSummary,1500); if(!DB.ladder) loadLadder(); } try{ if(THEME.qOn||(me()&&me().quiet)) syncQuiet(); }catch(e){} watchOpenLots(); watchOrders(); if(PAGE==='games'){ if(NY_ON) loadNyTour(); loadTop(); loadBoards(); loadWeekend(); refreshSeen(); loadModeLeaders(); } if(PAGE==='friends'){ loadFans(); loadClans(); loadClanTop(); loadClanWar(); loadFeed(); loadFriends().then(()=>{ if(PAGE==='friends') renderSite(); }).catch(()=>{}); } if(PAGE==='admin'){ adminLoad(); loadAlog(); loadSupport(); } };
+go=function(page){ _go(page); if(page==='market'&&!DB.offers) loadOffers(); if(page==='games'){ setTimeout(maybeWeekSummary,1500); setTimeout(maybeSeasonSummary,2600); if(!DB.ladder) loadLadder(); } try{ if(THEME.qOn||(me()&&me().quiet)) syncQuiet(); }catch(e){} watchOpenLots(); watchOrders(); if(PAGE==='games'){ if(NY_ON) loadNyTour(); loadTop(); loadBoards(); loadWeekend(); refreshSeen(); loadModeLeaders(); } if(PAGE==='friends'){ loadFans(); loadClans(); loadClanTop(); loadClanWar(); loadFeed(); loadFriends().then(()=>{ if(PAGE==='friends') renderSite(); }).catch(()=>{}); } if(PAGE==='admin'){ adminLoad(); loadAlog(); loadSupport(); if(isAdminUser()&&srvOn()&&localStorage.getItem('kub_rep')!==new Date().toDateString()){ localStorage.setItem('kub_rep',new Date().toDateString()); api('reportTg',{}).catch(()=>{}); } } };
 $('#landing').addEventListener('click',e=>{
   if(DD&&!e.target.closest('.dd')&&!e.target.closest('[data-act="dd"]')){ DD=false; renderSite(); }
   // телефон: плитка инвентаря открывается окном с подробностями и кнопками
@@ -8535,6 +8569,91 @@ function welcomeAdminHTML(){ const w=DB.welcome||{}; return `<div style="flex:1"
   <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap">Подарок: <select class="inp" id="wlI" style="width:auto"><option value="">без подарка</option>${WEL_ITEMS.map(id=>`<option value="${id}" ${w.item===id?'selected':''}>${esc(item(id).n)}</option>`).join('')}</select>
   <button class="sm" data-act="welSave">Сохранить</button>${w.t?'<button class="sm sec" data-act="welDel">Выключить</button>':''}<small class="muted">Видят игроки, у которых меньше ${WEL_MAX_M} матчей. Подарок — один раз на аккаунт.</small></div></div>`; }
 
+// ====== КОМАНДНЫЙ ЧАТ (2 на 2): сообщения напарнику видны только своей команде ======
+let TCHAT=false; // режим «напарнику» у кнопки 👥
+function teamChatAdd(p,text){ if(!G||!p||p.team==null) return; const t=cleanChat(text||'').slice(0,120); if(!t) return;
+  G.tchat=[...(G.tchat||[]),{tm:p.team,pid:p.id,t,at:Date.now()}].slice(-30); render(); netPublishNow(); }
+function teamChatDraw(){ let el=document.getElementById('tchat'); const bar=document.getElementById('chatBar'); if(!bar) return;
+  const mp=G&&G.online&&OPT().teams?myPlayer():null, on=!!mp&&mp.team!=null;
+  let b=document.getElementById('tcBtn'); if(!b){ b=document.createElement('button'); b.type='button'; b.id='tcBtn'; b.className='sec'; b.title='Писать напарнику'; b.textContent='👥'; bar.insertBefore(b,bar.lastElementChild); b.onclick=()=>{ TCHAT=!TCHAT; teamChatDraw(); }; }
+  b.style.display=on?'':'none'; b.classList.toggle('on',on&&TCHAT); const inp=document.getElementById('chatIn'); if(inp) inp.placeholder=on&&TCHAT?'👥 Сообщение напарнику…':'💬 Сообщение всем…';
+  if(!on){ if(el) el.remove(); return; }
+  if(!el){ el=document.createElement('div'); el.id='tchat'; bar.parentNode.insertBefore(el,bar); }
+  const L=(G.tchat||[]).filter(m=>m.tm===mp.team).slice(-4);
+  const h=L.map(m=>{ const p=G.players[m.pid]; return `<div>👥 <b style="color:${p?p.color:'#fff'}">${esc(p?p.name:'')}</b>: <span data-notr>${esc(m.t)}</span></div>`; }).join('');
+  if(el.__h!==h){ el.__h=h; el.innerHTML=h; el.style.display=h?'':'none'; } }
+
+// ====== ПОДСКАЗКА ОБМЕНА (включается игроком в «Оформлении») ======
+function tradeSuggest(){ if(!TR) return; const A=G.players[TR.A], B=G.players[TR.B]; if(!A||!B) return;
+  // что взять: компания B, которой мне не хватает до полной группы (или ближе всего к ней)
+  let want=-1, best=-1; Object.keys(GROUPS).forEach(g=>{ const gc=groupCells(g), mine=gc.filter(j=>G.cells[j].owner===A.id).length, his=gc.filter(j=>G.cells[j].owner===B.id&&!G.cells[j].level);
+    if(his.length&&mine&&mine+his.length===gc.length&&mine>best){ best=mine; want=his[0]; } });
+  if(want<0){ const any=CELLS.map((c,i)=>i).filter(i=>canTradeCell(i,B.id)&&!G.cells[i].level&&CELLS[i].g&&groupCells(CELLS[i].g).some(j=>G.cells[j].owner===A.id)); want=any[0]??-1; }
+  if(want<0) return drawTrade('💡 Подходящих компаний у этого игрока нет — попробуйте предложить деньги или другого игрока.');
+  // что отдать: моя компания, которая помогает B собрать группу, а мне не нужна
+  const give=CELLS.map((c,i)=>i).filter(i=>canTradeCell(i,A.id)&&!G.cells[i].level&&CELLS[i].g&&CELLS[i].g!==CELLS[want].g&&groupCells(CELLS[i].g).filter(j=>G.cells[j].owner===A.id).length===1&&groupCells(CELLS[i].g).some(j=>G.cells[j].owner===B.id))[0];
+  const val=i=>CELLS[i].price*(G.cells[i].mort?0.5:1), diff=Math.max(0,Math.round((val(want)*1.25-(give!=null?val(give):0))/100)*100);
+  TR.get=[want]; TR.give=give!=null?[give]:[]; TR.mFrom=Math.min(A.money,diff); TR.mTo=0;
+  drawTrade(`💡 Предложение: ${CELLS[want].name}${give!=null?` за ${CELLS[give].name}`:''}${TR.mFrom?` и ${fmt(TR.mFrom)}`:''}. Поправьте, если нужно, и нажмите «Предложить».`); }
+
+// ====== ФОНОВАЯ МУЗЫКА: мелодию сочиняет сама игра (без чужих треков) ======
+const MUS={on:false,ctx:null,gain:null,timer:null,step:0};
+const MUS_CH={calm:[[220,277,330],[196,247,294],[175,220,262],[196,247,294]],game:[[262,330,392],[220,277,330],[175,220,262],[196,247,294]],tense:[[220,262,330],[208,262,311],[196,233,294],[185,233,277]]};
+function musMood(){ if(!G||G.over||$('#app').offsetParent===null||!$('#landing').classList.contains('hide')) return 'calm'; const rl=OPT().rounds||M().rounds; return (rl&&G.round>=rl-3)||G.players.filter(p=>!p.out).length===2&&G.round>15?'tense':'game'; }
+function musTick(){ if(!MUS.ctx||!THEME.music) return; const mood=musMood(), C=MUS_CH[mood][MUS.step%4], t=MUS.ctx.currentTime, len=mood==='calm'?2.4:mood==='game'?1.6:1.1;
+  C.forEach((f,k)=>{ const o=MUS.ctx.createOscillator(), g=MUS.ctx.createGain(); o.type=k?'sine':'triangle'; o.frequency.value=f*(k===2&&MUS.step%2?2:1);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.05,t+0.25); g.gain.exponentialRampToValueAtTime(0.001,t+len*0.95); o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t+len); });
+  if(mood!=='calm'){ const o=MUS.ctx.createOscillator(), g=MUS.ctx.createGain(); o.type='sine'; o.frequency.value=C[0]/2; g.gain.setValueAtTime(0.07,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.4); o.connect(g); g.connect(MUS.gain); o.start(t); o.stop(t+0.45); }
+  MUS.step++; MUS.timer=setTimeout(musTick,len*1000); }
+function musApply(){ if(!THEME.music){ clearTimeout(MUS.timer); MUS.timer=null; if(MUS.gain) MUS.gain.gain.value=0; return; }
+  try{ if(!MUS.ctx){ MUS.ctx=new (window.AudioContext||window.webkitAudioContext)(); MUS.gain=MUS.ctx.createGain(); MUS.gain.connect(MUS.ctx.destination); }
+    if(MUS.ctx.state==='suspended') MUS.ctx.resume(); MUS.gain.gain.value=(THEME.musVol==null?0.5:+THEME.musVol); if(!MUS.timer) musTick(); }catch(e){} }
+// звук в браузере можно включить только после нажатия пользователя
+document.addEventListener('pointerdown',()=>{ if(THEME.music&&!MUS.timer) musApply(); },{passive:true});
+function musicHTML(){ return `<div style="margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" data-music="1" ${THEME.music?'checked':''} style="width:18px;height:18px"> 🎵 Фоновая музыка</label>
+  <input type="range" min="0" max="1" step="0.05" value="${THEME.musVol==null?0.5:THEME.musVol}" style="width:120px" oninput="THEME.musVol=+this.value;applyTheme();if(MUS.gain)MUS.gain.gain.value=THEME.musVol"></div>
+  <label style="display:flex;gap:8px;align-items:center;cursor:pointer;margin-top:6px"><input type="checkbox" data-thint="1" ${THEME.tradeHint?'checked':''} style="width:18px;height:18px"> 💡 Подсказка «Что предложить?» в окне обмена</label>`; }
+
+// ====== ТОРГ С ПРОДАВЦОМ и «ВАШ ЛОТ КУПИЛИ» ======
+async function offerMake(lid){ const l=(DB.lots||[]).find(x=>x.id===lid); if(!l) return; const x=item(l.item);
+  const v=await askText(`💬 Ваша цена за «${esc(x.n)}»`,String(Math.max(0.01,Math.round(l.price*0.8*100)/100)),{num:1,ok:'Предложить',note:`Продавец просит ${fmtC(l.price)}. Монеты отложатся, пока продавец не ответит; если откажет — вернутся.`});
+  if(v===null) return; const p=+String(v).replace(',','.'); if(!(p>0)||p>=l.price) return toast('Цена должна быть меньше цены лота');
+  const j=await apiTry('offerMake',{lid,price:p}); if(j){ toast('💬 Предложение отправлено продавцу'); loadOffers(); } }
+async function loadOffers(){ if(!srvOn()) return; try{ const j=await api('offerList'); DB.offers=j; const seen=new Set(JSON.parse(localStorage.getItem('kub_ofseen')||'[]'));
+    const fresh=(j.incoming||[]).filter(o=>o.status==='open'&&!seen.has(o.id)); if(fresh.length&&DB.offersInit){ const o=fresh[0]; toast(`💬 ${o.buyerName||'Игрок'} предлагает ${fmtC(o.price)} за «${item(o.item).n}» — Маркет → Мои лоты`); pushNote('💬 Предложение цены',`${item(o.item).n}: ${o.price} 🪙`,'offer'); }
+    (j.incoming||[]).forEach(o=>seen.add(o.id)); localStorage.setItem('kub_ofseen',JSON.stringify([...seen].slice(-200))); DB.offersInit=true; if(PAGE==='market') renderSite(); }catch(e){ console.error('offers',e); } }
+function offersHTML(){ const O=DB.offers; if(!O||!srvOn()) return ''; const inc=(O.incoming||[]).filter(o=>o.status==='open'), out=(O.outgoing||[]).filter(o=>o.status==='open'); if(!inc.length&&!out.length) return '';
+  return `<div class="cardw"><h3 style="margin-top:0">💬 Предложения цены</h3>
+    ${inc.map(o=>`<div class="cuprow"><span style="flex:1">${esc(o.buyerName||'Игрок')} → «${esc(item(o.item).n)}»: <b>${fmtC(o.price)}</b> <small class="muted">(ваша цена ${fmtC(o.lotPrice||0)})</small></span><button class="sm" data-act="offerOk" data-o="${o.id}">Продать</button><button class="sm sec" data-act="offerNo" data-o="${o.id}">Отказать</button></div>`).join('')}
+    ${out.map(o=>`<div class="cuprow"><span style="flex:1">Вы → «${esc(item(o.item).n)}»: <b>${fmtC(o.price)}</b> <small class="muted">ждём продавца</small></span><button class="sm sec" data-act="offerCancel" data-o="${o.id}">Отменить</button></div>`).join('')}</div>`; }
+// проданные лоты: всплывашка продавцу (о каждом лоте — один раз)
+async function soldCheck(){ const u=me(); if(!FB||!u) return; try{ const s=await FB.db.collection('lots').where('seller','==',DB.session).where('status','==','sold').limit(30).get();
+    const seen=new Set(JSON.parse(localStorage.getItem('kub_soldseen')||'null')||[]), first=!localStorage.getItem('kub_soldseen'), L=s.docs.map(d=>({id:d.id,...d.data()})).filter(l=>!seen.has(l.id));
+    if(!first&&L.length){ const l=L.sort((a,b)=>(b.soldAt||0)-(a.soldAt||0))[0]; SFX.coin&&SFX.coin(); toast(`🔔 Ваш лот купили: «${item(l.item).n}» за ${fmtC(l.price)}${l.buyerName?' — '+l.buyerName:''}${L.length>1?` (и ещё ${L.length-1})`:''}`); }
+    L.forEach(l=>seen.add(l.id)); localStorage.setItem('kub_soldseen',JSON.stringify([...seen].slice(-300))); }catch(e){ console.error('sold',e); } }
+setInterval(()=>{ soldCheck(); loadOffers(); },120000); setTimeout(()=>{ soldCheck(); loadOffers(); },15000);
+
+// ====== ЧЁРНЫЙ СПИСОК ======
+const isBlockedUid=uid=>!!uid&&(((me()||{}).blocked)||[]).includes(uid);
+function blockedHTML(u){ const L=u.blocked||[]; if(!L.length) return ''; return `<div class="cardw"><div class="ch"><h3>🚫 Чёрный список</h3><span class="muted">${L.length}</span></div>${L.map(id=>`<div class="cuprow"><span style="flex:1">${esc((DB.accounts[id]||{}).name||id.slice(0,8))}</span><button class="sm sec" data-act="unblock" data-u="${esc(id)}">Убрать</button></div>`).join('')}</div>`; }
+
+// ====== ЗНАЧОК «ПРОВЕРЕННЫЙ» ======
+const vrfTag=on=>on?'<span class="vrf" title="Проверенный игрок">✔</span>':'';
+
+// ====== ИТОГИ СЕЗОНА: в начале месяца — окно с итогами прошлого ======
+function monthStat(a,r,me_){ const sk=seasonKey(); if(!a.mst||a.mst.sk!==sk){ if(a.mst&&a.mst.m) a.mlast={...a.mst,rating:a.rating||1000}; a.mst={sk,m:0,w:0,rent:0,modes:{}}; }
+  const s=a.mst; s.m++; if(r.win&&!r.noReward) s.w++; if(me_&&me_.st) s.rent=Math.max(s.rent||0,me_.st.rentMax||0); if(G&&G.mode) s.modes[G.mode]=(s.modes[G.mode]||0)+1; }
+async function maybeSeasonSummary(){ const a=me(); if(!a||$('#dlg').innerHTML||$('#modal').innerHTML) return;
+  if(a.mst&&a.mst.sk!==seasonKey()){ if(a.mst.m) a.mlast={...a.mst,rating:a.rating||1000}; a.mst=null; saveDB(); }
+  const s=a.mlast; if(!s||a.mlastShown===s.sk) return; a.mlastShown=s.sk; saveDB();
+  const pts=lbv(a,s.sk)||0, fav=Object.entries(s.modes||{}).sort((x,y)=>y[1]-x[1])[0], lg=leagueOf(s.rating);
+  let place=''; try{ const c=await FB.db.collection('users').where('lb.'+s.sk,'>',pts).count().get(); place=c.data().count+1; }catch(e){}
+  const d=$('#dlg'); d.innerHTML=`<div class="ov" style="z-index:60"><div class="box lt" style="width:min(460px,94vw);text-align:center"><div style="font-size:50px">🏁</div><h3 style="margin:4px 0 10px">Итоги сезона</h3>
+    <div class="h2h"><div><b>${place?place+'-е':'—'}</b><span>место</span></div><div><b>${pts}</b><span>очков</span></div><div><b>${lg?lg[2]+' '+esc(lg[1]):'—'}</b><span>лига</span></div></div>
+    <div class="h2h"><div><b>${s.m}</b><span>партий</span></div><div><b>${s.w}</b><span>побед</span></div><div><b>${s.rent?fmt(s.rent):'—'}</b><span>лучшая аренда</span></div></div>
+    ${fav&&MODES[fav[0]]?`<p>❤️ Любимый режим: ${MODES[fav[0]].ic} ${esc(MODES[fav[0]].n)} — ${fav[1]} парт.</p>`:''}<p class="muted">Новый сезон уже начался — удачи!</p><button id="ssOk">Вперёд!</button></div></div>`;
+  $('#ssOk').onclick=closeDlg; }
+
 // ====== БОТЫ С ХАРАКТЕРОМ: «Игра с ботами» — выбираете соперников ======
 const BOT_CH={norm:{n:'Обычный',ic:'🤖',res:3000,build:2000,d:'держит запас, строит на полных группах'},miser:{n:'Скряга',ic:'💰',res:7000,build:6000,d:'почти не покупает, копит деньги'},
   gamble:{n:'Азартный',ic:'🎲',res:0,build:1200,d:'покупает всё подряд'},builder:{n:'Строитель',ic:'🏗',res:4000,build:300,d:'всё вкладывает в филиалы'},trader:{n:'Торговец',ic:'🤝',res:3000,build:2000,d:'сам предлагает обмены'}};
@@ -8929,7 +9048,7 @@ async function loadAdminStats(){ if(!isAdminUser()||!FB) return;
   if(srvOn()){ try{ st.days=(await api('stats')).days; }catch(e){ console.error('stats',e); } }
   DB.adminStats=st; if(PAGE==='admin') renderSite();
 }
-function statsAdminHTML(){ return statsAdminHTML0()+supportAdminHTML()+modeStatsHTML()+alogHTML(); }
+function statsAdminHTML(){ return `<div class="cardw" style="display:flex;gap:10px;align-items:center"><span style="flex:1">📊 <b>Отчёт в Telegram</b> — сводка за сегодня придёт в бота (раз в день приходит сама, когда вы открываете панель)</span><button class="sm" data-act="repTg">Отправить сейчас</button></div>`+statsAdminHTML0()+supportAdminHTML()+modeStatsHTML()+alogHTML(); }
 function statsAdminHTML0(){ const s=DB.adminStats; if(!s) return '<div class="cardw"><h3>📊 Статистика</h3><p class="muted">Загрузка…</p></div>';
   const D=s.days||[], sum=(k,n=7)=>D.slice(0,n).reduce((a,d)=>a+(d[k]||0),0), t=D[0]||{};
   return `<div class="cardw"><div class="ch"><h3>📊 Статистика</h3><button class="sm sec" data-act="statsReload">↻</button></div>

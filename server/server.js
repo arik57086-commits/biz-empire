@@ -98,6 +98,8 @@ async function gfetch(env,url,opt={}){
   return j;
 }
 async function getDoc(env,path){ const d=await gfetch(env,`${FS}/${path}`); return d?{data:objOf(d),ut:d.updateTime}:null; }
+// сообщение игроку в Telegram (если он подключил бота; не в тихие часы)
+async function tgNotify(env,uid,text){ const d=await getDoc(env,'users/'+uid); const g=d&&d.data.srv&&d.data.srv.tg; if(!g||!g.chat||quietNow(d.data.quiet)) return false; const r=await tg(env,'sendMessage',{chat_id:g.chat,text}); return !!r.ok; }
 async function query(env,coll,filters,limit=50){
   const where=filters.length===1?{fieldFilter:filters[0]}:{compositeFilter:{op:'AND',filters:filters.map(f=>({fieldFilter:f}))}};
   const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],where,limit}})});
@@ -241,7 +243,7 @@ const ACTIONS={
       if(!l.bank){ const s=await getUser(t,l.seller); s.coins=r2(s.coins+lotNet(l.price)); saveEco(t,l.seller,s);
         t.update('lots/'+lid,{status:'sold',buyer:uid,buyerName:u.name||'',soldAt:Date.now()}); }
       else t.update('lots/'+lid,{status:'sold',buyer:uid,buyerName:u.name||'',soldAt:Date.now()}); // товар Маркета тоже остаётся в истории продаж
-      return {item:l.item,price,seller:l.sellerName||'',user:pub(u)}; }).then(async res=>{ await bump(env,{sales:1,salesCoins:res.price}); return res; }); },
+      return {item:l.item,price,seller:l.sellerName||'',sellerUid:l.bank?null:l.seller,buyerName:u.name||'',user:pub(u)}; }).then(async res=>{ await bump(env,{sales:1,salesCoins:res.price}); if(res.sellerUid) await tgNotify(env,res.sellerUid,`🔔 Ваш лот купили: «${item(res.item).n}» за ${res.price} 🪙${res.buyerName?' — '+res.buyerName:''}`).catch(()=>{}); delete res.sellerUid; return res; }); },
   async lotCancel(env,uid,b){ const lid=String(b.lid||'');
     return tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='open') fail('Лот уже продан — монеты пришли'); if(l.seller!==uid) fail('Это не ваш лот');
       const u=await getUser(t,uid); addItem(u,l.item); saveEco(t,uid,u); t.del('lots/'+lid); return {user:pub(u)}; }); },
@@ -576,6 +578,36 @@ const ACTIONS={
     if(from.size<AUTOMUTE_N) return {muted:false};
     const done=await tx(env,async t=>{ const u=await getUser(t,who); if((u.srv.muteUntil||0)>Date.now()) return false; u.srv.muteUntil=Date.now()+3600000; saveEco(t,who,u); return true; });
     if(done) await alogW(env,ADMINS[0],`🤖 Автомодерация: мут на 1 час для ${who} — ${from.size} жалоб за сутки`); return {muted:done}; },
+  // ---- торг: покупатель предлагает цену ниже цены лота, монеты откладываются до ответа продавца ----
+  async offerMake(env,uid,b){ const lid=String(b.lid||''), price=r2(+b.price); if(!(price>=0.01)) fail('Неверная цена');
+    const mine=await query(env,'lotoffers',[eq('buyer',uid),eq('status','open')],6); if(mine.length>=5) fail('Не больше 5 предложений одновременно');
+    const res=await tx(env,async t=>{ const l=await t.get('lots/'+lid); if(!l||l.status!=='open') fail('Этот лот уже купили'); if(l.bank) fail('Товары Маркета продаются по своей цене'); if(l.seller===uid) fail('Это ваш лот');
+      if(price>=l.price) fail('Цена должна быть меньше цены лота'); const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы'); if(u.coins<price) fail('Не хватает монет');
+      u.coins=r2(u.coins-price); saveEco(t,uid,u); t.create('lotoffers/'+newUid(),{lid,item:l.item,seller:l.seller,buyer:uid,buyerName:String(u.name||'').slice(0,30),price,lotPrice:l.price,status:'open',at:Date.now()});
+      return {seller:l.seller,item:l.item,name:u.name||'',user:pub(u)}; });
+    tgNotify(env,res.seller,`💬 ${res.name||'Игрок'} предлагает ${price} 🪙 за «${item(res.item).n}». Ответить — в Маркете, «Мои лоты».`).catch(()=>{}); return {user:res.user}; },
+  async offerList(env,uid){ const inc=await query(env,'lotoffers',[eq('seller',uid),eq('status','open')],30), out=await query(env,'lotoffers',[eq('buyer',uid),eq('status','open')],30);
+    return {incoming:inc.map(x=>({id:x.id,...x.data})),outgoing:out.map(x=>({id:x.id,...x.data}))}; },
+  async offerAccept(env,uid,b){ const id=String(b.id||''); return tx(env,async t=>{ const o=await t.get('lotoffers/'+id); if(!o||o.status!=='open') fail('Предложение уже неактуально'); if(o.seller!==uid) fail('Это не ваш лот');
+      const l=await t.get('lots/'+o.lid); const B=await getUser(t,o.buyer);
+      if(!l||l.status!=='open'){ B.coins=r2(B.coins+o.price); saveEco(t,o.buyer,B); t.update('lotoffers/'+id,{status:'gone'}); fail('Лот уже продан — монеты вернулись покупателю'); }
+      const S=await getUser(t,uid); S.coins=r2(S.coins+lotNet(o.price)); addItem(B,o.item); saveEco(t,uid,S); saveEco(t,o.buyer,B);
+      t.update('lots/'+o.lid,{status:'sold',buyer:o.buyer,buyerName:o.buyerName||'',soldAt:Date.now(),price:o.price}); t.update('lotoffers/'+id,{status:'done'}); return {price:o.price,user:pub(S)}; }); },
+  async offerDecline(env,uid,b){ const id=String(b.id||''); return tx(env,async t=>{ const o=await t.get('lotoffers/'+id); if(!o||o.status!=='open') fail('Предложение уже неактуально'); if(o.seller!==uid) fail('Это не ваш лот');
+      const B=await getUser(t,o.buyer); B.coins=r2(B.coins+o.price); saveEco(t,o.buyer,B); t.update('lotoffers/'+id,{status:'declined'}); return {ok:1}; }); },
+  async offerCancel(env,uid,b){ const id=String(b.id||''); return tx(env,async t=>{ const o=await t.get('lotoffers/'+id); if(!o||o.status!=='open') fail('Предложение уже неактуально'); if(o.buyer!==uid) fail('Это не ваше предложение');
+      const u=await getUser(t,uid); u.coins=r2(u.coins+o.price); saveEco(t,uid,u); t.update('lotoffers/'+id,{status:'cancelled'}); return {user:pub(u)}; }); },
+  // ---- значок «Проверенный» ----
+  async verifySet(env,uid,b){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const who=String(b.uid||''); if(!who) fail('Нет игрока');
+    await tx(env,async t=>{ const u=await getUser(t,who); u.srv.vrf=!!b.on; saveEco(t,who,u); return 1; }); await alogW(env,uid,(b.on?'Выдан':'Снят')+' значок «Проверенный»: '+who); return {ok:1}; },
+  // ---- отчёт создателю в Telegram ----
+  async reportTg(env,uid){ if(!await isAdm(env,uid)) fail('Только для создателя и помощников'); const me=await getDoc(env,'users/'+uid), chat=me&&me.data.srv&&me.data.srv.tg&&me.data.srv.tg.chat; if(!chat) return {sent:false};
+    const d=today(), st=((await getDoc(env,'stats/d_'+d))||{data:{}}).data, start=Date.parse(d+'T00:00:00+03:00');
+    let seen='—'; try{ const r=await gfetch(env,`${FS}:runAggregationQuery`,{method:'POST',body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'users'}],where:{fieldFilter:{field:{fieldPath:'seen'},op:'GREATER_THAN_OR_EQUAL',value:{integerValue:String(start)}}}},aggregations:[{alias:'n',count:{}}]}})}); seen=+((r&&r[0]&&r[0].result.aggregateFields.n.integerValue)||0); }catch(e){}
+    const sup=(await query(env,'support',[eq('status','open')],50)).length;
+    let rep=0; try{ const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'reports'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:50}})}); rep=(r||[]).filter(x=>x.document&&(objOf(x.document).at||0)>Date.now()-86400000).length; }catch(e){}
+    const text=`📊 Кубитал — сводка за ${d}\n👥 Заходили сегодня: ${seen}\n🎲 Матчей (по игрокам): ${st.matches||0}\n🛒 Продаж в Маркете: ${st.sales||0} на ${r2(st.salesCoins||0)} 🪙\n🆘 Открытых обращений: ${sup}\n⚠ Жалоб за сутки: ${rep}`;
+    const r=await tg(env,'sendMessage',{chat_id:chat,text}); return {sent:!!r.ok}; },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }

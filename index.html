@@ -1250,6 +1250,10 @@
 Эту компанию нельзя добавить в договор=This company can't be added to the deal
 Юг=South
 Январь=January
+👑 Подарок за регистрацию:=👑 Sign-up gift:
+дней (неделя)=days (a week)
+Добро пожаловать!=Welcome!
+👑 VIP за регистрацию:=👑 Sign-up VIP:
 🔗 Ссылка=🔗 Link
 Вам подарен VIP!=You got VIP as a gift!
 🎁 Войдите или зарегистрируйтесь — и подарок по ссылке придёт сам=🎁 Sign in or register — the gift from the link will arrive automatically
@@ -3150,6 +3154,7 @@ body.ny .mhero h1::after,body.ny .page>.mhero h1::after{content:' 🎁'}
 body.ny #holfx{display:none!important} /* Новый год важнее Хэллоуина */
 html.lite body.ny{background:#0b1e3f!important}
 html.lite body.ny button::before{display:none}
+.regvip{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#ffd23f33,#ff8a3d22);border:1px solid #ffd23f88;font-size:14px}
 </style>
 </head>
 <body>
@@ -7095,7 +7100,7 @@ const PAGES={
         <label>Пароль</label><input class="inp" type="password" id="lPass" data-enter="login" placeholder="ваш пароль" autocomplete="current-password">
         <div style="margin-top:14px"><button data-act="login">Войти</button> <a style="color:#3b8fd6;cursor:pointer;margin-left:10px" data-act="forgot">Забыли пароль?</a></div><div class="err" id="lErr"></div></div>
       <div class="or"><span><i>ИЛИ</i></span></div>
-      <div class="ap"><h2 style="font-weight:400">Регистрация</h2><p>Впервые здесь? Создайте <b>новый аккаунт</b> — это бесплатно.</p>
+      <div class="ap"><h2 style="font-weight:400">Регистрация</h2><p>Впервые здесь? Создайте <b>новый аккаунт</b> — это бесплатно.</p>${regVipOn()?`<div class="regvip">👑 Подарок за регистрацию: <b>VIP на ${regVipDays()} ${regVipDays()===7?'дней (неделя)':'дн.'}</b></div>`:''}
         <label>Электронная почта</label><input class="inp" type="email" id="rMail" data-enter="register" autocomplete="email">
         <label>Ник (латиница, цифры, _) — по нему вас найдут друзья</label><input class="inp" id="rNick" data-enter="register" maxlength="16">
         <label>Имя в игре</label><input class="inp" id="rName" data-enter="register" maxlength="16">
@@ -7307,6 +7312,7 @@ const PAGES={
         ${isOwnerUser()?happyAdminHTML():''}
         <div class="admrow"><b style="width:auto">💾 Резервная копия:</b><button class="sm sec" data-act="backup">Скачать все аккаунты</button><span class="muted">файл .json — храните у себя</span></div>
         <div class="admrow"><b style="width:auto">🎉 Праздник:</b>${[['','Нет'],['halloween','🎃 Хэллоуин'],['bday','🎂 День рождения игры']].map(([k,n])=>`<button class="sm ${HOLIDAY===k?'':'sec'}" data-act="holSet" data-h="${k}">${n}</button>`).join('')}<span class="muted">Хэллоуин: тыквы и мыши на экране, «Тыква-сюрприз», кейс «Ужастик» (выставьте его в «Один предмет»). День рождения: шарики и двойной опыт.</span></div>
+        <div class="admrow"><b style="width:auto">👑 VIP за регистрацию:</b>${regVipAdminHTML()}</div>
         <div class="admrow"><b style="width:auto">🏷 Распродажа выходных:</b>${saleAdminHTML()}</div>
         <div class="admrow"><b style="width:auto">👋 Приветствие новичкам:</b>${welcomeAdminHTML()}</div>
         <div class="admrow"><b style="width:auto">⏳ Анонс с отсчётом:</b>${annAdminHTML()}</div>
@@ -7544,6 +7550,7 @@ const ADMIN_ACT={
   aRating:el=>{ const r=admAcc(el); if(!r) return; r.a.rating=Math.max(0,Math.floor(+r.c.querySelector('[data-f=rating]').value||0)); admDone(`Рейтинг ${r.a.name}: ${r.a.rating}`,r.a); }
 };
 const ACT={
+regVipSet:el=>{ const on=el.dataset.on==='1', d=+(el.dataset.d||regVipDays()); cfgSet({regVip:on?{days:d}:{off:true,days:d}},on?`👑 VIP за регистрацию: ${d} дн.`:'VIP за регистрацию выключен'); },
 promoLink:el=>{ const l=promoLink(el.dataset.c); try{ navigator.clipboard.writeText(l); }catch(e){} askText('🔗 Ссылка с промокодом',l,{ok:'Готово',note:'Ссылка скопирована. Кто перейдёт по ней и войдёт в аккаунт, получит награду кода автоматически — один раз на аккаунт, пока не кончатся активации или срок.'}); },
   offer:el=>offerMake(el.dataset.l),
   offerOk:async el=>{ if(!await askConfirm('Продать по этой цене?','Продать')) return; const j=await apiTry('offerAccept',{id:el.dataset.o}); if(j){ SFX.coin&&SFX.coin(); toast(`✔ Продано за ${fmtC(j.price)}`); loadOffers(); } },
@@ -8053,7 +8060,7 @@ async function onSignedIn(){
   await loadFriends().catch(()=>{});
   if(PAGE==='auth'||PAGE==='home') go('games'); else renderSite();
   loadTop(); loadBoards(); loadFans(); if(isAdminUser()) adminLoad(); checkSeasonAward(me()); setTimeout(()=>checkClanWar(me()),6000); setTimeout(tourAutoTick,7000);
-  listenLobby(); rejoinMyRoom(); listenLots(); listenGlobalChat(); listenDM(); listenMe(); listenGifts(); listenClan(); listenOffers(); watchOrders(); heartbeat(); dailyLogin(me()); checkWeekendAward(me()); checkNyTourAward(me()); setTimeout(maybeRefFromLink,4000); setTimeout(maybePromoFromLink,5000); joinFromLink();
+  listenLobby(); rejoinMyRoom(); listenLots(); listenGlobalChat(); listenDM(); listenMe(); listenGifts(); listenClan(); listenOffers(); watchOrders(); heartbeat(); dailyLogin(me()); checkWeekendAward(me()); checkNyTourAward(me()); setTimeout(maybeRefFromLink,4000); setTimeout(maybePromoFromLink,5000); setTimeout(maybeRegVip,3000); joinFromLink();
 }
 if(FB){
   setTimeout(listenNY,0); // после загрузки всего скрипта
@@ -9032,7 +9039,7 @@ async function checkNyTourAward(a){
 // включение из панели создателя: сразу у всех (подписка на настройки сайта)
 let nyUnsub=null;
 function listenNY(){ if(!FB||nyUnsub) return;
-  nyUnsub=FB.db.collection('config').doc('site').onSnapshot(s=>{ if(s.exists) DB.happy=s.data().happy||null; try{ DB.sched=s.exists?s.data().sched||[]:[]; DB.ann=s.exists?s.data().ann||null:null; DB.msale=s.exists?s.data().msale||null:null; DB.welcome=s.exists?s.data().welcome||null:null; setTimeout(maybeWelcome,2500); const hd=(s.exists?s.data().holiday||'':'')||(schedActive(DB.sched,'halloween')?'halloween':schedActive(DB.sched,'bday')?'bday':''); if(hd!==HOLIDAY) applyHoliday(hd); setBadWords(s.exists?s.data().badWords:null); DB.badWords=s.exists?s.data().badWords||[]:[]; DB.giftAll=s.exists?s.data().giftAll||null:null; setTimeout(claimGiftAll,3000); DB.tourAuto=!!(s.exists&&s.data().tourAuto); const nw=s.exists?s.data().news||null:null, pl=s.exists?s.data().poll||null:null, ch=JSON.stringify([nw,pl])!==JSON.stringify([DB.news,DB.poll]); DB.news=nw; DB.poll=pl; if(ch&&['games','admin'].includes(PAGE)&&!$('#modal').innerHTML) renderSite(); setTimeout(maybeShowNews,2500); onTourCfg(s.exists?s.data().tour:null); }catch(e){} const on=!!(s.exists&&(s.data().ny||schedActive(s.data().sched,'ny'))); if(on!==NY_ON){ NY_ON=on; applyNY(); if(!$('#landing').classList.contains('hide')&&!$('#modal').innerHTML) renderSite(); } },()=>{}); }
+  nyUnsub=FB.db.collection('config').doc('site').onSnapshot(s=>{ if(s.exists) DB.happy=s.data().happy||null; try{ DB.sched=s.exists?s.data().sched||[]:[]; DB.ann=s.exists?s.data().ann||null:null; DB.msale=s.exists?s.data().msale||null:null; DB.regVip=s.exists?s.data().regVip||null:null; DB.welcome=s.exists?s.data().welcome||null:null; setTimeout(maybeWelcome,2500); const hd=(s.exists?s.data().holiday||'':'')||(schedActive(DB.sched,'halloween')?'halloween':schedActive(DB.sched,'bday')?'bday':''); if(hd!==HOLIDAY) applyHoliday(hd); setBadWords(s.exists?s.data().badWords:null); DB.badWords=s.exists?s.data().badWords||[]:[]; DB.giftAll=s.exists?s.data().giftAll||null:null; setTimeout(claimGiftAll,3000); DB.tourAuto=!!(s.exists&&s.data().tourAuto); const nw=s.exists?s.data().news||null:null, pl=s.exists?s.data().poll||null:null, ch=JSON.stringify([nw,pl])!==JSON.stringify([DB.news,DB.poll]); DB.news=nw; DB.poll=pl; if(ch&&['games','admin'].includes(PAGE)&&!$('#modal').innerHTML) renderSite(); setTimeout(maybeShowNews,2500); onTourCfg(s.exists?s.data().tour:null); }catch(e){} const on=!!(s.exists&&(s.data().ny||schedActive(s.data().sched,'ny'))); if(on!==NY_ON){ NY_ON=on; applyNY(); if(!$('#landing').classList.contains('hide')&&!$('#modal').innerHTML) renderSite(); } },()=>{}); }
 async function toggleNY(){
   if(!isOwnerUser()) return; const on=!NY_ON;
   if(!await askConfirm(on?'Включить 🎄 новогоднее обновление для всех игроков?<br><br>Снег и гирлянда, «Подарок Деда Мороза», адвент-календарь, кейс «Снегопад», новогодние фишки и задания, праздничный турнир 31.12–1.01 и двойной опыт 31.12–2.01.':'Выключить новогоднее обновление?',on?'Включить':'Выключить')) return;
@@ -9084,6 +9091,15 @@ async function applyPromo(code){ const u=me(); if(!u) return;
 // специальная ссылка ?promo=КОД: код запоминается и срабатывает сам после входа (один раз на аккаунт — это проверяет сервер)
 (function(){ try{ const q=new URLSearchParams(location.search), c=(q.get('promo')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20);
   if(c){ localStorage.setItem('kub_promo',c); setTimeout(()=>{ if(!me()) toast('🎁 Войдите или зарегистрируйтесь — и подарок по ссылке придёт сам'); },2500); q.delete('promo'); history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash); } }catch(e){} })();
+// ====== VIP ЗА РЕГИСТРАЦИЮ: новым аккаунтам — VIP на неделю (выдаёт сервер, один раз) ======
+const regVipOn=()=>!(DB.regVip&&DB.regVip.off), regVipDays=()=>Math.max(1,Math.min(30,+((DB.regVip||{}).days)||7));
+async function maybeRegVip(){ const u=me(); if(!u||!srvOn()||(u.srv&&u.srv.regVip)) return; u.srv=u.srv||{}; u.srv.regVip='asked';
+  try{ const j=await api('regVip'); if(!j.granted) return; SFX.event&&SFX.event(); fireworks(2500);
+    $('#modal').innerHTML=`<div class="ov" id="rvov"><div class="box lt" style="width:360px;text-align:center"><div style="font-size:54px">👑</div><h2 style="margin:4px 0">Добро пожаловать!</h2><p>За регистрацию вам подарен <b>VIP на ${j.days} ${j.days===7?'дней — целую неделю':'дн.'}</b>: все режимы игры, особые награды за рейтинговые матчи и золотая звезда у ника.</p><button id="rvOk">Ура!</button></div></div>`;
+    $('#rvOk').onclick=closeModal; renderSite(); }catch(e){ console.error('regVip',e); } }
+function regVipAdminHTML(){ const on=regVipOn(), d=regVipDays(); return `<div style="flex:1;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="sm ${on?'':'sec'}" data-act="regVipSet" data-on="1">Вкл.</button><button class="sm ${on?'sec':''}" data-act="regVipSet" data-on="0">Выкл.</button>
+  дней: ${[3,7,14,30].map(n=>`<button class="sm ${on&&d===n?'':'sec'}" data-act="regVipSet" data-on="1" data-d="${n}">${n}</button>`).join('')}<small class="muted" style="width:100%">Новые игроки получают VIP сразу после регистрации — один раз на аккаунт. Старые аккаунты (созданные до 3 декабря) его не получают.</small></div>`; }
+
 async function maybePromoFromLink(){ const c=localStorage.getItem('kub_promo'), u=me(); if(!c||!u||!srvOn()) return; localStorage.removeItem('kub_promo'); applyPromo(c); }
 const promoLink=code=>`${SITE_URL}?promo=${encodeURIComponent(code)}`;
 async function loadPromos(){ if(!isAdminUser()||!FB) return; try{ DB.promos=(await FB.db.collection('promos').get()).docs.map(d=>d.data()).sort((a,b)=>b.created-a.created); if(PAGE==='admin') renderSite(); }catch(e){ console.error('promos',e); } }

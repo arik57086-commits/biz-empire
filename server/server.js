@@ -8,6 +8,8 @@
 // Необязательно: PREM_PRICE — цена премиум-пропуска в звёздах (по умолчанию 100)
 // =====================================================================
 const PID='biz-empire-2b4de';
+// VIP за регистрацию получают аккаунты, созданные начиная с этого момента (старые — нет)
+const REG_VIP_FROM=Date.parse('2026-12-03T00:00:00Z');
 const ADMINS=['E97EvVzBHbW8FJo7NF1wju3qfCV2']; // создатель; помощники — в config/site.admins
 let CFG=null;
 async function siteCfg(env){ if(!CFG||CFG.exp<Date.now()){ const c=await getDoc(env,'config/site'); CFG={admins:(c&&c.data.admins)||[],msale:(c&&c.data.msale)||null,ny:!!(c&&(c.data.ny||schedActive(c.data.sched,'ny'))),exp:Date.now()+60000}; } return CFG; }
@@ -608,6 +610,12 @@ const ACTIONS={
     let rep=0; try{ const r=await gfetch(env,`${FS}:runQuery`,{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'reports'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:50}})}); rep=(r||[]).filter(x=>x.document&&(objOf(x.document).at||0)>Date.now()-86400000).length; }catch(e){}
     const text=`📊 Кубитал — сводка за ${d}\n👥 Заходили сегодня: ${seen}\n🎲 Матчей (по игрокам): ${st.matches||0}\n🛒 Продаж в Маркете: ${st.sales||0} на ${r2(st.salesCoins||0)} 🪙\n🆘 Открытых обращений: ${sup}\n⚠ Жалоб за сутки: ${rep}`;
     const r=await tg(env,'sendMessage',{chat_id:chat,text}); return {sent:!!r.ok}; },
+  // ---- VIP за регистрацию: только аккаунтам, созданным после включения (время создания ставит сама база — подделать нельзя), один раз ----
+  async regVip(env,uid){ const c=await getDoc(env,'config/site'), cfg=(c&&c.data.regVip)||{}, days=cfg.off?0:Math.max(1,Math.min(30,+cfg.days||7));
+    const raw=await gfetch(env,`${FS}/users/${uid}`), born=raw&&raw.createTime?Date.parse(raw.createTime):0;
+    return tx(env,async t=>{ const u=await getUser(t,uid); if(u.srv.regVip) return {granted:false};
+      const ok=days>0&&born>=REG_VIP_FROM&&!blocked(u); u.srv.regVip=ok?Date.now():'no';
+      if(ok) u.vipUntil=Math.max(Date.now(),u.vipUntil||0)+days*86400000; saveEco(t,uid,u); return {granted:ok,days:ok?days:0,user:pub(u)}; }); },
   async dealBuy(env,uid){ const d=dealToday(), x=item(d.id); return tx(env,async t=>{ const u=await getUser(t,uid); if(blocked(u)) fail('Вы заблокированы');
     if(u.srv.deal===d.day) fail('Сундук дня уже куплен — завтра будет новый'); if(u.coins<d.price) fail('Не хватает монет');
     u.coins=r2(u.coins-d.price); addItem(u,x.id); u.srv.deal=d.day; saveEco(t,uid,u); return {item:x.id,price:d.price,user:pub(u)}; }).then(async res=>{ await bump(env,{deals:1}); return res; }); }
